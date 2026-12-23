@@ -164,7 +164,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyNoticeBody =>
-      'Tell the tenant: \"Your name, phone and lease details are stored to keep rent records. The data is stored in Ethiopia and seen by your landlord and their caretaker. Messages go by SMS, or by Telegram if you choose it. You can ask for a copy, a correction, or removal after the lease ends.\"';
+      'Tell the tenant: \"Your name, phone and lease details are stored to keep rent records. The data is stored in Ethiopia and seen by the owners of the home and their caretaker. Messages go by SMS, or by Telegram if you choose it. You can ask for a copy, a correction, or removal after the lease ends.\"';
 
   @override
   String get privacyNoticeConfirm => 'I have told the tenant about this notice';
@@ -1526,7 +1526,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get team => 'Team';
 
   @override
-  String get teamHelp => 'Caretakers who log payments and handle repairs';
+  String get teamHelp =>
+      'A second owner, and caretakers who log payments and handle repairs';
+
+  @override
+  String get secondOwner => 'Second owner';
+
+  @override
+  String get caretakers => 'Caretakers';
+
+  @override
+  String get addSecondOwner => 'Add second owner';
+
+  @override
+  String get secondOwnerCan =>
+      'A husband, wife or business partner can manage the same homes from their own phone. They can do everything you can, except close the account, change the bank account for online rent, or add or remove an owner.';
+
+  @override
+  String get secondOwnerInviteHelp =>
+      'They will see all your homes, tenants, payments and reports. Leases and receipts stay in the main owner\'s name.';
+
+  @override
+  String secondOwnerWith(String name) {
+    return 'Second owner with $name';
+  }
+
+  @override
+  String get secondOwnerHelp =>
+      'Leases and receipts are in the main owner\'s name.';
 
   @override
   String get addCaretaker => 'Add caretaker';
@@ -1543,7 +1570,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get caretakerCan =>
-      'Caretakers can log payments, handle repairs, enter meter bills and send announcements. They can\'t see reports or expenses, change money settings, or create, end or delete leases and properties.';
+      'Caretakers can log payments, handle repairs, enter meter bills and send announcements. They can\'t see reports, expenses or saved ID numbers, change money settings, or create, end or delete leases and properties.';
 
   @override
   String get teamEmpty => 'No caretakers yet.';
@@ -2127,7 +2154,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountWarning =>
-      'Your properties, tenants, leases, payments, photos and caretakers will be deleted 30 days from now. Until then you can change your mind. Download your data first if you want a copy.';
+      'Your properties, tenants, leases, payments, photos, caretakers and second owner will be deleted 30 days from now. Until then you can change your mind. Download your data first if you want a copy.';
 
   @override
   String get deleteAccountConfirm => 'Delete in 30 days';

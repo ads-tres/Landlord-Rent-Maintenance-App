@@ -57,7 +57,7 @@ class SettingsScreen extends ConsumerWidget {
                   ? Text(formatEthiopianPhone(user.phone))
                   : null,
             ),
-          if (user != null && !user.isCaretaker)
+          if (user != null && user.isMainOwner)
             ListTile(
               key: const Key('documentDetails'),
               leading: const Icon(Icons.badge_outlined),
@@ -76,6 +76,13 @@ class SettingsScreen extends ConsumerWidget {
               leading: const Icon(Icons.badge_outlined),
               title: Text(l10n.workingFor(user!.landlordName ?? '')),
               subtitle: Text(l10n.caretakerHelp),
+            ),
+          if (user?.isCoOwner ?? false)
+            ListTile(
+              key: const Key('sharedAccount'),
+              leading: const Icon(Icons.people_outline),
+              title: Text(l10n.secondOwnerWith(user!.landlordName ?? '')),
+              subtitle: Text(l10n.secondOwnerHelp),
             ),
           const Divider(),
           ListTile(
@@ -139,7 +146,7 @@ class SettingsScreen extends ConsumerWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/settings/team'),
             ),
-          if ((user?.onlineRentAvailable ?? false) && !user!.isCaretaker)
+          if ((user?.onlineRentAvailable ?? false) && user!.isMainOwner)
             ListTile(
               key: const Key('onlineRentTile'),
               leading: const Icon(Icons.account_balance_wallet_outlined),
@@ -186,13 +193,15 @@ class SettingsScreen extends ConsumerWidget {
                           .date(user.deletionScheduledFor!),
                     ),
                   ),
-                  trailing: TextButton(
-                    key: const Key('cancelDeletion'),
-                    onPressed: () => ref
-                        .read(authControllerProvider.notifier)
-                        .cancelDeletion(),
-                    child: Text(l10n.keepAccount),
-                  ),
+                  trailing: user.isMainOwner
+                      ? TextButton(
+                          key: const Key('cancelDeletion'),
+                          onPressed: () => ref
+                              .read(authControllerProvider.notifier)
+                              .cancelDeletion(),
+                          child: Text(l10n.keepAccount),
+                        )
+                      : null,
                 ),
               ),
             ListTile(
@@ -202,7 +211,7 @@ class SettingsScreen extends ConsumerWidget {
               subtitle: Text(l10n.downloadMyDataHelp),
               onTap: () => _exportData(context, ref),
             ),
-            if (user.deletionScheduledFor == null)
+            if (user.isMainOwner && user.deletionScheduledFor == null)
               ListTile(
                 key: const Key('deleteAccount'),
                 leading: Icon(

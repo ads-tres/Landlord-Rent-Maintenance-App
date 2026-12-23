@@ -66,10 +66,10 @@ class AppUser {
   /// This landlord accepts online rent (payout account active and switched on).
   final bool onlineRentEnabled;
 
-  /// landlord or caretaker.
+  /// landlord, co_owner (the second owner) or caretaker.
   final String role;
 
-  /// For a caretaker: the landlord they work for.
+  /// For a caretaker or second owner: the main owner of the account.
   final String? landlordName;
 
   /// The account will be deleted on this day unless the landlord cancels.
@@ -77,4 +77,11 @@ class AppUser {
 
   /// Works on a landlord's data with limited rights.
   bool get isCaretaker => role == 'caretaker';
+
+  /// Shares the main owner's account with nearly the same rights.
+  bool get isCoOwner => role == 'co_owner';
+
+  /// Owns the account: can close it, set the bank account for online rent, and
+  /// add or remove the second owner.
+  bool get isMainOwner => !isCaretaker && !isCoOwner;
 }

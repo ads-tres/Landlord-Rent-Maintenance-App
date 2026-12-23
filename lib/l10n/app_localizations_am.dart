@@ -161,7 +161,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get privacyNoticeBody =>
-      'ለተከራዩ ይንገሩ፦ \"ስምዎ፣ ስልክዎ እና የውል መረጃዎ የኪራይ መዝገብ ለመያዝ ይቀመጣሉ። መረጃው በኢትዮጵያ ውስጥ ይቀመጣል፤ አከራይዎና ጠባቂያቸው ያዩታል። መልዕክቶች በኤስኤምኤስ፣ ወይም ከመረጡ በቴሌግራም ይላካሉ። ቅጂ፣ እርማት፣ ወይም ውሉ ካበቃ በኋላ እንዲወገድ መጠየቅ ይችላሉ።\"';
+      'ለተከራዩ ይንገሩ፦ \"ስምዎ፣ ስልክዎ እና የውል መረጃዎ የኪራይ መዝገብ ለመያዝ ይቀመጣሉ። መረጃው በኢትዮጵያ ውስጥ ይቀመጣል፤ የቤቱ ባለቤቶችና ጠባቂያቸው ያዩታል። መልዕክቶች በኤስኤምኤስ፣ ወይም ከመረጡ በቴሌግራም ይላካሉ። ቅጂ፣ እርማት፣ ወይም ውሉ ካበቃ በኋላ እንዲወገድ መጠየቅ ይችላሉ።\"';
 
   @override
   String get privacyNoticeConfirm => 'ስለዚህ ማሳሰቢያ ለተከራዩ ነግሬዋለሁ';
@@ -1511,7 +1511,32 @@ class AppLocalizationsAm extends AppLocalizations {
   String get team => 'ቡድን';
 
   @override
-  String get teamHelp => 'ክፍያ የሚመዘግቡ እና ጥገና የሚከታተሉ ጠባቂዎች';
+  String get teamHelp => 'ሁለተኛ ባለቤት፣ እንዲሁም ክፍያ የሚመዘግቡና ጥገና የሚከታተሉ ጠባቂዎች';
+
+  @override
+  String get secondOwner => 'ሁለተኛ ባለቤት';
+
+  @override
+  String get caretakers => 'ጠባቂዎች';
+
+  @override
+  String get addSecondOwner => 'ሁለተኛ ባለቤት ያክሉ';
+
+  @override
+  String get secondOwnerCan =>
+      'ባል፣ ሚስት ወይም የንግድ አጋር ተመሳሳይ ቤቶችን ከራሳቸው ስልክ ማስተዳደር ይችላሉ። እርስዎ የሚችሉትን ሁሉ ማድረግ ይችላሉ፤ አካውንቱን መዝጋት፣ የኦንላይን ኪራይ የባንክ ሂሳብ መቀየር፣ ባለቤት መጨመር ወይም ማስወገድ ግን አይችሉም።';
+
+  @override
+  String get secondOwnerInviteHelp =>
+      'ሁሉንም ቤቶችዎን፣ ተከራዮችዎን፣ ክፍያዎችዎንና ሪፖርቶችዎን ያያሉ። ውሎችና ደረሰኞች በዋናው ባለቤት ስም ይቀጥላሉ።';
+
+  @override
+  String secondOwnerWith(String name) {
+    return 'ከ$name ጋር ሁለተኛ ባለቤት';
+  }
+
+  @override
+  String get secondOwnerHelp => 'ውሎችና ደረሰኞች በዋናው ባለቤት ስም ናቸው።';
 
   @override
   String get addCaretaker => 'ጠባቂ ያክሉ';
@@ -1527,7 +1552,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get caretakerCan =>
-      'ጠባቂዎች ክፍያ መመዝገብ፣ ጥገና መከታተል፣ የቆጣሪ ቢል ማስገባት እና ማስታወቂያ መላክ ይችላሉ። ሪፖርትና ወጪ ማየት፣ የገንዘብ ቅንብሮችን መቀየር ወይም ውልና ንብረት መፍጠር፣ ማቋረጥ ወይም መሰረዝ አይችሉም።';
+      'ጠባቂዎች ክፍያ መመዝገብ፣ ጥገና መከታተል፣ የቆጣሪ ቢል ማስገባት እና ማስታወቂያ መላክ ይችላሉ። ሪፖርት፣ ወጪና የተቀመጠ የመታወቂያ ቁጥር ማየት፣ የገንዘብ ቅንብሮችን መቀየር ወይም ውልና ንብረት መፍጠር፣ ማቋረጥ ወይም መሰረዝ አይችሉም።';
 
   @override
   String get teamEmpty => 'እስካሁን ጠባቂ የለም።';
@@ -2096,7 +2121,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get deleteAccountWarning =>
-      'ንብረቶችዎ፣ ተከራዮችዎ፣ ውሎችዎ፣ ክፍያዎችዎ፣ ፎቶዎችዎና ጠባቂዎችዎ ከዛሬ ጀምሮ በ30 ቀናት ውስጥ ይሰረዛሉ። እስከዚያ ሐሳብዎን መቀየር ይችላሉ። ቅጂ ከፈለጉ መጀመሪያ መረጃዎን ያውርዱ።';
+      'ንብረቶችዎ፣ ተከራዮችዎ፣ ውሎችዎ፣ ክፍያዎችዎ፣ ፎቶዎችዎ፣ ጠባቂዎችዎና ሁለተኛው ባለቤት ከዛሬ ጀምሮ በ30 ቀናት ውስጥ ይሰረዛሉ። እስከዚያ ሐሳብዎን መቀየር ይችላሉ። ቅጂ ከፈለጉ መጀመሪያ መረጃዎን ያውርዱ።';
 
   @override
   String get deleteAccountConfirm => 'በ30 ቀናት ውስጥ ሰርዝ';

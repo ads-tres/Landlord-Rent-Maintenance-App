@@ -371,7 +371,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyNoticeBody.
   ///
   /// In en, this message translates to:
-  /// **'Tell the tenant: \"Your name, phone and lease details are stored to keep rent records. The data is stored in Ethiopia and seen by your landlord and their caretaker. Messages go by SMS, or by Telegram if you choose it. You can ask for a copy, a correction, or removal after the lease ends.\"'**
+  /// **'Tell the tenant: \"Your name, phone and lease details are stored to keep rent records. The data is stored in Ethiopia and seen by the owners of the home and their caretaker. Messages go by SMS, or by Telegram if you choose it. You can ask for a copy, a correction, or removal after the lease ends.\"'**
   String get privacyNoticeBody;
 
   /// No description provided for @privacyNoticeConfirm.
@@ -2711,8 +2711,50 @@ abstract class AppLocalizations {
   /// No description provided for @teamHelp.
   ///
   /// In en, this message translates to:
-  /// **'Caretakers who log payments and handle repairs'**
+  /// **'A second owner, and caretakers who log payments and handle repairs'**
   String get teamHelp;
+
+  /// No description provided for @secondOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Second owner'**
+  String get secondOwner;
+
+  /// No description provided for @caretakers.
+  ///
+  /// In en, this message translates to:
+  /// **'Caretakers'**
+  String get caretakers;
+
+  /// No description provided for @addSecondOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Add second owner'**
+  String get addSecondOwner;
+
+  /// No description provided for @secondOwnerCan.
+  ///
+  /// In en, this message translates to:
+  /// **'A husband, wife or business partner can manage the same homes from their own phone. They can do everything you can, except close the account, change the bank account for online rent, or add or remove an owner.'**
+  String get secondOwnerCan;
+
+  /// No description provided for @secondOwnerInviteHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'They will see all your homes, tenants, payments and reports. Leases and receipts stay in the main owner\'s name.'**
+  String get secondOwnerInviteHelp;
+
+  /// No description provided for @secondOwnerWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Second owner with {name}'**
+  String secondOwnerWith(String name);
+
+  /// No description provided for @secondOwnerHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Leases and receipts are in the main owner\'s name.'**
+  String get secondOwnerHelp;
 
   /// No description provided for @addCaretaker.
   ///
@@ -2741,7 +2783,7 @@ abstract class AppLocalizations {
   /// No description provided for @caretakerCan.
   ///
   /// In en, this message translates to:
-  /// **'Caretakers can log payments, handle repairs, enter meter bills and send announcements. They can\'t see reports or expenses, change money settings, or create, end or delete leases and properties.'**
+  /// **'Caretakers can log payments, handle repairs, enter meter bills and send announcements. They can\'t see reports, expenses or saved ID numbers, change money settings, or create, end or delete leases and properties.'**
   String get caretakerCan;
 
   /// No description provided for @teamEmpty.
@@ -3731,7 +3773,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountWarning.
   ///
   /// In en, this message translates to:
-  /// **'Your properties, tenants, leases, payments, photos and caretakers will be deleted 30 days from now. Until then you can change your mind. Download your data first if you want a copy.'**
+  /// **'Your properties, tenants, leases, payments, photos, caretakers and second owner will be deleted 30 days from now. Until then you can change your mind. Download your data first if you want a copy.'**
   String get deleteAccountWarning;
 
   /// No description provided for @deleteAccountConfirm.
