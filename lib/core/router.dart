@@ -2,18 +2,45 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/arrears/presentation/arrears_detail_screen.dart';
+import '../features/arrears/presentation/arrears_screen.dart';
 import '../features/auth/application/auth_controller.dart';
 import '../features/auth/presentation/code_screen.dart';
 import '../features/auth/presentation/phone_screen.dart';
+import '../features/compound/presentation/announce_screen.dart';
+import '../features/compound/presentation/assets_screen.dart';
+import '../features/compound/presentation/meter_detail_screen.dart';
+import '../features/compound/presentation/meters_screen.dart';
+import '../features/expenses/presentation/add_expense_screen.dart';
+import '../features/expenses/presentation/expenses_screen.dart';
 import '../features/home/dashboard_screen.dart';
+import '../features/move_out/presentation/move_out_screen.dart';
+import '../features/onboarding/presentation/onboarding_screen.dart';
+import '../features/listings/presentation/listings_screens.dart';
+import '../features/online_rent/presentation/online_rent_screen.dart';
 import '../features/home/home_shell.dart';
 import '../features/home/settings_screen.dart';
 import '../features/leases/presentation/add_lease_screen.dart';
 import '../features/leases/presentation/lease_detail_screen.dart';
+import '../features/leases/presentation/leases_ending_screen.dart';
+import '../features/leases/presentation/statement_screen.dart';
+import '../features/payments/domain/payment_sms.dart';
+import '../features/payments/presentation/log_payment_screen.dart';
 import '../features/properties/presentation/properties_screen.dart';
+import '../features/reports/presentation/annual_report_screen.dart';
+import '../features/reports/presentation/quarterly_report_screen.dart';
+import '../features/repairs/presentation/add_repair_screen.dart';
+import '../features/repairs/presentation/repair_detail_screen.dart';
+import '../features/repairs/presentation/repairs_screen.dart';
 import '../features/properties/presentation/property_detail_screen.dart';
 import '../features/rent/presentation/rent_screen.dart';
 import '../features/tenants/presentation/add_tenant_screen.dart';
+import '../features/home/presentation/sync_screen.dart';
+import '../features/team/presentation/team_screen.dart';
+import '../features/units/presentation/unit_history_screen.dart';
+import '../features/units/presentation/vacancy_screen.dart';
+import '../features/tenants/presentation/tenant_messages_screen.dart';
+import '../features/tenants/presentation/tenant_record_screen.dart';
 import '../features/tenants/presentation/tenants_screen.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -67,10 +94,208 @@ final routerProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
+        path: '/units/:id/history',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, state) =>
+            UnitHistoryScreen(unitId: int.parse(state.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: '/tenants/:id/record',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, state) => TenantRecordScreen(
+          tenantId: int.parse(state.pathParameters['id']!),
+        ),
+      ),
+      GoRoute(
+        path: '/vacancy',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, _) => const VacancyScreen(),
+      ),
+      GoRoute(
+        path: '/sync',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, _) => const SyncScreen(),
+      ),
+      GoRoute(
+        path: '/leases/ending',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, _) => const LeasesEndingScreen(),
+      ),
+      GoRoute(
+        path: '/leases/unregistered',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, _) => const LeasesEndingScreen(unregistered: true),
+      ),
+      GoRoute(
         path: '/leases/:id',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (_, state) =>
             LeaseDetailScreen(leaseId: int.parse(state.pathParameters['id']!)),
+        routes: [
+          GoRoute(
+            path: 'statement',
+            parentNavigatorKey: _rootNavigatorKey,
+            builder: (_, state) => StatementScreen(
+              leaseId: int.parse(state.pathParameters['id']!),
+            ),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/payments/new',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, state) => LogPaymentScreen(
+          leaseId: int.parse(state.uri.queryParameters['leaseId']!),
+          prefill: state.extra is PaymentSms
+              ? state.extra! as PaymentSms
+              : null,
+        ),
+      ),
+      GoRoute(
+        path: '/settings',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, _) => const SettingsScreen(),
+        routes: [
+          GoRoute(
+            path: 'online-rent',
+            parentNavigatorKey: _rootNavigatorKey,
+            builder: (_, _) => const OnlineRentScreen(),
+          ),
+          GoRoute(
+            path: 'team',
+            parentNavigatorKey: _rootNavigatorKey,
+            builder: (_, _) => const TeamScreen(),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/repairs/new',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, state) => AddRepairScreen(
+          unitId: int.tryParse(state.uri.queryParameters['unitId'] ?? ''),
+        ),
+      ),
+      GoRoute(
+        path: '/repairs/:id',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, state) => RepairDetailScreen(
+          repairId: int.parse(state.pathParameters['id']!),
+        ),
+      ),
+      GoRoute(
+        path: '/reports/annual',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, _) => const AnnualReportScreen(),
+      ),
+      GoRoute(
+        path: '/reports/quarterly',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, _) => const QuarterlyReportScreen(),
+      ),
+      GoRoute(
+        path: '/move-outs/:id',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, state) =>
+            MoveOutScreen(moveOutId: int.parse(state.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: '/tenants/:id/messages',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, state) => TenantMessagesScreen(
+          tenantId: int.parse(state.pathParameters['id']!),
+        ),
+      ),
+      GoRoute(
+        path: '/setup',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, _) => const OnboardingScreen(),
+      ),
+      GoRoute(
+        path: '/arrears',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, _) => const ArrearsScreen(),
+        routes: [
+          GoRoute(
+            path: ':id',
+            parentNavigatorKey: _rootNavigatorKey,
+            builder: (_, state) => ArrearsDetailScreen(
+              leaseId: int.parse(state.pathParameters['id']!),
+            ),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/expenses',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, _) => const ExpensesScreen(),
+        routes: [
+          GoRoute(
+            path: 'new',
+            parentNavigatorKey: _rootNavigatorKey,
+            builder: (_, state) => AddExpenseScreen(
+              propertyId: int.tryParse(
+                state.uri.queryParameters['propertyId'] ?? '',
+              ),
+            ),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/properties/:id/expenses',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, state) =>
+            ExpensesScreen(propertyId: int.parse(state.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: '/properties/:id/meters',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, state) =>
+            MetersScreen(propertyId: int.parse(state.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: '/meters/:id',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, state) =>
+            MeterDetailScreen(meterId: int.parse(state.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: '/properties/:id/equipment',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, state) =>
+            AssetsScreen(propertyId: int.parse(state.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: '/equipment/due',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, _) => const AssetsScreen(),
+      ),
+      GoRoute(
+        path: '/properties/:id/announce',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, state) =>
+            AnnounceScreen(propertyId: int.parse(state.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: '/listings',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, _) => const ListingsScreen(),
+        routes: [
+          GoRoute(
+            path: 'new',
+            parentNavigatorKey: _rootNavigatorKey,
+            builder: (_, state) => CreateListingScreen(
+              unitId: int.parse(state.uri.queryParameters['unitId']!),
+              unitLabel: state.uri.queryParameters['unitLabel'] ?? '',
+            ),
+          ),
+          GoRoute(
+            path: ':id',
+            parentNavigatorKey: _rootNavigatorKey,
+            builder: (_, state) => ListingDetailScreen(
+              listingId: int.parse(state.pathParameters['id']!),
+            ),
+          ),
+        ],
       ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => HomeShell(shell: shell),
@@ -104,6 +329,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
+                path: '/repairs',
+                builder: (_, _) => const RepairsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
                 path: '/tenants',
                 builder: (_, _) => const TenantsScreen(),
                 routes: [
@@ -112,14 +345,6 @@ final routerProvider = Provider<GoRouter>((ref) {
                     builder: (_, _) => const AddTenantScreen(),
                   ),
                 ],
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/settings',
-                builder: (_, _) => const SettingsScreen(),
               ),
             ],
           ),

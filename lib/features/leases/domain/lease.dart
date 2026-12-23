@@ -13,23 +13,47 @@ enum LeaseStatus {
 
 class RentChange {
   const RentChange({
+    this.id = 0,
     required this.oldRent,
     required this.newRent,
     required this.effectiveDate,
     required this.capPercent,
+    this.noticeDays,
+    this.tenantAgreed = false,
+    this.tenantNotified = false,
+    this.upcoming = false,
   });
 
   factory RentChange.fromJson(Map<String, dynamic> j) => RentChange(
+    id: j['id'] as int? ?? 0,
     oldRent: j['old_rent'] as int,
     newRent: j['new_rent'] as int,
     effectiveDate: parseYmd(j['effective_date'] as String),
     capPercent: (j['cap_percent'] as num).toDouble(),
+    noticeDays: j['notice_days'] as int?,
+    tenantAgreed: j['tenant_agreed'] as bool? ?? false,
+    tenantNotified: j['notified_at'] != null,
+    upcoming: j['upcoming'] as bool? ?? false,
   );
+
+  final int id;
 
   final int oldRent;
   final int newRent;
   final DateTime effectiveDate;
   final double capPercent;
+
+  /// Days between saving the change and the new rent starting.
+  final int? noticeDays;
+  final bool tenantAgreed;
+
+  /// The tenant was sent the notice by SMS or Telegram.
+  final bool tenantNotified;
+
+  /// Not started yet, so it can still be cancelled.
+  final bool upcoming;
+
+  bool get isIncrease => newRent > oldRent;
 }
 
 class LeaseBalance {
@@ -65,7 +89,15 @@ class Lease {
     this.terminatedOn,
     this.conditionNotes,
     this.registeredAt,
+    this.registrationNumber,
+    this.registrationOffice,
+    this.extraTerms,
+    this.agreementBlanks = const [],
+    this.documentUrls = const [],
     this.daysUntilEnd,
+    this.repairUrl,
+    this.portalUrl,
+    this.payUrl,
     this.unitLabel,
     this.propertyId,
     this.propertyName,
@@ -74,6 +106,8 @@ class Lease {
     this.missingFields = const [],
     this.balance,
     this.rentChanges = const [],
+    this.moveOutId,
+    this.moveOutSettled = false,
   });
 
   factory Lease.fromJson(Map<String, dynamic> j) {
@@ -98,7 +132,19 @@ class Lease {
       registeredAt: j['registered_at'] == null
           ? null
           : parseYmd(j['registered_at'] as String),
+      registrationNumber: j['registration_number'] as String?,
+      registrationOffice: j['registration_office'] as String?,
+      extraTerms: j['extra_terms'] as String?,
+      agreementBlanks: (j['agreement_blanks'] as List<dynamic>? ?? [])
+          .cast<String>(),
+      documentUrls: [
+        for (final d in j['documents'] as List<dynamic>? ?? [])
+          (d as Map<String, dynamic>)['url'] as String,
+      ],
       daysUntilEnd: j['days_until_end'] as int?,
+      repairUrl: j['repair_url'] as String?,
+      portalUrl: j['portal_url'] as String?,
+      payUrl: j['pay_url'] as String?,
       unitLabel: unit?['label'] as String?,
       propertyId: unit?['property_id'] as int?,
       propertyName: unit?['property_name'] as String?,
@@ -106,6 +152,9 @@ class Lease {
       tenantPhone: tenant?['phone'] as String?,
       missingFields: (check?['missing'] as List<dynamic>? ?? []).cast<String>(),
       balance: balance == null ? null : LeaseBalance.fromJson(balance),
+      moveOutId: (j['move_out'] as Map<String, dynamic>?)?['id'] as int?,
+      moveOutSettled:
+          (j['move_out'] as Map<String, dynamic>?)?['status'] == 'settled',
       rentChanges: (j['rent_changes'] as List<dynamic>? ?? [])
           .map((c) => RentChange.fromJson(c as Map<String, dynamic>))
           .toList(),
@@ -121,10 +170,32 @@ class Lease {
   final int monthlyRent;
   final int deposit;
   final int dueDay;
+
+  /// The tenant's own page (balance, receipts, repairs); null once it has closed.
+  final String? portalUrl;
+
+  /// The lease's move-out, once started.
+  final int? moveOutId;
+  final bool moveOutSettled;
   final LeaseStatus status;
   final String? conditionNotes;
   final DateTime? registeredAt;
+  final String? registrationNumber;
+  final String? registrationOffice;
+
+  /// Extra clauses printed in the lease agreement.
+  final String? extraTerms;
+
+  /// Details that will print as blank lines in the agreement.
+  final List<String> agreementBlanks;
+
+  /// Photos of the signed agreement.
+  final List<String> documentUrls;
   final int? daysUntilEnd;
+  final String? repairUrl;
+
+  /// Tenant's online rent page; null unless the landlord accepts online rent.
+  final String? payUrl;
   final String? unitLabel;
   final int? propertyId;
   final String? propertyName;

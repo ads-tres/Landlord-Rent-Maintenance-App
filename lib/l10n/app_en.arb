@@ -34,8 +34,6 @@
     }
   },
   "dashboardWelcomeNoName": "Welcome",
-  "dashboardComingSoon": "Rent totals, late tenants, open repairs and leases ending soon will show here once leases and payments are added.",
-  "dashboardProperties": "Properties",
   "dashboardUnits": "Units",
   "dashboardVacant": "Vacant",
   "propertiesEmpty": "No properties yet. Add your compound or building to start.",
@@ -92,7 +90,6 @@
   "logout": "Log out",
   "disclaimer": "A record-keeping tool, not legal or tax advice.",
   "navRent": "Rent",
-  "currency": "Br",
   "addLease": "Create lease",
   "leaseTitle": "Lease",
   "leaseFor": "Lease for {unit}",
@@ -255,7 +252,862 @@
   "monthTotalDue": "Due this month",
   "monthCollected": "Collected",
   "monthOutstanding": "Outstanding",
-  "paymentsComingSoon": "Payment logging comes in the next update.",
   "unitVacantTapToLease": "Vacant · tap to create a lease",
-  "confirm": "Confirm"
+  "confirm": "Confirm",
+  "logPayment": "Log payment",
+  "amountPaid": "Amount paid (Br)",
+  "paidOn": "Paid on",
+  "paymentMethod": "Paid by",
+  "methodCash": "Cash",
+  "methodTelebirr": "Telebirr",
+  "methodBank": "Bank",
+  "methodChapa": "Chapa",
+  "reference": "Transaction reference",
+  "referenceHelp": "From the Telebirr SMS or bank slip.",
+  "notes": "Note (optional)",
+  "quickBalance": "Balance {amount}",
+  "@quickBalance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "quickMonths": "{count, plural, =1{1 month} other{{count} months}}",
+  "@quickMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "paymentSaved": "Payment saved",
+  "paymentCovers": "Covers {months}",
+  "@paymentCovers": {
+    "placeholders": {
+      "months": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptNumber": "Receipt {number}",
+  "@receiptNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "smsQueued": "SMS receipt sent to the tenant.",
+  "shareReceipt": "Share receipt link",
+  "done": "Done",
+  "payments": "Payments",
+  "paymentsEmpty": "No payments logged yet.",
+  "removePayment": "Remove payment",
+  "removePaymentConfirm": "Remove this payment of {amount}? The months it covered become unpaid again.",
+  "@removePaymentConfirm": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardCollected": "Collected this month",
+  "dashboardOutstanding": "Outstanding",
+  "dashboardLateTenants": "Late tenants",
+  "dashboardOpenRepairs": "Open repairs",
+  "dashboardLeasesEnding": "Leases ending in 60 days",
+  "dashboardDueThisMonth": "Due this month: {amount}",
+  "@dashboardDueThisMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "smsReminders": "SMS rent reminders",
+  "smsRemindersHelp": "Text tenants 3 days before and on the due date.",
+  "navRepairs": "Repairs",
+  "repairsEmpty": "No repairs here.",
+  "repairActive": "Active",
+  "repairOpen": "New",
+  "repairInProgress": "In progress",
+  "repairDone": "Done",
+  "addRepair": "Record repair",
+  "repairTitle": "What needs fixing",
+  "repairCategory": "Type",
+  "repairDescription": "Details (optional)",
+  "repairUnit": "Unit",
+  "repairFromTenant": "From tenant",
+  "repairOpenedOn": "Reported {date}",
+  "@repairOpenedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "repairClosedOn": "Done {date}",
+  "@repairClosedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "addPhoto": "Add photo",
+  "takePhoto": "Camera",
+  "choosePhoto": "Gallery",
+  "photos": "Photos",
+  "startRepair": "Start work",
+  "finishRepair": "Mark done",
+  "reopenRepair": "Reopen",
+  "repairNote": "Note for the tenant (optional)",
+  "repairNoteHint": "e.g. Plumber coming at 3pm",
+  "notifyTenantSms": "Text the tenant",
+  "categoryWater": "Water supply",
+  "categoryElectric": "Electricity",
+  "categoryPlumbing": "Plumbing / leak",
+  "categoryDoorLock": "Door or lock",
+  "categoryRoof": "Roof or ceiling",
+  "categoryAppliance": "Appliance",
+  "categoryOther": "Other",
+  "repairLink": "Tenant repair link",
+  "repairLinkHelp": "The tenant can report repairs with a photo here, without an app.",
+  "sendRepairLink": "Send by SMS",
+  "shareRepairLink": "Share",
+  "resetRepairLink": "New link",
+  "resetRepairLinkConfirm": "Make a new link? The old link will stop working.",
+  "repairLinkSent": "Repair link sent to the tenant.",
+  "reportTitle": "Quarterly income",
+  "reportOpen": "Quarterly income report",
+  "reportOpenHelp": "Rent received per quarter, for tax filing",
+  "reportPayments": "{count, plural, =0{No payments} =1{1 payment} other{{count} payments}}",
+  "@reportPayments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportByMonth": "By month",
+  "reportByProperty": "By property",
+  "reportByMethod": "By payment method",
+  "reportNone": "No rent received in this quarter.",
+  "reportSharePdf": "Share PDF",
+  "reportDisclaimer": "Rent received as recorded in the app. This is not a tax calculation; confirm what you owe with an accountant or the tax office.",
+  "previousQuarter": "Previous quarter",
+  "nextQuarter": "Next quarter",
+  "offlineBanner": "No connection. Showing saved data.",
+  "pendingPaymentsBanner": "{count, plural, =1{1 entry not synced} other{{count} entries not synced}}",
+  "@pendingPaymentsBanner": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncNow": "Sync now",
+  "notSynced": "Not synced",
+  "savedOffline": "Saved on this phone",
+  "savedOfflineHelp": "There is no connection. The payment will be sent automatically when you are back online. The SMS receipt goes out then.",
+  "syncFailed": "Could not sync: {error}",
+  "@syncFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "discardPending": "Discard",
+  "discardPendingConfirm": "Discard this payment that was never sent?",
+  "tenantExport": "Export data",
+  "tenantAnonymize": "Remove personal data",
+  "tenantAnonymizeConfirm": "Remove {name}'s name, phone, ID number, address and repair photos? Payment amounts stay in your records. This cannot be undone.",
+  "@tenantAnonymizeConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tenantAnonymized": "Personal data removed.",
+  "sendFeedback": "Send feedback",
+  "sendFeedbackHelp": "Tell us what broke or what is missing",
+  "appVersion": "Version {version}",
+  "@appVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "telegram": "Telegram",
+  "telegramConnected": "Connected: repair alerts come to Telegram",
+  "telegramNotConnected": "Get an alert when a tenant reports a repair",
+  "telegramConnect": "Connect Telegram",
+  "telegramDisconnect": "Disconnect Telegram",
+  "telegramDisconnectConfirm": "Stop repair alerts on Telegram?",
+  "telegramOpenHint": "Telegram opens. Tap Start to finish connecting.",
+  "tenantOnTelegram": "Gets messages on Telegram",
+  "voiceNotes": "Voice notes",
+  "voiceNote": "Voice note {number}",
+  "@voiceNote": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "sendReceipt": "Send receipt to the tenant",
+  "sendReceiptHelp": "On Telegram if they connected, otherwise by SMS",
+  "sharedMeters": "Shared meters",
+  "sharedMetersEmpty": "No shared meters. Add one to split a water or electricity bill across units.",
+  "addMeter": "Add meter",
+  "meterName": "Meter name",
+  "meterNameHint": "e.g. Main electricity",
+  "kindElectricity": "Electricity",
+  "kindWater": "Water",
+  "splitMethod": "How to split the bill",
+  "splitEqual": "Equal shares",
+  "splitPercent": "Fixed percentages",
+  "splitSubmeter": "Sub-meter readings",
+  "meterUnits": "Units on this meter",
+  "sharePercent": "Share %",
+  "sharesTotal": "Total: {total}% (must be 100%)",
+  "@sharesTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "selectUnits": "Select at least one unit.",
+  "bills": "Bills",
+  "billsEmpty": "No bills entered yet.",
+  "enterBill": "Enter bill",
+  "billMonth": "Bill for",
+  "billAmount": "Bill amount (Br)",
+  "billDueDate": "Tenants pay by",
+  "readings": "Readings",
+  "previousReading": "Previous",
+  "currentReading": "Current",
+  "billPhoto": "Photo of the bill",
+  "notifyTenants": "Tell tenants their share",
+  "previewSplit": "Preview split",
+  "splitResult": "Split",
+  "landlordShare": "Your share (vacant units): {amount}",
+  "@landlordShare": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "vacant": "vacant",
+  "saveBill": "Save bill",
+  "billSaved": "Bill saved. Each tenant's share was added to their rent.",
+  "equipment": "Equipment",
+  "equipmentEmpty": "No equipment yet. Add the generator, water tank or pump to get service reminders.",
+  "addEquipment": "Add equipment",
+  "equipmentKind": "Type",
+  "kindGenerator": "Generator",
+  "kindWaterTank": "Water tank",
+  "kindPump": "Pump",
+  "kindOther": "Other",
+  "equipmentName": "Name",
+  "serviceEveryDays": "Service every (days)",
+  "lastServiced": "Last serviced",
+  "neverServiced": "Not serviced yet",
+  "nextService": "Next service {date}",
+  "@nextService": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceOverdue": "Service overdue",
+  "serviceDueIn": "{days, plural, =0{Service due today} =1{Service due tomorrow} other{Service due in {days} days}}",
+  "@serviceDueIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "logService": "Log service",
+  "servicedOn": "Serviced on",
+  "serviceCost": "Cost (Br, optional)",
+  "serviceNotes": "What was done (optional)",
+  "dashboardServicesDue": "Services due",
+  "announce": "Send announcement",
+  "announcement": "Message to all tenants",
+  "announcementHint": "e.g. No water tomorrow from 8 to 12.",
+  "announcementPreview": "Check before sending",
+  "announcementRecipients": "{count, plural, =1{1 tenant} other{{count} tenants}}",
+  "@announcementRecipients": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "announcementChannels": "{telegram} on Telegram (free) · {sms} by SMS",
+  "@announcementChannels": {
+    "placeholders": {
+      "telegram": {
+        "type": "int"
+      },
+      "sms": {
+        "type": "int"
+      }
+    }
+  },
+  "announcementSms": "{count, plural, =0{No SMS} =1{1 SMS} other{{count} SMS}}",
+  "@announcementSms": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "announcementCost": "About {amount}",
+  "@announcementCost": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "announcementSend": "Send to all",
+  "announcementSent": "Announcement sent.",
+  "utilityElectricity": "Electricity",
+  "utilityWater": "Water",
+  "listings": "Listings",
+  "listingsEmpty": "No listings yet. Open a vacant unit and choose “List this unit”.",
+  "listUnit": "List this unit",
+  "viewListing": "View listing",
+  "askingRent": "Asking rent (Br)",
+  "availableFrom": "Available from",
+  "listingDescription": "Description (optional)",
+  "listingDescriptionHint": "e.g. Sunny, water tank, near the main road",
+  "createListing": "Create listing",
+  "listingDraft": "Draft",
+  "listingLive": "Live",
+  "listingClosed": "Closed",
+  "listingSuspended": "Suspended",
+  "publish": "Publish for 30 days",
+  "closeListing": "Close listing",
+  "shareListing": "Share listing",
+  "copyLink": "Copy link",
+  "linkCopied": "Link copied.",
+  "expiresOn": "Open until {date}",
+  "@expiresOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rentAboveCap": "Above the allowed rent: the last rent was {last}, and the most allowed after the {cap}% cap is {max}. Under the rent law a new tenant's rent should match the renewal rent.",
+  "@rentAboveCap": {
+    "placeholders": {
+      "last": {
+        "type": "String"
+      },
+      "cap": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "rentWithinCap": "Last rent {last}; up to {max} is within the yearly cap.",
+  "@rentWithinCap": {
+    "placeholders": {
+      "last": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "applications": "Applications",
+  "applicationsEmpty": "No applications yet. Share the listing to get some.",
+  "appNew": "New",
+  "appShortlisted": "Shortlisted",
+  "appRejected": "Not chosen",
+  "appApproved": "Approved",
+  "householdSize": "{count, plural, =1{1 person} other{{count} people}}",
+  "@householdSize": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moveInOn": "Move in {date}",
+  "@moveInOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "call": "Call",
+  "shortlist": "Shortlist",
+  "reject": "Reject",
+  "approve": "Approve",
+  "approveConfirm": "Approve {name}? This creates the tenant and a draft lease, closes the listing, and texts the other applicants that someone else was chosen.",
+  "@approveConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "leaseDraftBanner": "Draft lease from an approved application. Add the property condition and activate it to start rent.",
+  "activateLease": "Activate lease",
+  "listingReports": "{count, plural, =1{Reported once} other{Reported {count} times}}",
+  "@listingReports": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addListingPhoto": "Add photo",
+  "onlineRent": "Online rent (Chapa)",
+  "onlineRentHelp": "Tenants pay with Telebirr, CBE Birr or bank; money goes to your bank account.",
+  "onlineRentOn": "On: tenants can pay online",
+  "onlineRentOff": "Off",
+  "payoutAccount": "Payout bank account",
+  "bank": "Bank",
+  "accountName": "Account holder name",
+  "accountNumber": "Account number",
+  "saveAccount": "Save bank account",
+  "accountActive": "Active",
+  "accountPending": "Setting up…",
+  "accountFailed": "Chapa could not set up this account. Check the details.",
+  "acceptOnlineRent": "Accept online rent",
+  "onlineRentFee": "Each online payment: our fee of {fee} and Chapa's fee (about 1.5%) are taken before the rest reaches your bank.",
+  "@onlineRentFee": {
+    "placeholders": {
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
+  "payLink": "Tenant pay link",
+  "payLinkHelp": "The tenant can pay rent online here. It is also added to rent reminders.",
+  "sendPayLink": "Send by SMS",
+  "payLinkSent": "Pay link sent to the tenant.",
+  "paidOnline": "Online",
+  "expenses": "Expenses",
+  "addExpense": "Add expense",
+  "allProperties": "All properties",
+  "expensesEmpty": "No expenses yet. Record what you spend on repairs, land lease, utilities and more; repair and service costs are added for you.",
+  "expensesTotal": "Total",
+  "expenseAutomatic": "Automatic",
+  "expenseAutomaticHelp": "Added automatically from a repair, an equipment service or a shared meter bill. Change it there.",
+  "expenseVendor": "Paid to",
+  "expenseVendorOptional": "Paid to (optional)",
+  "addReceiptPhoto": "Receipt photo",
+  "deleteExpenseConfirm": "Delete this expense?",
+  "expenseProperty": "Property",
+  "expenseUnit": "Unit",
+  "expenseWholeProperty": "Whole property",
+  "expenseCategory": "Type",
+  "expenseAmount": "Amount (Br)",
+  "expenseDate": "Date paid",
+  "expenseDescription": "What for",
+  "expenseDescriptionHint": "e.g. New water pump",
+  "expenseRepair": "Repairs",
+  "expenseMaintenance": "Equipment service",
+  "expenseLandLease": "Land lease",
+  "expenseUtility": "Utilities",
+  "expenseTax": "Taxes and fees",
+  "expenseInsurance": "Insurance",
+  "expenseSecurityCleaning": "Guard and cleaning",
+  "expenseOther": "Other",
+  "dashboardExpenses": "Spent this month",
+  "repairCost": "Cost (Br, optional)",
+  "repairCostHelp": "Recorded as an expense",
+  "repairCostRecorded": "Repair cost, recorded as an expense",
+  "reportExpenses": "Expenses",
+  "reportNoExpenses": "No expenses recorded",
+  "reportTotalReceived": "Rent received",
+  "reportExpensesTotal": "Expenses",
+  "reportNet": "Net",
+  "reportExpensesNote": "Expenses are what you recorded in the app. Ask your accountant which ones are deductible.",
+  "moveOut": "Move out",
+  "moveOutInProgress": "Move-out in progress",
+  "settleMoveOut": "Settle deposit and end lease",
+  "settleMoveOutConfirm": "Settle",
+  "settleRefundLine": "Refund to the tenant: {amount}",
+  "@settleRefundLine": {"placeholders": {"amount": {"type": "String"}}},
+  "settleNoRefund": "Nothing to refund: the deposit is used up by the deductions.",
+  "moveOutBalanceOwed": "The tenant will still owe {amount}.",
+  "@moveOutBalanceOwed": {"placeholders": {"amount": {"type": "String"}}},
+  "settleEndsLease": "This ends the lease, marks the unit vacant and can't be undone.",
+  "refundReference": "Refund reference (optional)",
+  "sendStatementToTenant": "Send the statement to the tenant",
+  "moveOutCondition": "Condition check",
+  "movedOutOn": "Move-out date",
+  "keysReturned": "Keys returned",
+  "conditionNotesEmpty": "Add notes on the condition (walls, floors, meters…)",
+  "deductions": "Deductions",
+  "addDeduction": "Add",
+  "noDeductions": "No deductions. The whole deposit is refunded.",
+  "deductionKind": "Type",
+  "deductionDescription": "What for",
+  "deductionDescriptionHint": "e.g. Repaint bedroom wall",
+  "deductionUnpaidRent": "Unpaid rent",
+  "deductionUnpaidUtility": "Unpaid utility share",
+  "deductionDamage": "Damage",
+  "deductionCleaning": "Cleaning",
+  "deductionKeys": "Keys",
+  "deductionOther": "Other",
+  "depositHeld": "Deposit held",
+  "refund": "Refund",
+  "stillOwed": "Still owed",
+  "moveOutSettled": "Settled. The lease has ended.",
+  "refundedBy": "Refunded by {method}",
+  "@refundedBy": {"placeholders": {"method": {"type": "String"}}},
+  "depositStatement": "Deposit statement",
+  "shareStatement": "Share statement (PDF)",
+  "statementSent": "Statement sent to the tenant.",
+  "methodDeposit": "From deposit",
+  "tenantPage": "Tenant page",
+  "tenantPageHelp": "The tenant's own page: balance, receipts, repairs and announcements. No app needed.",
+  "tenantPageSent": "Link sent to the tenant.",
+  "sendToTenant": "Send",
+  "share": "Share",
+  "copy": "Copy",
+  "resetLink": "New link",
+  "resetTenantPageConfirm": "Make a new link? The old one will stop working.",
+  "team": "Team",
+  "teamHelp": "Caretakers who log payments and handle repairs",
+  "addCaretaker": "Add caretaker",
+  "sendInvite": "Send invite",
+  "caretakerName": "Name",
+  "inviteHelp": "They get an SMS telling them to install the app and log in with this number.",
+  "caretakerCan": "Caretakers can log payments, handle repairs, enter meter bills and send announcements. They can't see reports or expenses, change money settings, or create, end or delete leases and properties.",
+  "teamEmpty": "No caretakers yet.",
+  "caretakerJoined": "Active",
+  "caretakerInvited": "Invited, not logged in yet",
+  "removeCaretaker": "Remove",
+  "removeCaretakerConfirm": "Remove {name}? They will be signed out and can't log in again unless you add them back.",
+  "@removeCaretakerConfirm": {"placeholders": {"name": {"type": "String"}}},
+  "workingFor": "Caretaker for {name}",
+  "@workingFor": {"placeholders": {"name": {"type": "String"}}},
+  "caretakerHelp": "Some actions are only for the landlord.",
+  "loggedBy": "Logged by {name}",
+  "@loggedBy": {"placeholders": {"name": {"type": "String"}}},
+  "handledBy": "Handled by {name}",
+  "@handledBy": {"placeholders": {"name": {"type": "String"}}},
+  "onlyLandlordSettles": "Only the landlord can settle the deposit and end the lease.",
+  "renewLease": "Renew lease",
+  "renewLeaseHelp": "Ends in {days} days. Extend it to a new end date.",
+  "@renewLeaseHelp": {"placeholders": {"days": {"type": "int"}}},
+  "renew": "Renew",
+  "currentEnd": "Current end: {date}",
+  "@currentEnd": {"placeholders": {"date": {"type": "String"}}},
+  "newEndDate": "New end date",
+  "rentFrom": "Monthly rent from {date} (Br)",
+  "@rentFrom": {"placeholders": {"date": {"type": "String"}}},
+  "maxRentHint": "Up to {amount} ({cap}% yearly limit)",
+  "@maxRentHint": {"placeholders": {"amount": {"type": "String"}, "cap": {"type": "String"}}},
+  "leaseRenewed": "Lease renewed",
+  "leaseRenewedBody": "Now ends {date}. Rent: {rent}. Print the addendum, sign it with the tenant and register it with the woreda.",
+  "@leaseRenewedBody": {"placeholders": {"date": {"type": "String"}, "rent": {"type": "String"}}},
+  "renewalAddendum": "Renewal addendum",
+  "close": "Close",
+  "leasesEnding": "Leases ending soon",
+  "leasesEndingEmpty": "No leases end in the next 60 days.",
+  "aboveYearlyLimit": "Above the yearly limit.",
+  "reportShareExcel": "Share Excel for accountant",
+  "reportShareExcelHelp": "Every payment and expense, a rent roll and a summary, in a spreadsheet.",
+  "pushNotifications": "Notifications",
+  "pushNotificationsHelp": "New repairs, payments and lease reminders on this phone",
+  "open": "Open",
+  "arrears": "Late rent",
+  "arrearsEmpty": "Nobody is behind on rent.",
+  "daysOverdue": "{days} days overdue",
+  "@daysOverdue": {"placeholders": {"days": {"type": "int"}}},
+  "monthsBehind": "{count} months behind",
+  "@monthsBehind": {"placeholders": {"count": {"type": "int"}}},
+  "nextStep": "Next step: {step}",
+  "@nextStep": {"placeholders": {"step": {"type": "String"}}},
+  "onPaymentPlan": "On a payment plan",
+  "arrearsCleared": "All caught up",
+  "arrearsReminder": "Friendly reminder",
+  "arrearsNotice": "Firm notice",
+  "arrearsDemandLetter": "Demand letter",
+  "arrearsPlan": "Payment plan",
+  "arrearsNote": "Note",
+  "arrearsReminderHelp": "A polite SMS with the amount and their tenant page, asking them to pay or call to agree a date.",
+  "arrearsNoticeHelp": "An SMS asking them to pay within 7 days or agree a payment plan.",
+  "arrearsDemandLetterHelp": "A formal letter (PDF) listing each unpaid month with a 15-day deadline, to print and deliver.",
+  "arrearsSent": "Sent to the tenant.",
+  "arrearsHistory": "History",
+  "arrearsNoHistory": "Nothing done yet.",
+  "arrearsNoteHint": "e.g. Called, will pay on Friday",
+  "send": "Send",
+  "agreePlan": "Agree plan",
+  "planIntro": "Split {amount} into monthly instalments. The tenant is reminded the day before each one.",
+  "@planIntro": {"placeholders": {"amount": {"type": "String"}}},
+  "instalments": "Instalments",
+  "firstInstalment": "First instalment",
+  "planProgress": "Plan: {paid} of {total} paid",
+  "@planProgress": {"placeholders": {"paid": {"type": "String"}, "total": {"type": "String"}}},
+  "cancelPlan": "Cancel plan",
+  "cancelPlanConfirm": "Cancel this payment plan?",
+  "no": "No",
+  "leaseAgreement": "Lease agreement",
+  "registrationNo": "No. {number}",
+  "@registrationNo": {"placeholders": {"number": {"type": "String"}}},
+  "agreementBlanks": "Left blank to fill in by hand: {fields}",
+  "@agreementBlanks": {"placeholders": {"fields": {"type": "String"}}},
+  "missingTenantIdNumber": "tenant ID number",
+  "missingPropertyLocation": "property location",
+  "agreementPdf": "Agreement PDF",
+  "extraTerms": "Extra terms",
+  "editRegistration": "Edit registration",
+  "recordRegistration": "Record registration",
+  "signedCopy": "Signed copy",
+  "agreementLanguage": "Language of the agreement",
+  "agreementLanguageHelp": "Both puts the English under each Amharic clause.",
+  "bothLanguages": "Amharic and English",
+  "extraTermsHelp": "Added to the agreement as its own clause, for example house rules.",
+  "extraTermsHint": "e.g. No pets. Quiet after 10 pm. Rubbish out on Tuesdays.",
+  "registrationDate": "Date registered",
+  "registrationNumber": "Registration number (optional)",
+  "registrationOffice": "Office (optional)",
+  "registrationOfficeHint": "e.g. Bole Woreda 03",
+  "clearRegistration": "Remove registration",
+  "leasesToRegister": "Leases to register",
+  "leasesToRegisterEmpty": "All active leases are registered.",
+  "startedOn": "Started {date}",
+  "@startedOn": {"placeholders": {"date": {"type": "String"}}},
+  "unregisteredBanner": "{count, plural, =1{1 lease isn't registered yet} other{{count} leases aren't registered yet}}",
+  "@unregisteredBanner": {"placeholders": {"count": {"type": "int"}}},
+  "unregisteredBannerHelp": "Print the agreement, sign it and register it with the woreda.",
+  "registeredDate": "Registered {date}",
+  "@registeredDate": {"placeholders": {"date": {"type": "String"}}},
+  "pasteSms": "Paste payment SMS",
+  "pasteSmsHelp": "Copy the Telebirr or bank confirmation message, then paste it here. The amount, reference and date are filled in for you to check.",
+  "pasteSmsHint": "Paste the SMS here",
+  "pasteFromClipboard": "Paste",
+  "smsNoAmount": "No amount found in this message. Check that you copied the whole SMS.",
+  "smsFrom": "From",
+  "useSms": "Use these details",
+  "smsFilled": "Filled in from the SMS. Check the details before saving.",
+  "smsOtherPayer": "This message seems to be from {payer}, not {tenant}. Check before saving.",
+  "@smsOtherPayer": {"placeholders": {"payer": {"type": "String"}, "tenant": {"type": "String"}}},
+  "smsPickLease": "Which tenant is this payment from?",
+  "smsLikely": "Likely",
+  "smsNoLeases": "No active leases.",
+  "statement": "Statement of account",
+  "wholeLease": "Whole lease",
+  "thisYear": "This year",
+  "last3Months": "Last 3 months",
+  "customRange": "Choose dates",
+  "openingBalance": "Brought forward",
+  "totalCharged": "Charged",
+  "totalPaid": "Paid",
+  "closingBalance": "Balance",
+  "balanceOwed": "{amount} owed",
+  "@balanceOwed": {"placeholders": {"amount": {"type": "String"}}},
+  "balanceAhead": "{amount} paid ahead",
+  "@balanceAhead": {"placeholders": {"amount": {"type": "String"}}},
+  "statementEmpty": "Nothing charged or paid in this period.",
+  "shareStatementPdf": "Share statement (PDF)",
+  "getStarted": "Get started",
+  "getStartedHelp": "A few steps to start collecting rent with the app.",
+  "stepsDone": "{done} of {total} done",
+  "@stepsDone": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "setupComplete": "All set up. Well done!",
+  "hide": "Hide",
+  "optional": "optional",
+  "setupProfileTitle": "Add your name",
+  "setupProfileHelp": "It goes on receipts, agreements and messages to tenants.",
+  "yourFullName": "Your full name",
+  "yourFullNameHelp": "As tenants know you, e.g. Abel Kebede",
+  "setupPropertyTitle": "Add your property",
+  "setupPropertyHelp": "The compound or building, with its sub-city and woreda.",
+  "setupUnitsTitle": "Add the rooms or apartments",
+  "setupUnitsHelp": "Open the property and add each unit you rent out.",
+  "setupTenantTitle": "Add a tenant",
+  "setupTenantHelp": "Name and phone number; they get receipts by SMS or Telegram.",
+  "setupLeaseTitle": "Add a lease",
+  "setupLeaseHelp": "Open a property and tap a vacant unit to add the lease. Rent is then charged every month.",
+  "setupPaymentTitle": "Log a payment",
+  "setupPaymentHelp": "From the Rent tab, or paste a Telebirr or bank SMS. The tenant gets a receipt.",
+  "setupTenantPageTitle": "Send a tenant their page",
+  "setupTenantPageHelp": "Open a lease and send the tenant page: balance, receipts and repairs, no app needed.",
+  "setupTelegramTitle": "Connect Telegram",
+  "setupTelegramHelp": "Get repair and payment alerts on Telegram for free.",
+  "setupCaretakerTitle": "Invite a caretaker",
+  "setupCaretakerHelp": "Someone on site who logs payments and handles repairs.",
+  "documentDetails": "Details for documents",
+  "documentDetailsHelp": "Your name, ID number and address, printed on lease agreements and letters.",
+  "documentDetailsMissing": "Add your ID number and address so agreements don't print blanks.",
+  "idNumberLabel": "ID number (kebele ID or Fayda)",
+  "idNumberPrivate": "Kept encrypted; only printed on your documents.",
+  "addressLabel": "Your address",
+  "addressHint": "e.g. Bole, Woreda 03, house 55",
+  "missingLandlordIdNumber": "your ID number (Settings)",
+  "prepaidRent": "Rent paid ahead (after move-out)",
+  "reportRefunded": "Rent refunded",
+  "messages": "Messages",
+  "rentReminders": "Rent reminders",
+  "rentRemindersHelp": "Reminders before and on the due day. Receipts and notices are always sent.",
+  "quietHoursNote": "Nothing is sent between 9 pm and 7 am; those messages go out at 7 am.",
+  "noMessages": "No messages sent yet.",
+  "messageSent": "Sent",
+  "messageFailed": "Failed",
+  "messageQueued": "Sending",
+  "messageScheduled": "At {time}",
+  "@messageScheduled": {"placeholders": {"time": {"type": "String"}}},
+  "remindersOff": "Reminders off",
+  "annualSummary": "Annual summary",
+  "averageOccupancy": "Average occupancy",
+  "occupancyShort": "{percent}% let",
+  "@occupancyShort": {"placeholders": {"percent": {"type": "int"}}},
+  "wholeYear": "Year",
+  "downloadMyData": "Download my data",
+  "downloadMyDataHelp": "Everything in the app as spreadsheet files (ZIP).",
+  "preparingData": "Preparing your data…",
+  "deleteAccount": "Delete account",
+  "deleteAccountHelp": "Removes your account and all its data after 30 days.",
+  "deleteAccountWarning": "Your properties, tenants, leases, payments, photos and caretakers will be deleted 30 days from now. Until then you can change your mind. Download your data first if you want a copy.",
+  "deleteAccountConfirm": "Delete in 30 days",
+  "typeYourPhone": "Type your phone number to confirm",
+  "deletionScheduled": "Your account will be deleted on {date}.",
+  "@deletionScheduled": {"placeholders": {"date": {"type": "String"}}},
+  "keepAccount": "Keep account",
+  "savedOfflineItemHelp": "There is no connection. It will be sent automatically when you are back online, with any photos.",
+  "waitingToSync": "Waiting to sync",
+  "waitingToSyncHelp": "These were saved on this phone without a connection. They are sent automatically when you are back online.",
+  "syncPayments": "Payments",
+  "syncExpenses": "Expenses",
+  "syncRepairs": "Repairs",
+  "allSynced": "Everything is synced",
+  "syncedSome": "Sent {sent}. {left} still waiting.",
+  "@syncedSome": {"placeholders": {"sent": {"type": "int"}, "left": {"type": "int"}}},
+  "photosCount": "{count, plural, =1{1 photo} other{{count} photos}}",
+  "@photosCount": {"placeholders": {"count": {"type": "int"}}},
+  "discardItemConfirm": "Discard this entry that was never sent? Its photos are deleted too.",
+  "rentNoticeHint": "An increase needs {days} days' written notice: earliest start {date}.",
+  "@rentNoticeHint": {"placeholders": {"days": {"type": "int"}, "date": {"type": "String"}}},
+  "tenantAgreedInWriting": "Tenant agreed in writing",
+  "tenantAgreedHelp": "Allows an earlier start. Keep the signed agreement.",
+  "textTenantAboutRent": "Text the tenant",
+  "textTenantAboutRentHelp": "Sends the new rent and start date now, and a reminder a week before.",
+  "rentChangeUpcoming": "Upcoming",
+  "rentNoticeGiven": "{days} days' notice",
+  "@rentNoticeGiven": {"placeholders": {"days": {"type": "int"}}},
+  "tenantTexted": "Tenant texted",
+  "rentNoticeLetter": "Notice letter",
+  "rentNoticeLetterHelp": "Print it, have the tenant sign, and keep a copy.",
+  "cancelRentChange": "Cancel change",
+  "cancelRentChangeConfirm": "Cancel this rent change? The rent stays as it is.",
+  "cancelRentChangeNotified": "Cancel this rent change? The tenant was told, so they will get a text that it is cancelled.",
+  "keepIt": "Keep it",
+  "rentChangeCancelled": "Rent change cancelled",
+  "unitHistory": "Unit history",
+  "unitTimeline": "Timeline",
+  "unitThisYear": "This year ({year})",
+  "@unitThisYear": {"placeholders": {"year": {"type": "int"}}},
+  "occupancy": "Occupancy",
+  "daysEmpty": "Days empty",
+  "rentLostToVacancy": "Rent lost while empty",
+  "repairCosts": "Repair costs",
+  "currentRentLabel": "Current rent",
+  "tenantsSoFar": "Tenants so far",
+  "averageStay": "Average stay",
+  "monthsCount": "{count, plural, =1{1 month} other{{count} months}}",
+  "@monthsCount": {"placeholders": {"count": {"type": "int"}}},
+  "repairCostsAllTime": "Repair costs (all time)",
+  "trackedSince": "Counted from {date}, when the unit was added.",
+  "@trackedSince": {"placeholders": {"date": {"type": "String"}}},
+  "vacancyUnpricedHelp": "Part of the empty time has no rent to price it: the unit was never let or listed.",
+  "vacancyUnpriced": "No rent to price it",
+  "eventLeaseStarted": "{tenant} moved in",
+  "@eventLeaseStarted": {"placeholders": {"tenant": {"type": "String"}}},
+  "eventRent": "Rent {amount}",
+  "@eventRent": {"placeholders": {"amount": {"type": "String"}}},
+  "eventLeaseEnded": "{tenant} left",
+  "@eventLeaseEnded": {"placeholders": {"tenant": {"type": "String"}}},
+  "eventEndedEarly": "Ended early",
+  "eventRentChanged": "Rent {from} → {to}",
+  "@eventRentChanged": {"placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
+  "eventEmptySince": "Empty for {days} days so far",
+  "@eventEmptySince": {"placeholders": {"days": {"type": "int"}}},
+  "eventEmptyFor": "Empty for {days} days",
+  "@eventEmptyFor": {"placeholders": {"days": {"type": "int"}}},
+  "eventUntil": "until {date}",
+  "@eventUntil": {"placeholders": {"date": {"type": "String"}}},
+  "eventLost": "{amount} lost",
+  "@eventLost": {"placeholders": {"amount": {"type": "String"}}},
+  "vacancyTitle": "Empty units",
+  "daysEmptyCount": "{count, plural, =1{1 day empty} other{{count} days empty}}",
+  "@daysEmptyCount": {"placeholders": {"count": {"type": "int"}}},
+  "occupancyValue": "{percent}% occupied",
+  "@occupancyValue": {"placeholders": {"percent": {"type": "String"}}},
+  "vacancyHowCounted": "Rent lost = days empty × monthly rent ÷ 30, using the rent of the next tenant, the last tenant, or the listing.",
+  "vacancyUnpricedUnits": "{count, plural, =1{1 unit was never let or listed, so it isn't priced.} other{{count} units were never let or listed, so they aren't priced.}}",
+  "@vacancyUnpricedUnits": {"placeholders": {"count": {"type": "int"}}},
+  "emptySinceDate": "empty since {date}",
+  "@emptySinceDate": {"placeholders": {"date": {"type": "String"}}},
+  "dashboardVacancyLost": "Rent lost to empty units this year",
+  "paymentRecord": "Payment record",
+  "ratingGood": "Good payer",
+  "ratingFair": "Sometimes late",
+  "ratingPoor": "Often late",
+  "ratingNew": "Too new to rate",
+  "ratingNewHelp": "A rating shows once 3 months of rent are due.",
+  "onTimePercent": "{percent}% on time",
+  "@onTimePercent": {"placeholders": {"percent": {"type": "String"}}},
+  "averageDaysLate": "late payments {days} days late on average",
+  "@averageDaysLate": {"placeholders": {"days": {"type": "int"}}},
+  "paidOnTime": "On time",
+  "paidLate": "Late",
+  "notPaid": "Not paid",
+  "lastMonths": "Last {count} months",
+  "@lastMonths": {"placeholders": {"count": {"type": "int"}}},
+  "daysLateCount": "{count, plural, =1{1 day late} other{{count} days late}}",
+  "@daysLateCount": {"placeholders": {"count": {"type": "int"}}},
+  "owesNow": "Owes {amount} now",
+  "@owesNow": {"placeholders": {"amount": {"type": "String"}}},
+  "tenantSince": "Tenant since {date}",
+  "@tenantSince": {"placeholders": {"date": {"type": "String"}}},
+  "leasesCount": "{count, plural, =1{1 lease} other{{count} leases}}",
+  "@leasesCount": {"placeholders": {"count": {"type": "int"}}},
+  "paymentRecordHowCounted": "Counts rent months already due. On time means fully paid by the due date.",
+  "privateNotes": "Private notes",
+  "privateNotesHelp": "Only you see these. Add anything worth remembering.",
+  "privateNotesShared": "Only you see these, but the tenant gets them if they ask for their data. Keep them factual.",
+  "rentedBefore": "Rented before",
+  "remindAllWhoOwe": "Remind everyone who owes",
+  "remindWhoOwes": "Remind who owes for {month}",
+  "@remindWhoOwes": {"placeholders": {"month": {"type": "String"}}},
+  "nobodyOwes": "Nobody owes rent for this month.",
+  "owedByCount": "{amount} owed by {count, plural, =1{1 tenant} other{{count} tenants}}",
+  "@owedByCount": {"placeholders": {"amount": {"type": "String"}, "count": {"type": "int"}}},
+  "sampleMessage": "Message they'll get",
+  "skipOptedOut": "turned reminders off",
+  "skipRemindedToday": "already reminded today",
+  "skipNoTenant": "no tenant",
+  "remindersQuietHours": "Texts asked for between 9 pm and 7 am go out at 7 am.",
+  "sendRemindersCount": "{count, plural, =0{Nobody selected} =1{Send 1 reminder} other{Send {count} reminders}}",
+  "@sendRemindersCount": {"placeholders": {"count": {"type": "int"}}},
+  "sendRemindersConfirm": "{count, plural, =1{Text 1 tenant now?} other{Text {count} tenants now?}}",
+  "@sendRemindersConfirm": {"placeholders": {"count": {"type": "int"}}},
+  "remindersSent": "{count, plural, =0{No reminders sent} =1{1 reminder sent} other{{count} reminders sent}}",
+  "@remindersSent": {"placeholders": {"count": {"type": "int"}}}
 }

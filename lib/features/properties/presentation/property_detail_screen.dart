@@ -11,6 +11,7 @@ import '../../../core/widgets/form_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/properties_repository.dart';
 import '../domain/unit.dart';
+import '../../auth/application/auth_controller.dart';
 
 class PropertyDetailScreen extends ConsumerWidget {
   const PropertyDetailScreen({super.key, required this.propertyId});
@@ -22,14 +23,57 @@ class PropertyDetailScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final property = ref.watch(propertyProvider(propertyId));
     final locale = ref.watch(localeControllerProvider).languageCode;
+    final caretaker = ref.watch(isCaretakerProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(property.value?.name ?? '')),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _addUnit(context, ref),
-        icon: const Icon(Icons.add),
-        label: Text(l10n.addUnit),
+      appBar: AppBar(
+        title: Text(property.value?.name ?? ''),
+        actions: [
+          PopupMenuButton<String>(
+            key: const Key('propertyMenu'),
+            onSelected: (route) =>
+                context.push('/properties/$propertyId/$route'),
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: 'meters',
+                child: ListTile(
+                  leading: const Icon(Icons.electric_meter_outlined),
+                  title: Text(l10n.sharedMeters),
+                ),
+              ),
+              PopupMenuItem(
+                value: 'equipment',
+                child: ListTile(
+                  leading: const Icon(Icons.electrical_services),
+                  title: Text(l10n.equipment),
+                ),
+              ),
+              if (!caretaker)
+                PopupMenuItem(
+                  value: 'expenses',
+                  child: ListTile(
+                    leading: const Icon(Icons.receipt_long_outlined),
+                    title: Text(l10n.expenses),
+                  ),
+                ),
+              PopupMenuItem(
+                value: 'announce',
+                child: ListTile(
+                  leading: const Icon(Icons.campaign_outlined),
+                  title: Text(l10n.announce),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
+      floatingActionButton: caretaker
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () => _addUnit(context, ref),
+              icon: const Icon(Icons.add),
+              label: Text(l10n.addUnit),
+            ),
       body: property.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => ErrorView(
@@ -41,12 +85,18 @@ class PropertyDetailScreen extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.only(bottom: 96),
             children: [
-              if (p.location.isNotEmpty || (p.address ?? '').isNotEmpty)
+              if (p.location(l10n.woreda).isNotEmpty ||
+                  (p.address ?? '').isNotEmpty)
                 ListTile(
                   leading: const Icon(Icons.place_outlined),
-                  title: Text(p.location.isNotEmpty ? p.location : p.address!),
+                  title: Text(
+                    p.location(l10n.woreda).isNotEmpty
+                        ? p.location(l10n.woreda)
+                        : p.address!,
+                  ),
                   subtitle:
-                      p.location.isNotEmpty && (p.address ?? '').isNotEmpty
+                      p.location(l10n.woreda).isNotEmpty &&
+                          (p.address ?? '').isNotEmpty
                       ? Text(p.address!)
                       : null,
                 ),
@@ -62,7 +112,13 @@ class PropertyDetailScreen extends ConsumerWidget {
               else
                 for (final unit in p.units)
                   ListTile(
-                    leading: const Icon(Icons.meeting_room_outlined),
+                    leading: IconButton(
+                      key: Key('unitHistory-${unit.id}'),
+                      tooltip: l10n.unitHistory,
+                      icon: const Icon(Icons.history),
+                      onPressed: () =>
+                          context.push('/units/${unit.id}/history'),
+                    ),
                     title: Text(unit.label),
                     subtitle: Text(
                       unit.activeLease != null
@@ -78,16 +134,9 @@ class PropertyDetailScreen extends ConsumerWidget {
                     trailing: _StatusChip(status: unit.status),
                     onTap: () => unit.activeLease != null
                         ? context.push('/leases/${unit.activeLease!.id}')
-                        : context.push(
-                            Uri(
-                              path: '/leases/new',
-                              queryParameters: {
-                                'unitId': '${unit.id}',
-                                'unitLabel': unit.label,
-                                'propertyId': '$propertyId',
-                              },
-                            ).toString(),
-                          ),
+                        : (caretaker
+                              ? null
+                              : _vacantUnitActions(context, ref, unit)),
                   ),
             ],
           ),
@@ -141,6 +190,67 @@ class PropertyDetailScreen extends ConsumerWidget {
     if (saved) {
       ref.invalidate(propertyProvider(propertyId));
       ref.invalidate(propertiesProvider);
+    }
+  }
+
+  Future<void> _vacantUnitActions(
+    BuildContext context,
+    WidgetRef ref,
+    Unit unit,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.description_outlined),
+              title: Text(l10n.addLease),
+              onTap: () => Navigator.pop(context, 'lease'),
+            ),
+            ListTile(
+              key: const Key('listUnitAction'),
+              leading: const Icon(Icons.campaign_outlined),
+              title: Text(
+                unit.openListingId != null ? l10n.viewListing : l10n.listUnit,
+              ),
+              onTap: () => Navigator.pop(context, 'listing'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.history),
+              title: Text(l10n.unitHistory),
+              onTap: () => Navigator.pop(context, 'history'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!context.mounted || choice == null) return;
+
+    if (choice == 'history') {
+      await context.push('/units/${unit.id}/history');
+    } else if (choice == 'lease') {
+      context.push(
+        Uri(
+          path: '/leases/new',
+          queryParameters: {
+            'unitId': '${unit.id}',
+            'unitLabel': unit.label,
+            'propertyId': '$propertyId',
+          },
+        ).toString(),
+      );
+    } else if (unit.openListingId != null) {
+      await context.push('/listings/${unit.openListingId}');
+      ref.invalidate(propertyProvider(propertyId));
+    } else {
+      await context.push(
+        '/listings/new?unitId=${unit.id}&unitLabel=${Uri.encodeQueryComponent(unit.label)}',
+      );
+      ref.invalidate(propertyProvider(propertyId));
     }
   }
 }

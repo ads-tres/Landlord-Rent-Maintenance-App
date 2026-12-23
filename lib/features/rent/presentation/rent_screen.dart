@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/locale_controller.dart';
+import '../../../core/utils/app_dates.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/async_views.dart';
@@ -10,6 +11,13 @@ import '../../../l10n/app_localizations.dart';
 import '../../leases/data/leases_repository.dart';
 import '../../leases/domain/charge.dart';
 import '../../leases/presentation/status_chips.dart';
+import '../../leases/presentation/charge_labels.dart';
+import '../../home/presentation/sync_screen.dart';
+import '../../payments/application/pending_payments.dart';
+import '../../payments/presentation/paste_sms_sheet.dart';
+import '../../payments/presentation/pending_payment_tile.dart';
+import '../../auth/application/auth_controller.dart';
+import 'bulk_reminder_sheet.dart';
 
 /// Which month the rent list shows (first day of the month).
 class RentMonth extends Notifier<DateTime> {
@@ -56,9 +64,11 @@ class RentScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final locale = ref.watch(localeControllerProvider).languageCode;
+    final dates = ref.watch(appDatesProvider);
     final month = ref.watch(rentMonthProvider);
     final filter = ref.watch(rentFilterProvider);
     final charges = ref.watch(monthChargesProvider);
+    final pending = ref.watch(pendingPaymentsProvider).value ?? const [];
 
     final filters = <String?, String>{
       null: l10n.filterAll,
@@ -71,6 +81,21 @@ class RentScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.navRent),
+        actions: [
+          if (!ref.watch(isCaretakerProvider))
+            IconButton(
+              key: const Key('bulkRemindAction'),
+              tooltip: l10n.remindAllWhoOwe,
+              icon: const Icon(Icons.campaign_outlined),
+              onPressed: () => showBulkReminderSheet(context, month),
+            ),
+          IconButton(
+            key: const Key('pasteSmsAction'),
+            tooltip: l10n.pasteSms,
+            icon: const Icon(Icons.content_paste_go),
+            onPressed: () => logPaymentFromSms(context, ref),
+          ),
+        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(48),
           child: Row(
@@ -84,7 +109,7 @@ class RentScreen extends ConsumerWidget {
               SizedBox(
                 width: 180,
                 child: Text(
-                  formatPeriod(periodOf(month), locale),
+                  dates.month(month),
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
@@ -110,7 +135,10 @@ class RentScreen extends ConsumerWidget {
           final shown = items.where((c) => matchesFilter(c, filter)).toList();
 
           return RefreshIndicator(
-            onRefresh: () => ref.refresh(monthChargesProvider.future),
+            onRefresh: () async {
+              await syncAll(ref);
+              return ref.refresh(monthChargesProvider.future);
+            },
             child: ListView(
               padding: const EdgeInsets.only(bottom: 24),
               children: [
@@ -137,6 +165,7 @@ class RentScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
+                for (final p in pending) PendingPaymentTile(payment: p),
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(
@@ -170,7 +199,12 @@ class RentScreen extends ConsumerWidget {
                 else
                   for (final c in shown)
                     ListTile(
-                      title: Text(c.tenantName ?? ''),
+                      title: Text(
+                        [
+                          c.tenantName ?? '',
+                          if (c.isUtility) utilityLabel(l10n, c.utilityKind),
+                        ].join(' · '),
+                      ),
                       subtitle: Text(
                         [
                           [
@@ -179,7 +213,7 @@ class RentScreen extends ConsumerWidget {
                           ].whereType<String>().join(' · '),
                           c.status == ChargeStatus.late
                               ? l10n.daysLate(c.daysLate)
-                              : l10n.dueOn(formatDate(c.dueDate, locale)),
+                              : l10n.dueOn(dates.date(c.dueDate)),
                         ].join('\n'),
                       ),
                       isThreeLine: true,
@@ -196,15 +230,13 @@ class RentScreen extends ConsumerWidget {
                           ChargeStatusChip(status: c.status),
                         ],
                       ),
-                      onTap: () => context.push('/leases/${c.leaseId}'),
+                      onTap: () => context.push(
+                        c.status == ChargeStatus.paid
+                            ? '/leases/${c.leaseId}'
+                            : '/payments/new?leaseId=${c.leaseId}',
+                      ),
+                      onLongPress: () => context.push('/leases/${c.leaseId}'),
                     ),
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Text(
-                    l10n.paymentsComingSoon,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ),
               ],
             ),
           );

@@ -1,21 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/locale_controller.dart';
+import '../../../core/utils/app_dates.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/phone_number.dart';
 import '../../../core/widgets/async_views.dart';
 import '../../../core/widgets/form_sheet.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../listings/data/listings_repository.dart';
+import '../../move_out/data/move_out_repository.dart';
+import '../../online_rent/data/online_rent_repository.dart';
+import '../../payments/application/pending_payments.dart';
+import '../../payments/data/payments_repository.dart';
+import '../../payments/presentation/pending_payment_tile.dart';
+import '../../payments/presentation/payment_labels.dart';
 import '../../properties/data/properties_repository.dart';
+import '../../repairs/data/repairs_repository.dart';
 import '../../rent/presentation/rent_screen.dart';
 import '../data/leases_repository.dart';
 import '../domain/lease.dart';
 import '../domain/rent_rules.dart';
+import 'charge_labels.dart';
+import 'lease_agreement_card.dart';
+import 'rent_change_tile.dart';
+import 'renew_lease.dart';
 import 'status_chips.dart';
+import '../../auth/application/auth_controller.dart';
 
 class LeaseDetailScreen extends ConsumerWidget {
   const LeaseDetailScreen({super.key, required this.leaseId});
@@ -25,7 +41,9 @@ class LeaseDetailScreen extends ConsumerWidget {
   void _refreshAll(WidgetRef ref, Lease lease) {
     ref.invalidate(leaseProvider(leaseId));
     ref.invalidate(leaseChargesProvider(leaseId));
+    ref.invalidate(leasePaymentsProvider(leaseId));
     ref.invalidate(monthChargesProvider);
+    ref.invalidate(dashboardProvider);
     ref.invalidate(propertiesProvider);
     if (lease.propertyId != null) {
       ref.invalidate(propertyProvider(lease.propertyId!));
@@ -36,24 +54,50 @@ class LeaseDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final locale = ref.watch(localeControllerProvider).languageCode;
+    final caretaker = ref.watch(isCaretakerProvider);
     final lease = ref.watch(leaseProvider(leaseId));
 
     return Scaffold(
+      floatingActionButton: (lease.value?.isActive ?? false)
+          ? FloatingActionButton.extended(
+              key: const Key('logPaymentFab'),
+              onPressed: () => context.push('/payments/new?leaseId=$leaseId'),
+              icon: const Icon(Icons.payments_outlined),
+              label: Text(l10n.logPayment),
+            )
+          : null,
       appBar: AppBar(
         title: Text(l10n.leaseTitle),
         actions: [
+          IconButton(
+            key: const Key('openStatement'),
+            tooltip: l10n.statement,
+            icon: const Icon(Icons.receipt_long_outlined),
+            onPressed: () => context.push('/leases/$leaseId/statement'),
+          ),
           if (lease.value?.isActive ?? false)
             PopupMenuButton<String>(
               onSelected: (action) async {
                 final l = lease.requireValue;
+                if (action == 'moveout') {
+                  await _startMoveOut(context, ref, l);
+                  return;
+                }
                 final changed = action == 'rent'
                     ? await _changeRent(context, ref, l)
                     : await _endLease(context, ref, l);
                 if (changed) _refreshAll(ref, l);
               },
               itemBuilder: (_) => [
-                PopupMenuItem(value: 'rent', child: Text(l10n.changeRent)),
-                PopupMenuItem(value: 'end', child: Text(l10n.endLease)),
+                PopupMenuItem(
+                  key: const Key('moveOutMenuItem'),
+                  value: 'moveout',
+                  child: Text(l10n.moveOut),
+                ),
+                if (!caretaker) ...[
+                  PopupMenuItem(value: 'rent', child: Text(l10n.changeRent)),
+                  PopupMenuItem(value: 'end', child: Text(l10n.endLease)),
+                ],
               ],
             ),
         ],
@@ -69,10 +113,89 @@ class LeaseDetailScreen extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              if (l.status == LeaseStatus.draft) ...[
+                Card(
+                  color: Theme.of(context).colorScheme.tertiaryContainer,
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(l10n.leaseDraftBanner),
+                        const SizedBox(height: 8),
+                        if (!caretaker)
+                          FilledButton(
+                            key: const Key('activateLeaseButton'),
+                            onPressed: () async {
+                              if (await _activate(context, ref, l)) {
+                                _refreshAll(ref, l);
+                              }
+                            },
+                            child: Text(l10n.activateLease),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+              if (l.moveOutId != null) ...[
+                Card(
+                  color: l.moveOutSettled
+                      ? null
+                      : Theme.of(context).colorScheme.tertiaryContainer,
+                  child: ListTile(
+                    key: const Key('moveOutCard'),
+                    leading: Icon(
+                      l.moveOutSettled
+                          ? Icons.receipt_long_outlined
+                          : Icons.moving_outlined,
+                    ),
+                    title: Text(
+                      l.moveOutSettled
+                          ? l10n.depositStatement
+                          : l10n.moveOutInProgress,
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () async {
+                      await context.push('/move-outs/${l.moveOutId}');
+                      _refreshAll(ref, l);
+                    },
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+              if (l.isActive &&
+                  !caretaker &&
+                  l.moveOutId == null &&
+                  l.daysUntilEnd != null &&
+                  l.daysUntilEnd! <= 180) ...[
+                RenewLeaseCard(lease: l, onRenewed: () => _refreshAll(ref, l)),
+                const SizedBox(height: 12),
+              ],
               _Header(lease: l, locale: locale),
               if (l.missingFields.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 _DirectiveWarning(missing: l.missingFields),
+              ],
+              if (!caretaker) ...[
+                const SizedBox(height: 12),
+                LeaseAgreementCard(
+                  lease: l,
+                  onChanged: () => _refreshAll(ref, l),
+                ),
+              ],
+              if (l.portalUrl != null) ...[
+                const SizedBox(height: 12),
+                _PortalLinkCard(lease: l, onReset: () => _refreshAll(ref, l)),
+              ],
+              if (l.payUrl != null) ...[
+                const SizedBox(height: 12),
+                _PayLinkCard(lease: l),
+              ],
+              if (l.repairUrl != null) ...[
+                const SizedBox(height: 12),
+                _RepairLinkCard(lease: l, onReset: () => _refreshAll(ref, l)),
               ],
               if (l.balance != null) ...[
                 const SizedBox(height: 12),
@@ -85,20 +208,10 @@ class LeaseDetailScreen extends ConsumerWidget {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 for (final c in l.rentChanges)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.trending_up),
-                    title: Text(
-                      l10n.rentChangeLine(
-                        formatBirr(c.oldRent, locale: locale),
-                        formatBirr(c.newRent, locale: locale),
-                        formatDate(c.effectiveDate, locale),
-                        RentRules(
-                          capPercent: c.capPercent,
-                          minLeaseYears: 2,
-                        ).capLabel,
-                      ),
-                    ),
+                  RentChangeTile(
+                    lease: l,
+                    change: c,
+                    onChanged: () => _refreshAll(ref, l),
                   ),
               ],
               const SizedBox(height: 16),
@@ -108,9 +221,106 @@ class LeaseDetailScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 4),
               _LeaseCharges(leaseId: leaseId, locale: locale),
+              const SizedBox(height: 16),
+              Text(
+                l10n.payments,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              _LeasePayments(
+                leaseId: leaseId,
+                locale: locale,
+                onChanged: () => _refreshAll(ref, l),
+              ),
+              const SizedBox(height: 80),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Future<bool> _activate(BuildContext context, WidgetRef ref, Lease lease) {
+    final l10n = AppLocalizations.of(context);
+    final notes = TextEditingController();
+    final deposit = TextEditingController();
+    var start = lease.startDate;
+    var end = lease.endDate;
+
+    return showFormSheet(
+      context,
+      FormSheet(
+        title: l10n.activateLease,
+        onSave: () => ref
+            .read(listingsRepositoryProvider)
+            .activateLease(
+              lease.id,
+              conditionNotes: notes.text.trim(),
+              startDate: start,
+              endDate: end,
+              deposit: parseBirr(deposit.text),
+            ),
+        fieldsBuilder: (context, errors) => [
+          TextFormField(
+            key: const Key('activateConditionField'),
+            controller: notes,
+            minLines: 3,
+            maxLines: 5,
+            decoration: InputDecoration(
+              labelText: l10n.conditionNotes,
+              hintText: l10n.conditionNotesHint,
+              errorText: errors['condition_notes'],
+            ),
+            validator: (v) =>
+                (v == null || v.trim().isEmpty) ? l10n.required : null,
+          ),
+          fieldGap,
+          StatefulBuilder(
+            builder: (context, setState) {
+              final dates = ref.read(appDatesProvider);
+              return Column(
+                children: [
+                  InkWell(
+                    onTap: () async {
+                      final picked = await showDatePicker(
+                        context: context,
+                        initialDate: start,
+                        firstDate: DateTime(2020),
+                        lastDate: DateTime(2100),
+                      );
+                      if (picked != null) {
+                        setState(() {
+                          start = picked;
+                          end = minimumLeaseEnd(picked, 2);
+                        });
+                      }
+                    },
+                    child: InputDecorator(
+                      decoration: InputDecoration(labelText: l10n.startDate),
+                      child: Text(dates.date(start)),
+                    ),
+                  ),
+                  fieldGap,
+                  InputDecorator(
+                    decoration: InputDecoration(
+                      labelText: l10n.endDate,
+                      errorText: errors['end_date'],
+                    ),
+                    child: Text(dates.date(end)),
+                  ),
+                ],
+              );
+            },
+          ),
+          fieldGap,
+          TextFormField(
+            controller: deposit,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              labelText: l10n.deposit,
+              errorText: errors['deposit'],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -133,11 +343,17 @@ class LeaseDetailScreen extends ConsumerWidget {
   ) {
     final l10n = AppLocalizations.of(context);
     final locale = ref.read(localeControllerProvider).languageCode;
+    final dates = ref.read(appDatesProvider);
     final amount = TextEditingController(
       text: santimToInput(lease.monthlyRent),
     );
-    var effective = dateOnly(DateTime.now());
+    final today = dateOnly(DateTime.now());
+    final earliest = rules.earliestIncreaseDate(today);
+    // Most changes are increases, so start at the first date that needs no agreement.
+    var effective = earliest.isAfter(lease.endDate) ? lease.endDate : earliest;
     if (effective.isBefore(lease.startDate)) effective = lease.startDate;
+    var agreed = false;
+    var notify = true;
 
     return FormSheet(
       title: l10n.changeRent,
@@ -147,6 +363,8 @@ class LeaseDetailScreen extends ConsumerWidget {
             lease.id,
             newRent: parseBirr(amount.text)!,
             effectiveDate: effective,
+            tenantAgreed: agreed,
+            notifyTenant: notify && effective.isAfter(today),
           ),
       fieldsBuilder: (context, errors) => [
         Text(l10n.currentRent(formatBirr(lease.monthlyRent, locale: locale))),
@@ -157,6 +375,7 @@ class LeaseDetailScreen extends ConsumerWidget {
             final over =
                 newRent != null && rules.exceedsCap(lease.monthlyRent, newRent);
             final increase = newRent != null && newRent > lease.monthlyRent;
+            final shortNotice = increase && effective.isBefore(earliest);
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -227,9 +446,43 @@ class LeaseDetailScreen extends ConsumerWidget {
                       errorText: errors['effective_date'],
                       suffixIcon: const Icon(Icons.calendar_today_outlined),
                     ),
-                    child: Text(formatDate(effective, locale)),
+                    child: Text(dates.date(effective)),
                   ),
                 ),
+                if (increase)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      l10n.rentNoticeHint(
+                        rules.noticeDays,
+                        dates.date(earliest),
+                      ),
+                      key: const Key('rentNoticeHint'),
+                      style: TextStyle(
+                        color: shortNotice && !agreed
+                            ? Theme.of(context).colorScheme.error
+                            : null,
+                      ),
+                    ),
+                  ),
+                if (shortNotice)
+                  SwitchListTile(
+                    key: const Key('tenantAgreedSwitch'),
+                    contentPadding: EdgeInsets.zero,
+                    value: agreed,
+                    onChanged: (v) => setState(() => agreed = v),
+                    title: Text(l10n.tenantAgreedInWriting),
+                    subtitle: Text(l10n.tenantAgreedHelp),
+                  ),
+                if (effective.isAfter(today))
+                  SwitchListTile(
+                    key: const Key('notifyTenantSwitch'),
+                    contentPadding: EdgeInsets.zero,
+                    value: notify,
+                    onChanged: (v) => setState(() => notify = v),
+                    title: Text(l10n.textTenantAboutRent),
+                    subtitle: Text(l10n.textTenantAboutRentHelp),
+                  ),
               ],
             );
           },
@@ -238,13 +491,52 @@ class LeaseDetailScreen extends ConsumerWidget {
     );
   }
 
+  Future<void> _startMoveOut(
+    BuildContext context,
+    WidgetRef ref,
+    Lease lease,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    if (lease.moveOutId != null) {
+      await context.push('/move-outs/${lease.moveOutId}');
+      _refreshAll(ref, lease);
+      return;
+    }
+    final today = dateOnly(DateTime.now());
+    final initial = today.isBefore(lease.startDate)
+        ? lease.startDate
+        : (today.isAfter(lease.endDate) ? lease.endDate : today);
+    final movedOutOn = await showDatePicker(
+      context: context,
+      helpText: l10n.movedOutOn,
+      initialDate: initial,
+      firstDate: lease.startDate,
+      lastDate: lease.endDate,
+    );
+    if (movedOutOn == null || !context.mounted) return;
+
+    try {
+      final m = await ref
+          .read(moveOutRepositoryProvider)
+          .start(lease.id, movedOutOn: movedOutOn);
+      if (!context.mounted) return;
+      await context.push('/move-outs/${m.id}');
+      _refreshAll(ref, lease);
+    } on ApiException catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(friendlyError(context, e))));
+      }
+    }
+  }
+
   Future<bool> _endLease(
     BuildContext context,
     WidgetRef ref,
     Lease lease,
   ) async {
     final l10n = AppLocalizations.of(context);
-    final locale = ref.read(localeControllerProvider).languageCode;
+    final dates = ref.read(appDatesProvider);
     final today = dateOnly(DateTime.now());
     final initial = today.isBefore(lease.startDate)
         ? lease.startDate
@@ -263,7 +555,7 @@ class LeaseDetailScreen extends ConsumerWidget {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l10n.endLease),
-        content: Text(l10n.endLeaseConfirm(formatDate(endedOn, locale))),
+        content: Text(l10n.endLeaseConfirm(dates.date(endedOn))),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -291,14 +583,15 @@ class LeaseDetailScreen extends ConsumerWidget {
   }
 }
 
-class _Header extends StatelessWidget {
+class _Header extends ConsumerWidget {
   const _Header({required this.lease, required this.locale});
 
   final Lease lease;
   final String locale;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dates = ref.watch(appDatesProvider);
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final statusText = switch (lease.status) {
@@ -308,7 +601,7 @@ class _Header extends StatelessWidget {
             : l10n.leaseActive,
       LeaseStatus.ended =>
         lease.terminatedOn != null
-            ? l10n.endedOn(formatDate(lease.terminatedOn!, locale))
+            ? l10n.endedOn(dates.date(lease.terminatedOn!))
             : l10n.leaseEnded,
       LeaseStatus.draft => l10n.leaseDraft,
     };
@@ -360,13 +653,13 @@ class _Header extends StatelessWidget {
             ),
             row(l10n.deposit, formatBirr(lease.deposit, locale: locale)),
             row(l10n.dueDay, '${lease.dueDay}'),
-            row(l10n.startDate, formatDate(lease.startDate, locale)),
-            row(l10n.endDate, formatDate(lease.endDate, locale)),
+            row(l10n.startDate, dates.date(lease.startDate)),
+            row(l10n.endDate, dates.date(lease.endDate)),
             row(
               l10n.registeredOn,
               lease.registeredAt == null
                   ? l10n.notRegistered
-                  : formatDate(lease.registeredAt!, locale),
+                  : dates.date(lease.registeredAt!),
             ),
             if ((lease.conditionNotes ?? '').isNotEmpty)
               row(l10n.conditionNotes, lease.conditionNotes!),
@@ -460,6 +753,7 @@ class _LeaseCharges extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final dates = ref.watch(appDatesProvider);
     final l10n = AppLocalizations.of(context);
     final charges = ref.watch(leaseChargesProvider(leaseId));
 
@@ -477,8 +771,12 @@ class _LeaseCharges extends ConsumerWidget {
           for (final c in items.reversed)
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text(formatPeriod(c.period, locale)),
-              subtitle: Text(l10n.dueOn(formatDate(c.dueDate, locale))),
+              title: Text(
+                c.isUtility
+                    ? '${utilityLabel(l10n, c.utilityKind)} · ${dates.period(c.period)}'
+                    : dates.period(c.period),
+              ),
+              subtitle: Text(l10n.dueOn(dates.date(c.dueDate))),
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -489,6 +787,415 @@ class _LeaseCharges extends ConsumerWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _LeasePayments extends ConsumerWidget {
+  const _LeasePayments({
+    required this.leaseId,
+    required this.locale,
+    required this.onChanged,
+  });
+
+  final int leaseId;
+  final String locale;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dates = ref.watch(appDatesProvider);
+    final l10n = AppLocalizations.of(context);
+    final pending = (ref.watch(pendingPaymentsProvider).value ?? const [])
+        .where((p) => p.leaseId == leaseId)
+        .toList();
+    final payments = ref.watch(leasePaymentsProvider(leaseId));
+
+    return payments.when(
+      loading: () => const Padding(
+        padding: EdgeInsets.all(16),
+        child: LinearProgressIndicator(),
+      ),
+      error: (e, _) => ErrorView(
+        error: e,
+        onRetry: () => ref.invalidate(leasePaymentsProvider(leaseId)),
+      ),
+      data: (items) {
+        if (items.isEmpty && pending.isEmpty) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(l10n.paymentsEmpty),
+          );
+        }
+        return Column(
+          children: [
+            for (final p in pending)
+              PendingPaymentTile(payment: p, showTenant: false),
+            for (final p in items)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(p.isManual ? Icons.receipt_outlined : Icons.bolt),
+                title: Row(
+                  children: [
+                    Text(formatBirr(p.amount, locale: locale)),
+                    if (!p.isManual) ...[
+                      const SizedBox(width: 8),
+                      Chip(
+                        label: Text(
+                          p.source == 'deposit'
+                              ? l10n.methodDeposit
+                              : l10n.paidOnline,
+                        ),
+                        visualDensity: VisualDensity.compact,
+                        side: BorderSide.none,
+                      ),
+                    ],
+                  ],
+                ),
+                subtitle: Text(
+                  [
+                    dates.date(p.paidAt),
+                    p.method.label(l10n),
+                    if (p.reference != null) p.reference!,
+                    if (p.recordedByName != null)
+                      l10n.loggedBy(p.recordedByName!),
+                  ].join(' · '),
+                ),
+                trailing: PopupMenuButton<String>(
+                  onSelected: (action) async {
+                    if (action == 'share' && p.receiptUrl != null) {
+                      await SharePlus.instance.share(
+                        ShareParams(
+                          text:
+                              '${l10n.receiptNumber(p.receiptNumber)}: ${p.receiptUrl}',
+                        ),
+                      );
+                    } else if (action == 'remove') {
+                      final ok = await _confirmRemove(context, p.amount);
+                      if (ok != true) return;
+                      try {
+                        await ref.read(paymentsRepositoryProvider).remove(p.id);
+                        onChanged();
+                      } on ApiException catch (e) {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(friendlyError(context, e))),
+                          );
+                        }
+                      }
+                    }
+                  },
+                  itemBuilder: (_) => [
+                    if (p.receiptUrl != null)
+                      PopupMenuItem(
+                        value: 'share',
+                        child: Text(l10n.shareReceipt),
+                      ),
+                    if (p.isManual && !ref.watch(isCaretakerProvider))
+                      PopupMenuItem(
+                        value: 'remove',
+                        child: Text(l10n.removePayment),
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<bool?> _confirmRemove(BuildContext context, int amount) {
+    final l10n = AppLocalizations.of(context);
+    return showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.removePayment),
+        content: Text(
+          l10n.removePaymentConfirm(formatBirr(amount, locale: locale)),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.removePayment),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The tenant's own page: send, share, copy or replace the link.
+class _PortalLinkCard extends ConsumerWidget {
+  const _PortalLinkCard({required this.lease, required this.onReset});
+
+  final Lease lease;
+  final VoidCallback onReset;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final repo = ref.read(leasesRepositoryProvider);
+    final url = lease.portalUrl!;
+
+    Future<void> run(Future<void> Function() action, {String? done}) async {
+      final messenger = ScaffoldMessenger.of(context);
+      try {
+        await action();
+        if (done != null) messenger.showSnackBar(SnackBar(content: Text(done)));
+      } on ApiException catch (e) {
+        if (context.mounted) {
+          messenger.showSnackBar(
+            SnackBar(content: Text(friendlyError(context, e))),
+          );
+        }
+      }
+    }
+
+    return Card(
+      key: const Key('portalLinkCard'),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.tenantPage,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 4),
+            Text(l10n.tenantPageHelp),
+            const SizedBox(height: 4),
+            SelectableText(
+              url,
+              style: TextStyle(color: Theme.of(context).colorScheme.primary),
+            ),
+            Wrap(
+              spacing: 4,
+              children: [
+                if (lease.isActive)
+                  TextButton.icon(
+                    key: const Key('sendPortalLink'),
+                    onPressed: () => run(
+                      () => repo.sendPortalLink(lease.id),
+                      done: l10n.tenantPageSent,
+                    ),
+                    icon: const Icon(Icons.sms_outlined),
+                    label: Text(l10n.sendToTenant),
+                  ),
+                TextButton.icon(
+                  onPressed: () =>
+                      SharePlus.instance.share(ShareParams(text: url)),
+                  icon: const Icon(Icons.share),
+                  label: Text(l10n.share),
+                ),
+                TextButton.icon(
+                  key: const Key('copyPortalLink'),
+                  onPressed: () => run(
+                    () => Clipboard.setData(ClipboardData(text: url)),
+                    done: l10n.linkCopied,
+                  ),
+                  icon: const Icon(Icons.copy),
+                  label: Text(l10n.copy),
+                ),
+                TextButton.icon(
+                  key: const Key('resetPortalLink'),
+                  onPressed: () async {
+                    final ok = await showDialog<bool>(
+                      context: context,
+                      builder: (context) => AlertDialog(
+                        content: Text(l10n.resetTenantPageConfirm),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(context, false),
+                            child: Text(l10n.cancel),
+                          ),
+                          FilledButton(
+                            key: const Key('confirmResetPortalLink'),
+                            onPressed: () => Navigator.pop(context, true),
+                            child: Text(l10n.resetLink),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (ok == true) {
+                      await run(() => repo.resetPortalLink(lease.id));
+                      onReset();
+                    }
+                  },
+                  icon: const Icon(Icons.refresh),
+                  label: Text(l10n.resetLink),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _RepairLinkCard extends ConsumerWidget {
+  const _RepairLinkCard({required this.lease, required this.onReset});
+
+  final Lease lease;
+  final VoidCallback onReset;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final repo = ref.read(repairsRepositoryProvider);
+
+    Future<void> run(Future<void> Function() action, {String? done}) async {
+      try {
+        await action();
+        if (done != null && context.mounted) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(done)));
+        }
+      } on ApiException catch (e) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(friendlyError(context, e))));
+        }
+      }
+    }
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.repairLink,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 4),
+            Text(l10n.repairLinkHelp),
+            const SizedBox(height: 4),
+            SelectableText(
+              lease.repairUrl!,
+              style: TextStyle(color: Theme.of(context).colorScheme.primary),
+            ),
+            Wrap(
+              spacing: 4,
+              children: [
+                TextButton.icon(
+                  key: const Key('sendRepairLink'),
+                  onPressed: () => run(
+                    () => repo.sendRepairLink(lease.id),
+                    done: l10n.repairLinkSent,
+                  ),
+                  icon: const Icon(Icons.sms_outlined),
+                  label: Text(l10n.sendRepairLink),
+                ),
+                TextButton.icon(
+                  onPressed: () => SharePlus.instance.share(
+                    ShareParams(text: lease.repairUrl!),
+                  ),
+                  icon: const Icon(Icons.share),
+                  label: Text(l10n.shareRepairLink),
+                ),
+                TextButton.icon(
+                  onPressed: () async {
+                    final ok = await showDialog<bool>(
+                      context: context,
+                      builder: (context) => AlertDialog(
+                        content: Text(l10n.resetRepairLinkConfirm),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(context, false),
+                            child: Text(l10n.cancel),
+                          ),
+                          FilledButton(
+                            onPressed: () => Navigator.pop(context, true),
+                            child: Text(l10n.resetRepairLink),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (ok == true) {
+                      await run(() => repo.resetRepairLink(lease.id));
+                      onReset();
+                    }
+                  },
+                  icon: const Icon(Icons.refresh),
+                  label: Text(l10n.resetRepairLink),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PayLinkCard extends ConsumerWidget {
+  const _PayLinkCard({required this.lease});
+
+  final Lease lease;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return Card(
+      key: const Key('payLinkCard'),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.payLink, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Text(l10n.payLinkHelp),
+            SelectableText(
+              lease.payUrl!,
+              style: TextStyle(color: Theme.of(context).colorScheme.primary),
+            ),
+            Wrap(
+              spacing: 4,
+              children: [
+                TextButton.icon(
+                  key: const Key('sendPayLink'),
+                  onPressed: () async {
+                    try {
+                      await ref
+                          .read(onlineRentRepositoryProvider)
+                          .sendPayLink(lease.id);
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(l10n.payLinkSent)),
+                        );
+                      }
+                    } on ApiException catch (e) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(friendlyError(context, e))),
+                        );
+                      }
+                    }
+                  },
+                  icon: const Icon(Icons.sms_outlined),
+                  label: Text(l10n.sendPayLink),
+                ),
+                TextButton.icon(
+                  onPressed: () => SharePlus.instance.share(
+                    ShareParams(text: lease.payUrl!),
+                  ),
+                  icon: const Icon(Icons.share),
+                  label: Text(l10n.shareRepairLink),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
