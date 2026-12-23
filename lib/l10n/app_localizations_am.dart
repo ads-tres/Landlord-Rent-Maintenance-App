@@ -1596,6 +1596,11 @@ class AppLocalizationsAm extends AppLocalizations {
   String get aboveYearlyLimit => 'ከዓመታዊ ገደቡ በላይ ነው።';
 
   @override
+  String increaseTooSoon(String date) {
+    return 'ኪራይ በ12 ወር ውስጥ አንድ ጊዜ ብቻ ሊጨምር ይችላል። ቀጣዩ ጭማሪ ከ$date ጀምሮ ይቻላል።';
+  }
+
+  @override
   String get reportShareExcel => 'ለሂሳብ ባለሙያ Excel ያጋሩ';
 
   @override

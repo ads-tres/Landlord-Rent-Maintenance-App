@@ -170,6 +170,54 @@ void main() {
     expect(find.byKey(const Key('shareAddendum')), findsOneWidget);
   });
 
+  testWidgets('says when the rent can next go up', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final repo = MockLeasesRepository();
+    when(() => repo.get(7))
+        .thenAnswer((_) async => Lease.fromJson(leaseJson()));
+    when(() => repo.charges(leaseId: 7)).thenAnswer((_) async => []);
+    when(() => repo.renewalCheck(7)).thenAnswer(
+      (_) async => RenewalCheck.fromJson({
+        'current_end_date': '2026-12-31',
+        'suggested_end_date': '2028-12-31',
+        'rent_from': '2027-01-01',
+        'current_rent': 1000000,
+        'max_rent': 1000000,
+        'next_increase_date': '2027-06-01',
+        'cap_percent': 11.5,
+        'can_renew_from': '2026-07-04',
+      }),
+    );
+
+    await tester.pumpWidget(harness(const LeaseDetailScreen(leaseId: 7), repo));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('renewLeaseButton')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('Rent can only go up once in 12 months'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('yearly limit'), findsNothing);
+
+    await tester.enterText(find.byKey(const Key('renewRentField')), '10500');
+    await tester.pump();
+    await tester.tap(find.text('Renew').last);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('next increase can start on'), findsWidgets);
+    verifyNever(
+      () => repo.renew(
+        any(),
+        newEndDate: any(named: 'newEndDate'),
+        newRent: any(named: 'newRent'),
+        notifyTenant: any(named: 'notifyTenant'),
+      ),
+    );
+  });
+
   testWidgets('no renew card when the end is far away', (tester) async {
     final repo = MockLeasesRepository();
     when(() => repo.get(7))

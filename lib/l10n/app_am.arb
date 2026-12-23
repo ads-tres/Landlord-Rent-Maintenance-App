@@ -461,6 +461,7 @@
   "leasesEnding": "በቅርቡ የሚያበቁ ውሎች",
   "leasesEndingEmpty": "በሚቀጥሉት 60 ቀናት የሚያበቃ ውል የለም።",
   "aboveYearlyLimit": "ከዓመታዊ ገደቡ በላይ ነው።",
+  "increaseTooSoon": "ኪራይ በ12 ወር ውስጥ አንድ ጊዜ ብቻ ሊጨምር ይችላል። ቀጣዩ ጭማሪ ከ{date} ጀምሮ ይቻላል።",
   "reportShareExcel": "ለሂሳብ ባለሙያ Excel ያጋሩ",
   "reportShareExcelHelp": "ሁሉም ክፍያዎችና ወጪዎች፣ የኪራይ ዝርዝር እና ማጠቃለያ በሰንጠረዥ።",
   "pushNotifications": "ማሳወቂያዎች",
