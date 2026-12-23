@@ -75,6 +75,8 @@
   "endDateTooEarly": "የማብቂያ ቀኑ {date} ወይም ከዚያ በኋላ መሆን አለበት።",
   "monthlyRent": "ወርሃዊ ኪራይ (ብር)",
   "deposit": "ማስያዣ (ብር)",
+  "depositTooHigh": "ማስያዣው ከ{max} መብለጥ አይችልም።",
+  "cashNotAllowed": "በዚህ ቀን የሚከፈል ኪራይ በጥሬ ገንዘብ ሊሆን አይችልም።",
   "dueDay": "ኪራይ የሚከፈልበት ቀን",
   "dueDayHelp": "ኪራይ የሚከፈልበት የወሩ ቀን።",
   "dueDayGregorian": "በግሪጎሪያን ወር ያለው ቀን። ለምሳሌ፦ {date}።",

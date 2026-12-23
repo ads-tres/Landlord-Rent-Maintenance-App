@@ -262,6 +262,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deposit => 'Deposit (Br)';
 
   @override
+  String depositTooHigh(String max) {
+    return 'The deposit can be at most $max.';
+  }
+
+  @override
+  String get cashNotAllowed => 'Rent paid on this date can\'t be in cash.';
+
+  @override
   String get dueDay => 'Rent due on day';
 
   @override
