@@ -164,7 +164,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyNoticeBody =>
-      'Tell the tenant: \"Your name, phone and lease details are stored to keep rent records. The data is stored in Ethiopia, seen only by your landlord, and you can ask for it to be corrected or deleted.\"';
+      'Tell the tenant: \"Your name, phone and lease details are stored to keep rent records. The data is stored in Ethiopia and seen by your landlord and their caretaker. Messages go by SMS, or by Telegram if you choose it. You can ask for a copy, a correction, or removal after the lease ends.\"';
 
   @override
   String get privacyNoticeConfirm => 'I have told the tenant about this notice';

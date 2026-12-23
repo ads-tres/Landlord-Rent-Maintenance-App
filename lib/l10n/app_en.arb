@@ -73,7 +73,7 @@
   "idNumber": "ID number (optional)",
   "idNumberHelp": "Only if the lease form needs it.",
   "privacyNoticeTitle": "Privacy notice",
-  "privacyNoticeBody": "Tell the tenant: \"Your name, phone and lease details are stored to keep rent records. The data is stored in Ethiopia, seen only by your landlord, and you can ask for it to be corrected or deleted.\"",
+  "privacyNoticeBody": "Tell the tenant: \"Your name, phone and lease details are stored to keep rent records. The data is stored in Ethiopia and seen by your landlord and their caretaker. Messages go by SMS, or by Telegram if you choose it. You can ask for a copy, a correction, or removal after the lease ends.\"",
   "privacyNoticeConfirm": "I have told the tenant about this notice",
   "privacyNoticeRequired": "Confirm that the tenant was told about the privacy notice.",
   "save": "Save",
