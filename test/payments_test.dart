@@ -8,6 +8,7 @@ import 'package:landlord_app/core/storage/secure_store.dart';
 import 'package:landlord_app/features/home/dashboard_screen.dart';
 import 'package:landlord_app/features/leases/data/leases_repository.dart';
 import 'package:landlord_app/features/leases/domain/lease.dart';
+import 'package:landlord_app/features/leases/domain/rent_rules.dart';
 import 'package:landlord_app/features/payments/data/payments_repository.dart';
 import 'package:landlord_app/features/payments/domain/dashboard_summary.dart';
 import 'package:landlord_app/features/payments/domain/payment.dart';
@@ -221,6 +222,36 @@ void main() {
     await tester.tap(find.text('Cash'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('referenceField')), findsNothing);
+  });
+
+  testWidgets('cash is not offered once the cash rule has started', (
+    tester,
+  ) async {
+    Future<void> open(DateTime? noCashFrom) async {
+      final leases = MockLeasesRepository();
+      when(() => leases.get(7)).thenAnswer((_) async => lease);
+      when(leases.rules).thenAnswer(
+        (_) async => RentRules(
+          capPercent: 11.5,
+          minLeaseYears: 2,
+          noCashFrom: noCashFrom,
+        ),
+      );
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(
+        harness(const LogPaymentScreen(leaseId: 7), leases: leases),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    final now = DateTime.now();
+    await open(null);
+    expect(find.text('Cash'), findsOneWidget);
+    await open(DateTime(now.year, now.month, now.day + 1));
+    expect(find.text('Cash'), findsOneWidget);
+    await open(DateTime(now.year, now.month, now.day));
+    expect(find.text('Cash'), findsNothing);
+    expect(find.text("Rent paid on this date can't be in cash."), findsOne);
   });
 
   testWidgets('dashboard shows money and counts', (tester) async {

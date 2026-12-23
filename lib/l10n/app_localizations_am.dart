@@ -257,6 +257,14 @@ class AppLocalizationsAm extends AppLocalizations {
   String get deposit => 'ማስያዣ (ብር)';
 
   @override
+  String depositTooHigh(String max) {
+    return 'ማስያዣው ከ$max መብለጥ አይችልም።';
+  }
+
+  @override
+  String get cashNotAllowed => 'በዚህ ቀን የሚከፈል ኪራይ በጥሬ ገንዘብ ሊሆን አይችልም።';
+
+  @override
   String get dueDay => 'ኪራይ የሚከፈልበት ቀን';
 
   @override

@@ -259,11 +259,21 @@ class _AddLeaseScreenState extends ConsumerState<AddLeaseScreen> {
                       decoration: InputDecoration(
                         labelText: l10n.deposit,
                         errorText: _errors['deposit'],
+                        errorMaxLines: 3,
                       ),
-                      validator: (v) =>
-                          (v == null || v.isEmpty || parseBirr(v) != null)
-                          ? null
-                          : l10n.amountInvalid,
+                      validator: (v) {
+                        if (v == null || v.isEmpty) return null;
+                        final deposit = parseBirr(v);
+                        if (deposit == null) return l10n.amountInvalid;
+                        final max = rules?.maxDeposit(
+                          parseBirr(_rent.text) ?? 0,
+                        );
+                        return max != null && deposit > max
+                            ? l10n.depositTooHigh(
+                                formatBirr(max, locale: l10n.localeName),
+                              )
+                            : null;
+                      },
                     ),
                   ),
                 ],

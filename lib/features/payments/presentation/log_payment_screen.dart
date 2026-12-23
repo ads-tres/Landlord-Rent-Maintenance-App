@@ -225,6 +225,12 @@ class _PaymentFormState extends ConsumerState<_PaymentForm> {
     final locale = ref.watch(localeControllerProvider).languageCode;
     final dates = ref.watch(appDatesProvider);
     final lease = widget.lease;
+    final cashAllowed =
+        ref.watch(rentRulesProvider).value?.cashAllowedOn(_paidAt) ?? true;
+    // The date or the rules can change after cash was chosen.
+    if (!cashAllowed && _method == PaymentMethod.cash) {
+      _method = PaymentMethod.telebirr;
+    }
     final scheme = Theme.of(context).colorScheme;
 
     return SafeArea(
@@ -320,11 +326,20 @@ class _PaymentFormState extends ConsumerState<_PaymentForm> {
             SegmentedButton<PaymentMethod>(
               segments: [
                 for (final m in PaymentMethod.manual)
-                  ButtonSegment(value: m, label: Text(m.label(l10n))),
+                  if (cashAllowed || m != PaymentMethod.cash)
+                    ButtonSegment(value: m, label: Text(m.label(l10n))),
               ],
               selected: {_method},
               onSelectionChanged: (s) => setState(() => _method = s.first),
             ),
+            if (!cashAllowed || _errors['method'] != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  _errors['method'] ?? l10n.cashNotAllowed,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
             if (_method.needsReference) ...[
               fieldGap,
               TextFormField(

@@ -548,6 +548,18 @@ abstract class AppLocalizations {
   /// **'Deposit (Br)'**
   String get deposit;
 
+  /// No description provided for @depositTooHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'The deposit can be at most {max}.'**
+  String depositTooHigh(String max);
+
+  /// No description provided for @cashNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent paid on this date can\'t be in cash.'**
+  String get cashNotAllowed;
+
   /// No description provided for @dueDay.
   ///
   /// In en, this message translates to:
