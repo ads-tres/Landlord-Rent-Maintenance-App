@@ -42,6 +42,8 @@ class RenewLeaseCard extends ConsumerWidget {
         subtitle: Text(l10n.renewLeaseHelp(days < 0 ? 0 : days)),
         trailing: FilledButton(
           key: const Key('renewLeaseButton'),
+          // The theme makes buttons full width, which leaves no room for the text here.
+          style: FilledButton.styleFrom(minimumSize: const Size(64, 44)),
           onPressed: () => renewLease(context, ref, lease, onRenewed),
           child: Text(l10n.renew),
         ),
@@ -76,6 +78,10 @@ Future<void> renewLease(
   var newEnd = check.suggestedEndDate;
   var notify = true;
   LeaseRenewal? renewal;
+  final tooSoon = check.nextIncreaseDate == null
+      ? null
+      : l10n.increaseTooSoon(dates.date(check.nextIncreaseDate!));
+  final overLimit = tooSoon ?? l10n.aboveYearlyLimit;
 
   final saved = await showFormSheet(
     context,
@@ -132,10 +138,11 @@ Future<void> renewLease(
             final value = parseBirr(rent.text) ?? 0;
             final over =
                 value > check.currentRent &&
-                RentRules(
-                  capPercent: check.capPercent,
-                  minLeaseYears: 2,
-                ).exceedsCap(check.currentRent, value);
+                (tooSoon != null ||
+                    RentRules(
+                      capPercent: check.capPercent,
+                      minLeaseYears: 2,
+                    ).exceedsCap(check.currentRent, value));
             return TextFormField(
               key: const Key('renewRentField'),
               controller: rent,
@@ -148,17 +155,23 @@ Future<void> renewLease(
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
                 labelText: l10n.rentFrom(dates.date(check.rentFrom)),
-                helperText: l10n.maxRentHint(
-                  formatBirr(check.maxRent, locale: locale),
-                  check.capPercent.toString().replaceAll(RegExp(r'\.0$'), ''),
-                ),
-                errorText:
-                    errors['new_rent'] ?? (over ? l10n.aboveYearlyLimit : null),
+                helperText:
+                    tooSoon ??
+                    l10n.maxRentHint(
+                      formatBirr(check.maxRent, locale: locale),
+                      check.capPercent.toString().replaceAll(
+                        RegExp(r'\.0$'),
+                        '',
+                      ),
+                    ),
+                helperMaxLines: 3,
+                errorText: errors['new_rent'] ?? (over ? overLimit : null),
+                errorMaxLines: 3,
               ),
               validator: (v) {
                 final n = parseBirr(v ?? '') ?? 0;
                 if (n < 100) return l10n.amountInvalid;
-                if (n > check.maxRent) return l10n.aboveYearlyLimit;
+                if (n > check.maxRent) return overLimit;
                 return null;
               },
             );

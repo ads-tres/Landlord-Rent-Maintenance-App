@@ -394,6 +394,7 @@ class AppLocalizationsAm extends AppLocalizations {
       locale: localeName,
       other: '$days ቀናት ዘግይቷል',
       one: '1 ቀን ዘግይቷል',
+      zero: '0 ቀናት ዘግይቷል',
     );
     return '$_temp0';
   }
@@ -469,6 +470,7 @@ class AppLocalizationsAm extends AppLocalizations {
       locale: localeName,
       other: '$count ወራት',
       one: '1 ወር',
+      zero: '0 ወራት',
     );
     return '$_temp0';
   }
@@ -709,6 +711,7 @@ class AppLocalizationsAm extends AppLocalizations {
       locale: localeName,
       other: '$count ያልተላኩ መረጃዎች',
       one: '1 ያልተላከ መረጃ',
+      zero: '0 ያልተላኩ መረጃዎች',
     );
     return '$_temp0';
   }
@@ -992,6 +995,7 @@ class AppLocalizationsAm extends AppLocalizations {
       locale: localeName,
       other: '$count ተከራዮች',
       one: '1 ተከራይ',
+      zero: '0 ተከራዮች',
     );
     return '$_temp0';
   }
@@ -1125,6 +1129,7 @@ class AppLocalizationsAm extends AppLocalizations {
       locale: localeName,
       other: '$count ሰዎች',
       one: '1 ሰው',
+      zero: '0 ሰዎች',
     );
     return '$_temp0';
   }
@@ -1165,6 +1170,7 @@ class AppLocalizationsAm extends AppLocalizations {
       locale: localeName,
       other: '$count ጊዜ ሪፖርት ተደርጓል',
       one: 'አንድ ጊዜ ሪፖርት ተደርጓል',
+      zero: '0 ጊዜ ሪፖርት ተደርጓል',
     );
     return '$_temp0';
   }
@@ -1596,6 +1602,11 @@ class AppLocalizationsAm extends AppLocalizations {
   String get aboveYearlyLimit => 'ከዓመታዊ ገደቡ በላይ ነው።';
 
   @override
+  String increaseTooSoon(String date) {
+    return 'ኪራይ በ12 ወር ውስጥ አንድ ጊዜ ብቻ ሊጨምር ይችላል። ቀጣዩ ጭማሪ ከ$date ጀምሮ ይቻላል።';
+  }
+
+  @override
   String get reportShareExcel => 'ለሂሳብ ባለሙያ Excel ያጋሩ';
 
   @override
@@ -1792,6 +1803,7 @@ class AppLocalizationsAm extends AppLocalizations {
       locale: localeName,
       other: '$count ውሎች ገና አልተመዘገቡም',
       one: '1 ውል ገና አልተመዘገበም',
+      zero: '0 ውሎች ገና አልተመዘገቡም',
     );
     return '$_temp0';
   }
@@ -2117,6 +2129,7 @@ class AppLocalizationsAm extends AppLocalizations {
       locale: localeName,
       other: '$count ፎቶዎች',
       one: '1 ፎቶ',
+      zero: '0 ፎቶዎች',
     );
     return '$_temp0';
   }
@@ -2214,6 +2227,7 @@ class AppLocalizationsAm extends AppLocalizations {
       locale: localeName,
       other: '$count ወራት',
       one: '1 ወር',
+      zero: '0 ወራት',
     );
     return '$_temp0';
   }
@@ -2286,6 +2300,7 @@ class AppLocalizationsAm extends AppLocalizations {
       locale: localeName,
       other: '$count ቀናት ባዶ',
       one: '1 ቀን ባዶ',
+      zero: '0 ቀናት ባዶ',
     );
     return '$_temp0';
   }
@@ -2306,6 +2321,7 @@ class AppLocalizationsAm extends AppLocalizations {
       locale: localeName,
       other: '$count ቤቶች ተከራይተው ወይም ማስታወቂያ ወጥቶላቸው ስለማያውቁ አልተሰሉም።',
       one: '1 ቤት ተከራይቶ ወይም ማስታወቂያ ወጥቶለት ስለማያውቅ አልተሰላም።',
+      zero: '0 ቤቶች ተከራይተው ወይም ማስታወቂያ ወጥቶላቸው ስለማያውቁ አልተሰሉም።',
     );
     return '$_temp0';
   }
@@ -2367,6 +2383,7 @@ class AppLocalizationsAm extends AppLocalizations {
       locale: localeName,
       other: '$count ቀናት ዘግይቷል',
       one: '1 ቀን ዘግይቷል',
+      zero: '0 ቀናት ዘግይቷል',
     );
     return '$_temp0';
   }
@@ -2388,6 +2405,7 @@ class AppLocalizationsAm extends AppLocalizations {
       locale: localeName,
       other: '$count ውሎች',
       one: '1 ውል',
+      zero: '0 ውሎች',
     );
     return '$_temp0';
   }
@@ -2427,6 +2445,7 @@ class AppLocalizationsAm extends AppLocalizations {
       locale: localeName,
       other: '$count ተከራዮች',
       one: '1 ተከራይ',
+      zero: '0 ተከራዮች',
     );
     return '$_temp0 $amount ዕዳ አለባቸው';
   }
@@ -2466,6 +2485,7 @@ class AppLocalizationsAm extends AppLocalizations {
       locale: localeName,
       other: 'አሁን ለ$count ተከራዮች ይላክ?',
       one: 'አሁን ለ1 ተከራይ ይላክ?',
+      zero: 'አሁን ለ0 ተከራዮች ይላክ?',
     );
     return '$_temp0';
   }

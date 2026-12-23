@@ -1619,6 +1619,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboveYearlyLimit => 'Above the yearly limit.';
 
   @override
+  String increaseTooSoon(String date) {
+    return 'Rent can only go up once in 12 months. The next increase can start on $date.';
+  }
+
+  @override
   String get reportShareExcel => 'Share Excel for accountant';
 
   @override

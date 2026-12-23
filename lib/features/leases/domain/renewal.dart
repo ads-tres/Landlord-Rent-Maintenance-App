@@ -11,6 +11,7 @@ class RenewalCheck {
     required this.maxRent,
     required this.capPercent,
     required this.canRenewFrom,
+    this.nextIncreaseDate,
     this.tenantRecord,
   });
 
@@ -22,6 +23,9 @@ class RenewalCheck {
     maxRent: j['max_rent'] as int,
     capPercent: (j['cap_percent'] as num).toDouble(),
     canRenewFrom: parseYmd(j['can_renew_from'] as String),
+    nextIncreaseDate: j['next_increase_date'] == null
+        ? null
+        : parseYmd(j['next_increase_date'] as String),
     tenantRecord: j['tenant_record'] == null
         ? null
         : TenantRecord.fromJson(j['tenant_record'] as Map<String, dynamic>),
@@ -34,6 +38,9 @@ class RenewalCheck {
   final int maxRent;
   final double capPercent;
   final DateTime canRenewFrom;
+
+  /// Set when the rent can't go up at this renewal because the last increase was too recent.
+  final DateTime? nextIncreaseDate;
 
   /// How the tenant has paid so far.
   final TenantRecord? tenantRecord;

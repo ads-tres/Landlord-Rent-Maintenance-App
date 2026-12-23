@@ -2864,6 +2864,12 @@ abstract class AppLocalizations {
   /// **'Above the yearly limit.'**
   String get aboveYearlyLimit;
 
+  /// No description provided for @increaseTooSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent can only go up once in 12 months. The next increase can start on {date}.'**
+  String increaseTooSoon(String date);
+
   /// No description provided for @reportShareExcel.
   ///
   /// In en, this message translates to:

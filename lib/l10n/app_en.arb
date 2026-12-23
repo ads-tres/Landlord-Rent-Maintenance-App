@@ -829,6 +829,8 @@
   "leasesEnding": "Leases ending soon",
   "leasesEndingEmpty": "No leases end in the next 60 days.",
   "aboveYearlyLimit": "Above the yearly limit.",
+  "increaseTooSoon": "Rent can only go up once in 12 months. The next increase can start on {date}.",
+  "@increaseTooSoon": {"placeholders": {"date": {"type": "String"}}},
   "reportShareExcel": "Share Excel for accountant",
   "reportShareExcelHelp": "Every payment and expense, a rent roll and a summary, in a spreadsheet.",
   "pushNotifications": "Notifications",
