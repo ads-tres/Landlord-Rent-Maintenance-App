@@ -6,6 +6,7 @@ import '../../../core/api/api_exception.dart';
 import '../../../core/utils/app_dates.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/date_picker.dart';
 import '../../../core/widgets/form_sheet.dart';
 import '../../../core/widgets/language_picker.dart';
 import '../../../l10n/app_localizations.dart';
@@ -248,7 +249,7 @@ class LeaseAgreementCard extends ConsumerWidget {
             builder: (context, setState) => InkWell(
               key: const Key('registrationDate'),
               onTap: () async {
-                final picked = await showDatePicker(
+                final picked = await pickDate(
                   context: context,
                   initialDate: on,
                   firstDate: DateTime(2015),

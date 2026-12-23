@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/locale_controller.dart';
 import '../../../core/offline/outbox.dart';
+import '../../../core/widgets/date_picker.dart';
 import '../../home/presentation/sync_screen.dart';
 import '../../../core/utils/app_dates.dart';
 import '../../../core/utils/dates.dart';
@@ -241,7 +242,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
               fieldGap,
               InkWell(
                 onTap: () async {
-                  final picked = await showDatePicker(
+                  final picked = await pickDate(
                     context: context,
                     initialDate: _spentOn,
                     firstDate: DateTime(2015),

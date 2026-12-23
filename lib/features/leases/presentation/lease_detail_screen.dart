@@ -11,6 +11,7 @@ import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/phone_number.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/date_picker.dart';
 import '../../../core/widgets/form_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../listings/data/listings_repository.dart';
@@ -281,7 +282,7 @@ class LeaseDetailScreen extends ConsumerWidget {
                 children: [
                   InkWell(
                     onTap: () async {
-                      final picked = await showDatePicker(
+                      final picked = await pickDate(
                         context: context,
                         initialDate: start,
                         firstDate: DateTime(2020),
@@ -432,7 +433,7 @@ class LeaseDetailScreen extends ConsumerWidget {
                 fieldGap,
                 InkWell(
                   onTap: () async {
-                    final picked = await showDatePicker(
+                    final picked = await pickDate(
                       context: context,
                       initialDate: effective,
                       firstDate: lease.startDate,
@@ -506,7 +507,7 @@ class LeaseDetailScreen extends ConsumerWidget {
     final initial = today.isBefore(lease.startDate)
         ? lease.startDate
         : (today.isAfter(lease.endDate) ? lease.endDate : today);
-    final movedOutOn = await showDatePicker(
+    final movedOutOn = await pickDate(
       context: context,
       helpText: l10n.movedOutOn,
       initialDate: initial,
@@ -542,7 +543,7 @@ class LeaseDetailScreen extends ConsumerWidget {
         ? lease.startDate
         : (today.isAfter(lease.endDate) ? lease.endDate : today);
 
-    final endedOn = await showDatePicker(
+    final endedOn = await pickDate(
       context: context,
       helpText: l10n.endedOnLabel,
       initialDate: initial,
@@ -652,7 +653,16 @@ class _Header extends ConsumerWidget {
               formatBirr(lease.monthlyRent, locale: locale),
             ),
             row(l10n.deposit, formatBirr(lease.deposit, locale: locale)),
-            row(l10n.dueDay, '${lease.dueDay}'),
+            row(
+              l10n.dueDay,
+              // The day is of the Gregorian month, so say which Ethiopian date that is.
+              dates.ethiopian
+                  ? l10n.dueDayValue(
+                      lease.dueDay,
+                      dates.date(nextDueDate(lease.dueDay, DateTime.now())),
+                    )
+                  : '${lease.dueDay}',
+            ),
             row(l10n.startDate, dates.date(lease.startDate)),
             row(l10n.endDate, dates.date(lease.endDate)),
             row(

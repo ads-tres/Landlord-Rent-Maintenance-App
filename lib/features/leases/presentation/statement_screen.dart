@@ -8,6 +8,7 @@ import '../../../core/utils/app_dates.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/date_picker.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/leases_repository.dart';
 import '../domain/statement.dart';
@@ -73,7 +74,7 @@ class _StatementScreenState extends ConsumerState<StatementScreen> {
       : formatBirr(0, locale: locale);
 
   Future<void> _pickCustom() async {
-    final picked = await showDateRangePicker(
+    final picked = await pickDateRange(
       context: context,
       firstDate: DateTime(2015),
       lastDate: DateTime.now(),

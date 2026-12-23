@@ -560,6 +560,18 @@ abstract class AppLocalizations {
   /// **'Day of the month rent is due.'**
   String get dueDayHelp;
 
+  /// No description provided for @dueDayGregorian.
+  ///
+  /// In en, this message translates to:
+  /// **'Day of the Gregorian month. For example, {date}.'**
+  String dueDayGregorian(String date);
+
+  /// No description provided for @dueDayValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day} of the Gregorian month (next: {date})'**
+  String dueDayValue(int day, String date);
+
   /// No description provided for @conditionNotes.
   ///
   /// In en, this message translates to:

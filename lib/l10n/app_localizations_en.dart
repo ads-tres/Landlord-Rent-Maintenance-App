@@ -268,6 +268,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dueDayHelp => 'Day of the month rent is due.';
 
   @override
+  String dueDayGregorian(String date) {
+    return 'Day of the Gregorian month. For example, $date.';
+  }
+
+  @override
+  String dueDayValue(int day, String date) {
+    return 'Day $day of the Gregorian month (next: $date)';
+  }
+
+  @override
   String get conditionNotes => 'Property condition';
 
   @override
