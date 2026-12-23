@@ -2421,8 +2421,9 @@ class AppLocalizationsAm extends AppLocalizations {
   }
 
   @override
-  String get paymentRecordHowCounted =>
-      'የደረሱ የኪራይ ወራትን ይቆጥራል። በሰዓቱ ማለት እስከ ማብቂያ ቀኑ ሙሉ በሙሉ የተከፈለ ማለት ነው።';
+  String paymentRecordHowCounted(int days) {
+    return 'የደረሱ የኪራይ ወራትን ይቆጥራል። በሰዓቱ ማለት ከመክፈያው ቀን በኋላ እስከ $days ቀን ድረስ ሙሉ በሙሉ የተከፈለ ማለት ነው።';
+  }
 
   @override
   String get privateNotes => 'የግል ማስታወሻ';

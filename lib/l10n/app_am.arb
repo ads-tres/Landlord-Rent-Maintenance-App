@@ -680,7 +680,7 @@
   "owesNow": "አሁን {amount} እዳ አለበት",
   "tenantSince": "ከ{date} ጀምሮ ተከራይ",
   "leasesCount": "{count, plural, =0{0 ውሎች} =1{1 ውል} other{{count} ውሎች}}",
-  "paymentRecordHowCounted": "የደረሱ የኪራይ ወራትን ይቆጥራል። በሰዓቱ ማለት እስከ ማብቂያ ቀኑ ሙሉ በሙሉ የተከፈለ ማለት ነው።",
+  "paymentRecordHowCounted": "የደረሱ የኪራይ ወራትን ይቆጥራል። በሰዓቱ ማለት ከመክፈያው ቀን በኋላ እስከ {days} ቀን ድረስ ሙሉ በሙሉ የተከፈለ ማለት ነው።",
   "privateNotes": "የግል ማስታወሻ",
   "privateNotesHelp": "እርስዎ ብቻ ያያሉ። የሚታወስ ነገር ይጻፉ።",
   "privateNotesShared": "እርስዎ ብቻ ያያሉ፤ ነገር ግን ተከራዩ መረጃቸውን ከጠየቁ ይሰጣቸዋል። እውነታን ብቻ ይጻፉ።",

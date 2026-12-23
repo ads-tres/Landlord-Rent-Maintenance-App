@@ -2450,8 +2450,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get paymentRecordHowCounted =>
-      'Counts rent months already due. On time means fully paid by the due date.';
+  String paymentRecordHowCounted(int days) {
+    return 'Counts rent months already due. On time means fully paid within $days days of the due date.';
+  }
 
   @override
   String get privateNotes => 'Private notes';

@@ -4181,8 +4181,8 @@ abstract class AppLocalizations {
   /// No description provided for @paymentRecordHowCounted.
   ///
   /// In en, this message translates to:
-  /// **'Counts rent months already due. On time means fully paid by the due date.'**
-  String get paymentRecordHowCounted;
+  /// **'Counts rent months already due. On time means fully paid within {days} days of the due date.'**
+  String paymentRecordHowCounted(int days);
 
   /// No description provided for @privateNotes.
   ///
