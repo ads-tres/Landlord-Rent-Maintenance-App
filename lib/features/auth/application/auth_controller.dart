@@ -129,6 +129,13 @@ final authControllerProvider = AsyncNotifierProvider<AuthController, AppUser?>(
   AuthController.new,
 );
 
+/// True for the person the account belongs to (not the second owner or a caretaker).
+final isMainOwnerProvider = Provider<bool>(
+  (ref) => ref.watch(
+    authControllerProvider.select((u) => u.value?.isMainOwner ?? false),
+  ),
+);
+
 /// True for a caretaker: landlord-only actions are hidden (the server refuses them too).
 final isCaretakerProvider = Provider<bool>(
   (ref) => ref.watch(

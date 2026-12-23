@@ -2,13 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client.dart';
 
-/// A caretaker on the landlord's team.
+/// Someone who shares the landlord's account: a caretaker or the second owner.
 class TeamMember {
   const TeamMember({
     required this.id,
     required this.phone,
     this.name,
     this.joined = false,
+    this.isCoOwner = false,
   });
 
   factory TeamMember.fromJson(Map<String, dynamic> j) => TeamMember(
@@ -16,6 +17,7 @@ class TeamMember {
     phone: j['phone'] as String,
     name: j['name'] as String?,
     joined: j['joined'] as bool? ?? false,
+    isCoOwner: j['role'] == 'co_owner',
   );
 
   final int id;
@@ -24,6 +26,7 @@ class TeamMember {
 
   /// Has logged in at least once.
   final bool joined;
+  final bool isCoOwner;
 }
 
 class TeamRepository {
@@ -38,14 +41,19 @@ class TeamRepository {
         .toList();
   }
 
-  /// Adds a caretaker and texts them how to log in.
+  /// Adds a caretaker or the second owner and texts them how to log in.
   Future<TeamMember> invite({
     required String name,
     required String phone,
+    bool coOwner = false,
   }) async {
     final data = await _api.post(
       '/team',
-      data: {'name': name, 'phone': phone},
+      data: {
+        'name': name,
+        'phone': phone,
+        'role': coOwner ? 'co_owner' : 'caretaker',
+      },
     ) as Map<String, dynamic>;
     return TeamMember.fromJson(data['data'] as Map<String, dynamic>);
   }

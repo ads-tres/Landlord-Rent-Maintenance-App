@@ -7,10 +7,12 @@ import '../../../core/utils/phone_number.dart';
 import '../../../core/widgets/async_views.dart';
 import '../../../core/widgets/form_sheet.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../auth/application/auth_controller.dart';
 import '../data/team_repository.dart';
 
-/// The landlord's caretakers: they log payments and handle repairs, but can't
-/// see reports or change money settings.
+/// Who shares this account: the second owner, with nearly the same rights, and
+/// caretakers, who log payments and handle repairs but can't see reports or
+/// change money settings.
 class TeamScreen extends ConsumerWidget {
   const TeamScreen({super.key});
 
@@ -18,12 +20,13 @@ class TeamScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final team = ref.watch(teamProvider);
+    final mainOwner = ref.watch(isMainOwnerProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.team)),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('inviteCaretaker'),
-        onPressed: () => _invite(context, ref),
+        onPressed: () => _invite(context, ref, coOwner: false),
         icon: const Icon(Icons.person_add_alt_1),
         label: Text(l10n.addCaretaker),
       ),
@@ -34,37 +37,50 @@ class TeamScreen extends ConsumerWidget {
         data: (members) => ListView(
           padding: const EdgeInsets.only(bottom: 96),
           children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(l10n.caretakerCan),
-            ),
-            if (members.isEmpty)
-              EmptyView(message: l10n.teamEmpty, icon: Icons.group_outlined),
-            for (final m in members)
-              ListTile(
-                key: Key('member-${m.id}'),
-                leading: const Icon(Icons.badge_outlined),
-                title: Text(m.name ?? formatEthiopianPhone(m.phone)),
-                subtitle: Text(
-                  [
-                    formatEthiopianPhone(m.phone),
-                    m.joined ? l10n.caretakerJoined : l10n.caretakerInvited,
-                  ].join(' · '),
-                ),
-                trailing: IconButton(
-                  key: Key('removeMember-${m.id}'),
-                  tooltip: l10n.removeCaretaker,
-                  icon: const Icon(Icons.person_remove_outlined),
-                  onPressed: () => _remove(context, ref, m),
+            _Section(title: l10n.secondOwner, help: l10n.secondOwnerCan),
+            for (final m in members.where((m) => m.isCoOwner))
+              _MemberTile(
+                member: m,
+                onRemove: mainOwner ? () => _remove(context, ref, m) : null,
+              ),
+            if (mainOwner && !members.any((m) => m.isCoOwner))
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: OutlinedButton.icon(
+                    key: const Key('inviteCoOwner'),
+                    onPressed: () => _invite(context, ref, coOwner: true),
+                    icon: const Icon(Icons.group_add_outlined),
+                    label: Text(l10n.addSecondOwner),
+                  ),
                 ),
               ),
+            const Divider(height: 32),
+            _Section(title: l10n.caretakers, help: l10n.caretakerCan),
+            if (!members.any((m) => !m.isCoOwner))
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(
+                  l10n.teamEmpty,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.outline,
+                  ),
+                ),
+              ),
+            for (final m in members.where((m) => !m.isCoOwner))
+              _MemberTile(member: m, onRemove: () => _remove(context, ref, m)),
           ],
         ),
       ),
     );
   }
 
-  Future<void> _invite(BuildContext context, WidgetRef ref) async {
+  Future<void> _invite(
+    BuildContext context,
+    WidgetRef ref, {
+    required bool coOwner,
+  }) async {
     final l10n = AppLocalizations.of(context);
     final name = TextEditingController();
     final phone = TextEditingController();
@@ -72,11 +88,15 @@ class TeamScreen extends ConsumerWidget {
     final saved = await showFormSheet(
       context,
       FormSheet(
-        title: l10n.addCaretaker,
+        title: coOwner ? l10n.addSecondOwner : l10n.addCaretaker,
         saveLabel: l10n.sendInvite,
         onSave: () => ref
             .read(teamRepositoryProvider)
-            .invite(name: name.text.trim(), phone: phone.text.trim()),
+            .invite(
+              name: name.text.trim(),
+              phone: phone.text.trim(),
+              coOwner: coOwner,
+            ),
         fieldsBuilder: (context, errors) => [
           TextFormField(
             key: const Key('caretakerNameField'),
@@ -107,7 +127,9 @@ class TeamScreen extends ConsumerWidget {
           ),
           fieldGap,
           Text(
-            l10n.inviteHelp,
+            coOwner
+                ? '${l10n.secondOwnerInviteHelp}\n\n${l10n.inviteHelp}'
+                : l10n.inviteHelp,
             style: TextStyle(color: Theme.of(context).colorScheme.outline),
           ),
         ],
@@ -151,5 +173,60 @@ class TeamScreen extends ConsumerWidget {
         );
       }
     }
+  }
+}
+
+class _Section extends StatelessWidget {
+  const _Section({required this.title, required this.help});
+
+  final String title;
+  final String help;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: 4),
+        Text(help),
+      ],
+    ),
+  );
+}
+
+class _MemberTile extends StatelessWidget {
+  const _MemberTile({required this.member, required this.onRemove});
+
+  final TeamMember member;
+
+  /// Null when this user may not remove them.
+  final VoidCallback? onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ListTile(
+      key: Key('member-${member.id}'),
+      leading: Icon(
+        member.isCoOwner ? Icons.people_outline : Icons.badge_outlined,
+      ),
+      title: Text(member.name ?? formatEthiopianPhone(member.phone)),
+      subtitle: Text(
+        [
+          formatEthiopianPhone(member.phone),
+          member.joined ? l10n.caretakerJoined : l10n.caretakerInvited,
+        ].join(' · '),
+      ),
+      trailing: onRemove == null
+          ? null
+          : IconButton(
+              key: Key('removeMember-${member.id}'),
+              tooltip: l10n.removeCaretaker,
+              icon: const Icon(Icons.person_remove_outlined),
+              onPressed: onRemove,
+            ),
+    );
   }
 }

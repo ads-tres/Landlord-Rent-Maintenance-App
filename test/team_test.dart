@@ -108,6 +108,7 @@ void main() {
     await tester.pumpWidget(
       harness(const TeamScreen(), [
         teamRepositoryProvider.overrideWithValue(repo),
+        isMainOwnerProvider.overrideWithValue(true),
       ]),
     );
     await tester.pumpAndSettle();
@@ -136,6 +137,79 @@ void main() {
     await tester.pumpAndSettle();
     verify(() => repo.remove(9)).called(1);
     expect(find.text('No caretakers yet.'), findsOneWidget);
+  });
+
+  test('second owner is not a caretaker or the main owner', () {
+    final u = AppUser.fromJson({
+      'id': 3,
+      'phone': '+251922000003',
+      'role': 'co_owner',
+      'landlord_name': 'Abel',
+    });
+    expect([u.isCoOwner, u.isCaretaker, u.isMainOwner], [true, false, false]);
+    expect(const AppUser(id: 1, phone: '1').isMainOwner, isTrue);
+  });
+
+  const sara = TeamMember(
+    id: 7,
+    phone: '+251922000007',
+    name: 'Sara',
+    isCoOwner: true,
+  );
+
+  testWidgets('main owner adds one second owner', (tester) async {
+    final repo = MockTeamRepository();
+    var members = <TeamMember>[];
+    when(repo.list).thenAnswer((_) async => members);
+    when(() => repo.invite(name: 'Sara', phone: '0922000007', coOwner: true))
+        .thenAnswer((_) async {
+          members = [sara];
+          return sara;
+        });
+    await tester.pumpWidget(
+      harness(const TeamScreen(), [
+        teamRepositoryProvider.overrideWithValue(repo),
+        isMainOwnerProvider.overrideWithValue(true),
+      ]),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('inviteCoOwner')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('They will see all your homes'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('caretakerNameField')), 'Sara');
+    await tester.enterText(
+      find.byKey(const Key('caretakerPhoneField')),
+      '0922000007',
+    );
+    await tester.tap(find.text('Send invite'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('member-7')), findsOneWidget);
+    expect(find.byKey(const Key('removeMember-7')), findsOneWidget);
+    expect(find.byKey(const Key('inviteCoOwner')), findsNothing);
+    expect(find.text('No caretakers yet.'), findsOneWidget);
+  });
+
+  testWidgets('second owner manages caretakers but not owners', (tester) async {
+    final repo = MockTeamRepository();
+    when(repo.list).thenAnswer(
+      (_) async => const [
+        sara,
+        TeamMember(id: 9, phone: '+251922000002', name: 'Bekele'),
+      ],
+    );
+    await tester.pumpWidget(
+      harness(const TeamScreen(), [
+        teamRepositoryProvider.overrideWithValue(repo),
+        isMainOwnerProvider.overrideWithValue(false),
+      ]),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('inviteCoOwner')), findsNothing);
+    expect(find.byKey(const Key('removeMember-7')), findsNothing);
+    expect(find.byKey(const Key('removeMember-9')), findsOneWidget);
+    expect(find.byKey(const Key('inviteCaretaker')), findsOneWidget);
   });
 
   for (final caretaker in [false, true]) {
