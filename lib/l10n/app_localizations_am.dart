@@ -263,6 +263,16 @@ class AppLocalizationsAm extends AppLocalizations {
   String get dueDayHelp => 'ኪራይ የሚከፈልበት የወሩ ቀን።';
 
   @override
+  String dueDayGregorian(String date) {
+    return 'በግሪጎሪያን ወር ያለው ቀን። ለምሳሌ፦ $date።';
+  }
+
+  @override
+  String dueDayValue(int day, String date) {
+    return 'በግሪጎሪያን ወር ቀን $day (ቀጣይ፦ $date)';
+  }
+
+  @override
   String get conditionNotes => 'የቤቱ ሁኔታ';
 
   @override

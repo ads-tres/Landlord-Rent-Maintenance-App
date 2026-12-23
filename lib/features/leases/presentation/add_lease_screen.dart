@@ -7,6 +7,7 @@ import '../../../core/utils/app_dates.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/date_picker.dart';
 import '../../../core/widgets/form_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../properties/data/properties_repository.dart';
@@ -64,7 +65,7 @@ class _AddLeaseScreenState extends ConsumerState<AddLeaseScreen> {
     DateTime? first,
     DateTime? last,
   }) {
-    return showDatePicker(
+    return pickDate(
       context: context,
       initialDate: initial,
       firstDate: first ?? DateTime(2015),
@@ -272,7 +273,12 @@ class _AddLeaseScreenState extends ConsumerState<AddLeaseScreen> {
                 initialValue: _dueDay,
                 decoration: InputDecoration(
                   labelText: l10n.dueDay,
-                  helperText: l10n.dueDayHelp,
+                  helperText: dates.ethiopian
+                      ? l10n.dueDayGregorian(
+                          dates.date(nextDueDate(_dueDay, _start)),
+                        )
+                      : l10n.dueDayHelp,
+                  helperMaxLines: 3,
                   errorText: _errors['due_day'],
                 ),
                 items: [

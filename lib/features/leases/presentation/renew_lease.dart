@@ -8,6 +8,7 @@ import '../../../core/locale_controller.dart';
 import '../../../core/utils/app_dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/date_picker.dart';
 import '../../../core/widgets/form_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../tenants/presentation/payment_record_badge.dart';
@@ -110,7 +111,7 @@ Future<void> renewLease(
           builder: (context, setState) => InkWell(
             key: const Key('renewEndDate'),
             onTap: () async {
-              final picked = await showDatePicker(
+              final picked = await pickDate(
                 context: context,
                 initialDate: newEnd,
                 firstDate: check.rentFrom,

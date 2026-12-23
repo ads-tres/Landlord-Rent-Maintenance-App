@@ -9,6 +9,7 @@ import '../../../core/locale_controller.dart';
 import '../../../core/utils/app_dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/date_picker.dart';
 import '../../../core/widgets/form_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../leases/data/leases_repository.dart';
@@ -232,7 +233,7 @@ class _ConditionSection extends ConsumerWidget {
               : () async {
                   final lease = await ref.read(leaseProvider(m.leaseId).future);
                   if (!context.mounted) return;
-                  final picked = await showDatePicker(
+                  final picked = await pickDate(
                     context: context,
                     initialDate: m.movedOutOn,
                     firstDate: lease.startDate,

@@ -9,6 +9,7 @@ import '../../../core/utils/app_dates.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/date_picker.dart';
 import '../../../core/widgets/form_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/application/auth_controller.dart';
@@ -362,7 +363,7 @@ class ArrearsDetailScreen extends ConsumerWidget {
                   fieldGap,
                   InkWell(
                     onTap: () async {
-                      final picked = await showDatePicker(
+                      final picked = await pickDate(
                         context: context,
                         initialDate: first,
                         firstDate: dateOnly(DateTime.now()),

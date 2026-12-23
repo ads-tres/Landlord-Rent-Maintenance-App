@@ -1,7 +1,7 @@
 import 'package:intl/intl.dart';
 
-/// Dates are stored and sent in the Gregorian calendar (`YYYY-MM-DD`).
-/// Ethiopian-calendar display comes with the calendar feature.
+/// Dates are stored and sent in the Gregorian calendar (`YYYY-MM-DD`). To show one in the
+/// landlord's calendar use `AppDates`.
 
 String ymd(DateTime date) => DateFormat('yyyy-MM-dd').format(date);
 
@@ -23,6 +23,18 @@ DateTime addYears(DateTime d, int years) {
   final year = d.year + years;
   final lastDay = DateTime(year, d.month + 1, 0).day;
   return DateTime(year, d.month, d.day > lastDay ? lastDay : d.day);
+}
+
+/// The next time rent falls due on or after [from]: the backend charges by Gregorian month,
+/// on [dueDay] or the month's last day if it is shorter.
+DateTime nextDueDate(int dueDay, DateTime from) {
+  DateTime inMonth(int month) {
+    final lastDay = DateTime(from.year, month + 1, 0).day;
+    return DateTime(from.year, month, dueDay > lastDay ? lastDay : dueDay);
+  }
+
+  final due = inMonth(from.month);
+  return due.isBefore(dateOnly(from)) ? inMonth(from.month + 1) : due;
 }
 
 /// Earliest end date the Addis directive allows: start + [years] years − 1 day.

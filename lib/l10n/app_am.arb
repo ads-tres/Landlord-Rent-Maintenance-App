@@ -77,6 +77,8 @@
   "deposit": "ማስያዣ (ብር)",
   "dueDay": "ኪራይ የሚከፈልበት ቀን",
   "dueDayHelp": "ኪራይ የሚከፈልበት የወሩ ቀን።",
+  "dueDayGregorian": "በግሪጎሪያን ወር ያለው ቀን። ለምሳሌ፦ {date}።",
+  "dueDayValue": "በግሪጎሪያን ወር ቀን {day} (ቀጣይ፦ {date})",
   "conditionNotes": "የቤቱ ሁኔታ",
   "conditionNotesHint": "ግድግዳ፣ ወለል፣ እቃዎች፣ ቆጣሪዎች፣ የተሰጡ ቁልፎች…",
   "registeredOn": "በወረዳ የተመዘገበበት ቀን",
