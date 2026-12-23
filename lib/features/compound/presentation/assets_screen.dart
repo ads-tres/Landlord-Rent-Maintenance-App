@@ -6,6 +6,7 @@ import '../../../core/utils/app_dates.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../core/widgets/date_picker.dart';
 import '../../../core/widgets/form_sheet.dart';
 import '../../../l10n/app_localizations.dart';
@@ -32,7 +33,6 @@ class AssetsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final dates = ref.watch(appDatesProvider);
     final assets = ref.watch(assetsProvider(propertyId));
-    final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(
@@ -58,42 +58,44 @@ class AssetsScreen extends ConsumerWidget {
                 icon: Icons.electrical_services,
               )
             : ListView(
-                padding: const EdgeInsets.only(bottom: 96),
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
                 children: [
-                  for (final a in items)
-                    ListTile(
-                      leading: CircleAvatar(child: Icon(a.kind.icon)),
-                      title: Text(a.name),
-                      subtitle: Text(
-                        [
-                          if (a.propertyName != null && propertyId == null)
-                            a.propertyName!,
-                          a.lastServicedOn == null
-                              ? l10n.neverServiced
-                              : '${l10n.lastServiced}: ${dates.date(a.lastServicedOn!)}',
-                          if (a.nextServiceOn != null)
-                            l10n.nextService(dates.date(a.nextServiceOn!)),
-                        ].join('\n'),
-                      ),
-                      isThreeLine: true,
-                      trailing: Chip(
-                        visualDensity: VisualDensity.compact,
-                        side: BorderSide.none,
-                        backgroundColor: a.overdue
-                            ? scheme.errorContainer
-                            : (a.daysUntilService ?? 99) <= 7
-                            ? scheme.tertiaryContainer
-                            : scheme.surfaceContainerHighest,
-                        label: Text(
-                          a.overdue
-                              ? l10n.serviceOverdue
-                              : l10n.serviceDueIn(a.daysUntilService ?? 0),
+                  RowsCard(
+                    children: [
+                      for (final a in items)
+                        ListTile(
+                          leading: IconBadge(a.kind.icon, tone: Tone.neutral),
+                          title: Text(a.name),
+                          subtitle: Text(
+                            [
+                              if (a.propertyName != null && propertyId == null)
+                                a.propertyName!,
+                              a.lastServicedOn == null
+                                  ? l10n.neverServiced
+                                  : '${l10n.lastServiced}: ${dates.date(a.lastServicedOn!)}',
+                              if (a.nextServiceOn != null)
+                                l10n.nextService(dates.date(a.nextServiceOn!)),
+                            ].join('\n'),
+                          ),
+                          isThreeLine: true,
+                          trailing: StatusPill(
+                            a.overdue
+                                ? l10n.serviceOverdue
+                                : l10n.serviceDueIn(a.daysUntilService ?? 0),
+                            tone: a.overdue
+                                ? Tone.bad
+                                : (a.daysUntilService ?? 99) <= 7
+                                ? Tone.notice
+                                : Tone.neutral,
+                          ),
+                          onTap: () async {
+                            if (await _logService(context, ref, a)) {
+                              _refresh(ref);
+                            }
+                          },
                         ),
-                      ),
-                      onTap: () async {
-                        if (await _logService(context, ref, a)) _refresh(ref);
-                      },
-                    ),
+                    ],
+                  ),
                 ],
               ),
       ),

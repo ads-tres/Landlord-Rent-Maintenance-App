@@ -8,6 +8,7 @@ import '../../../core/locale_controller.dart';
 import '../../../core/utils/app_dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../core/widgets/form_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../properties/data/properties_repository.dart';
@@ -54,24 +55,28 @@ class MetersScreen extends ConsumerWidget {
                 icon: Icons.electric_meter_outlined,
               )
             : ListView(
-                padding: const EdgeInsets.only(bottom: 96),
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
                 children: [
-                  for (final m in items)
-                    ListTile(
-                      leading: CircleAvatar(child: Icon(m.kind.icon)),
-                      title: Text(m.name),
-                      subtitle: Text(
-                        [
-                          m.splitMethod.label(l10n),
-                          m.units.map((u) => u.label).join(', '),
-                          if (m.lastBillPeriod != null)
-                            '${dates.period(m.lastBillPeriod!)}: ${formatBirr(m.lastBillAmount ?? 0, locale: locale)}',
-                        ].join('\n'),
-                      ),
-                      isThreeLine: true,
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => context.push('/meters/${m.id}'),
-                    ),
+                  RowsCard(
+                    children: [
+                      for (final m in items)
+                        ListTile(
+                          leading: IconBadge(m.kind.icon),
+                          title: Text(m.name),
+                          subtitle: Text(
+                            [
+                              m.splitMethod.label(l10n),
+                              m.units.map((u) => u.label).join(', '),
+                              if (m.lastBillPeriod != null)
+                                '${dates.period(m.lastBillPeriod!)}: ${formatBirr(m.lastBillAmount ?? 0, locale: locale)}',
+                            ].join('\n'),
+                          ),
+                          isThreeLine: true,
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => context.push('/meters/${m.id}'),
+                        ),
+                    ],
+                  ),
                 ],
               ),
       ),

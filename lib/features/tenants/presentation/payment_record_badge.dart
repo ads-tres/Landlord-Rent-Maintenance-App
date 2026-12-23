@@ -12,8 +12,8 @@ extension PaymentRatingLabel on PaymentRating {
   };
 
   Color color(ColorScheme scheme) => switch (this) {
-    PaymentRating.good => Colors.green.shade700,
-    PaymentRating.fair => Colors.orange.shade800,
+    PaymentRating.good => scheme.primary,
+    PaymentRating.fair => scheme.tertiary,
     PaymentRating.poor => scheme.error,
     PaymentRating.newTenant => scheme.outline,
   };

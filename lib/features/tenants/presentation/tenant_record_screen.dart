@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme.dart';
 import '../../../core/locale_controller.dart';
 import '../../../core/utils/app_dates.dart';
 import '../../../core/utils/money.dart';
@@ -126,8 +127,8 @@ class TenantRecordScreen extends ConsumerWidget {
                                   key: Key('month-${m.period}'),
                                   radius: 9,
                                   backgroundColor: switch (m.status) {
-                                    'on_time' => Colors.green.shade600,
-                                    'late' => Colors.orange.shade700,
+                                    'on_time' => AppTheme.green,
+                                    'late' => AppTheme.gold,
                                     _ => scheme.error,
                                   },
                                 ),

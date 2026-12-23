@@ -11,6 +11,7 @@ import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/phone_number.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../core/widgets/date_picker.dart';
 import '../../../core/widgets/form_sheet.dart';
 import '../../../l10n/app_localizations.dart';
@@ -138,7 +139,7 @@ class LeaseDetailScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 2),
               ],
               if (l.moveOutId != null) ...[
                 Card(
@@ -164,7 +165,7 @@ class LeaseDetailScreen extends ConsumerWidget {
                     },
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 2),
               ],
               if (l.isActive &&
                   !caretaker &&
@@ -172,34 +173,34 @@ class LeaseDetailScreen extends ConsumerWidget {
                   l.daysUntilEnd != null &&
                   l.daysUntilEnd! <= 180) ...[
                 RenewLeaseCard(lease: l, onRenewed: () => _refreshAll(ref, l)),
-                const SizedBox(height: 12),
+                const SizedBox(height: 2),
               ],
               _Header(lease: l, locale: locale),
               if (l.missingFields.isNotEmpty) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: 2),
                 _DirectiveWarning(missing: l.missingFields),
               ],
               if (!caretaker) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: 2),
                 LeaseAgreementCard(
                   lease: l,
                   onChanged: () => _refreshAll(ref, l),
                 ),
               ],
               if (l.portalUrl != null) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: 2),
                 _PortalLinkCard(lease: l, onReset: () => _refreshAll(ref, l)),
               ],
               if (l.payUrl != null) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: 2),
                 _PayLinkCard(lease: l),
               ],
               if (l.repairUrl != null) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: 2),
                 _RepairLinkCard(lease: l, onReset: () => _refreshAll(ref, l)),
               ],
               if (l.balance != null) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: 2),
                 _BalanceRow(balance: l.balance!, locale: locale),
               ],
               if (l.rentChanges.isNotEmpty) ...[
@@ -642,16 +643,28 @@ class _Header extends ConsumerWidget {
               style: TextStyle(color: theme.colorScheme.outline),
             ),
             const SizedBox(height: 8),
-            Chip(
-              label: Text(statusText),
-              visualDensity: VisualDensity.compact,
-              side: BorderSide.none,
+            StatusPill(
+              statusText,
+              tone: switch (lease.status) {
+                LeaseStatus.active when (lease.daysUntilEnd ?? 999) <= 60 =>
+                  Tone.notice,
+                LeaseStatus.active => Tone.good,
+                LeaseStatus.ended => Tone.neutral,
+                LeaseStatus.draft => Tone.notice,
+              },
             ),
-            const Divider(),
-            row(
+            const SizedBox(height: 16),
+            Text(
               l10n.monthlyRent,
-              formatBirr(lease.monthlyRent, locale: locale),
+              style: TextStyle(color: theme.colorScheme.outline),
             ),
+            Text(
+              formatBirr(lease.monthlyRent, locale: locale),
+              style: theme.textTheme.headlineSmall?.copyWith(
+                color: theme.colorScheme.primary,
+              ),
+            ),
+            const Divider(height: 24),
             row(l10n.deposit, formatBirr(lease.deposit, locale: locale)),
             row(
               l10n.dueDay,
@@ -720,37 +733,41 @@ class _BalanceRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     Widget tile(String label, int amount, {Color? color}) => Expanded(
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-          child: Column(
-            children: [
-              FittedBox(
-                child: Text(
-                  formatBirr(amount, locale: locale),
-                  style: Theme.of(context).textTheme.titleMedium
-                      ?.copyWith(color: color),
-                ),
-              ),
-              Text(label, overflow: TextOverflow.ellipsis),
-            ],
+      child: Column(
+        children: [
+          FittedBox(
+            child: Text(
+              formatBirr(amount, locale: locale),
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(color: color),
+            ),
           ),
-        ),
+          Text(
+            label,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
       ),
     );
 
-    return Row(
-      children: [
-        tile(l10n.balanceCharged, balance.charged),
-        tile(l10n.balancePaid, balance.paid),
-        tile(
-          l10n.balanceOutstanding,
-          balance.outstanding,
-          color: balance.outstanding > 0
-              ? Theme.of(context).colorScheme.error
-              : null,
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+        child: Row(
+          children: [
+            tile(l10n.balanceCharged, balance.charged),
+            tile(l10n.balancePaid, balance.paid),
+            tile(
+              l10n.balanceOutstanding,
+              balance.outstanding,
+              color: balance.outstanding > 0
+                  ? Theme.of(context).colorScheme.error
+                  : null,
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
@@ -776,11 +793,10 @@ class _LeaseCharges extends ConsumerWidget {
         error: e,
         onRetry: () => ref.invalidate(leaseChargesProvider(leaseId)),
       ),
-      data: (items) => Column(
+      data: (items) => RowsCard(
         children: [
           for (final c in items.reversed)
             ListTile(
-              contentPadding: EdgeInsets.zero,
               title: Text(
                 c.isUtility
                     ? '${utilityLabel(l10n, c.utilityKind)} · ${dates.period(c.period)}'
@@ -790,7 +806,10 @@ class _LeaseCharges extends ConsumerWidget {
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(formatBirr(c.amountDue, locale: locale)),
+                  Text(
+                    formatBirr(c.amountDue, locale: locale),
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
                   const SizedBox(width: 8),
                   ChargeStatusChip(status: c.status),
                 ],
@@ -838,27 +857,24 @@ class _LeasePayments extends ConsumerWidget {
             child: Text(l10n.paymentsEmpty),
           );
         }
-        return Column(
+        return RowsCard(
           children: [
             for (final p in pending)
               PendingPaymentTile(payment: p, showTenant: false),
             for (final p in items)
               ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(p.isManual ? Icons.receipt_outlined : Icons.bolt),
+                leading: IconBadge(
+                  p.isManual ? Icons.receipt_outlined : Icons.bolt,
+                ),
                 title: Row(
                   children: [
                     Text(formatBirr(p.amount, locale: locale)),
                     if (!p.isManual) ...[
                       const SizedBox(width: 8),
-                      Chip(
-                        label: Text(
-                          p.source == 'deposit'
-                              ? l10n.methodDeposit
-                              : l10n.paidOnline,
-                        ),
-                        visualDensity: VisualDensity.compact,
-                        side: BorderSide.none,
+                      StatusPill(
+                        p.source == 'deposit'
+                            ? l10n.methodDeposit
+                            : l10n.paidOnline,
                       ),
                     ],
                   ],

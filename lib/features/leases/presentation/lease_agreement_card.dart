@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/theme.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/utils/app_dates.dart';
 import '../../../core/utils/dates.dart';
@@ -50,7 +51,7 @@ class LeaseAgreementCard extends ConsumerWidget {
                 Icon(
                   registered ? Icons.verified_outlined : Icons.pending_outlined,
                   size: 18,
-                  color: registered ? Colors.green : scheme.error,
+                  color: registered ? AppTheme.green : scheme.error,
                 ),
                 const SizedBox(width: 6),
                 Expanded(

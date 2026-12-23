@@ -7,6 +7,7 @@ import '../../../core/api/api_exception.dart';
 import '../../../core/locale_controller.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/brand.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../expenses/domain/expense.dart';
 import '../../payments/domain/payment.dart';
@@ -116,18 +117,20 @@ class _QuarterlyReportScreenState extends ConsumerState<QuarterlyReportScreen> {
               ],
             ),
             const SizedBox(height: 12),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    Text(
+            HeroCard(
+              child: Column(
+                children: [
+                  FittedBox(
+                    child: Text(
                       birr(r.total),
-                      style: Theme.of(context).textTheme.headlineMedium,
+                      style: const TextStyle(
+                        fontSize: 34,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                    Text(l10n.reportPayments(r.paymentsCount)),
-                  ],
-                ),
+                  ),
+                  Text(l10n.reportPayments(r.paymentsCount)),
+                ],
               ),
             ),
             if (r.paymentsCount == 0)

@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/theme.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/locale_controller.dart';
 import '../../../core/utils/app_dates.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../core/widgets/date_picker.dart';
 import '../../../core/widgets/form_sheet.dart';
 import '../../../l10n/app_localizations.dart';
@@ -150,22 +152,27 @@ class ArrearsDetailScreen extends ConsumerWidget {
                 LinearProgressIndicator(
                   value: a.plan!.total == 0 ? 0 : a.plan!.paid / a.plan!.total,
                 ),
-                for (final i in a.plan!.instalments)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(
-                      i.covered
-                          ? Icons.check_circle
-                          : (i.overdue ? Icons.error_outline : Icons.schedule),
-                      color: i.covered
-                          ? Colors.green
-                          : (i.overdue
-                                ? Theme.of(context).colorScheme.error
-                                : null),
-                    ),
-                    title: Text(dates.date(i.dueDate)),
-                    trailing: Text(birr(i.amount)),
-                  ),
+                RowsCard(
+                  children: [
+                    for (final i in a.plan!.instalments)
+                      ListTile(
+                        leading: Icon(
+                          i.covered
+                              ? Icons.check_circle
+                              : (i.overdue
+                                    ? Icons.error_outline
+                                    : Icons.schedule),
+                          color: i.covered
+                              ? AppTheme.green
+                              : (i.overdue
+                                    ? Theme.of(context).colorScheme.error
+                                    : null),
+                        ),
+                        title: Text(dates.date(i.dueDate)),
+                        trailing: Text(birr(i.amount)),
+                      ),
+                  ],
+                ),
               ],
               const SizedBox(height: 16),
               Row(
@@ -185,19 +192,22 @@ class ArrearsDetailScreen extends ConsumerWidget {
                 ],
               ),
               if (a.actions.isEmpty) Text(l10n.arrearsNoHistory),
-              for (final e in a.actions)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(e.kind.label(l10n)),
-                  subtitle: Text(
-                    [
-                      dates.date(e.createdAt),
-                      birr(e.amountOwed),
-                      if (e.by != null) e.by!,
-                      if ((e.note ?? '').isNotEmpty) e.note!,
-                    ].join(' · '),
-                  ),
-                ),
+              RowsCard(
+                children: [
+                  for (final e in a.actions)
+                    ListTile(
+                      title: Text(e.kind.label(l10n)),
+                      subtitle: Text(
+                        [
+                          dates.date(e.createdAt),
+                          birr(e.amountOwed),
+                          if (e.by != null) e.by!,
+                          if ((e.note ?? '').isNotEmpty) e.note!,
+                        ].join(' · '),
+                      ),
+                    ),
+                ],
+              ),
             ],
           ),
         ),

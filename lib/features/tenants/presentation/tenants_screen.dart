@@ -10,6 +10,7 @@ import '../../../core/api/api_exception.dart';
 
 import '../../../core/utils/phone_number.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/tenants_repository.dart';
 import '../domain/tenant.dart';
@@ -63,61 +64,63 @@ class TenantsScreen extends ConsumerWidget {
           }
           return RefreshIndicator(
             onRefresh: () => ref.refresh(tenantsProvider.future),
-            child: ListView.separated(
-              padding: const EdgeInsets.only(bottom: 96),
-              itemCount: items.length,
-              separatorBuilder: (_, _) => const Divider(height: 1),
-              itemBuilder: (context, i) {
-                final t = items[i];
-                return ListTile(
-                  key: Key('tenant-${t.id}'),
-                  onTap: () => context.push('/tenants/${t.id}/record'),
-                  leading: CircleAvatar(
-                    child: Text(t.fullName.characters.first),
-                  ),
-                  title: Text(t.fullName),
-                  subtitle: Row(
-                    children: [
-                      Text(formatEthiopianPhone(t.phone)),
-                      if (t.remindersOptOut) ...[
-                        const SizedBox(width: 6),
-                        Icon(
-                          Icons.notifications_off_outlined,
-                          size: 16,
-                          semanticLabel: l10n.remindersOff,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+              children: [
+                RowsCard(
+                  children: [
+                    for (final t in items)
+                      ListTile(
+                        key: Key('tenant-${t.id}'),
+                        onTap: () => context.push('/tenants/${t.id}/record'),
+                        leading: CircleAvatar(
+                          child: Text(t.fullName.characters.first),
                         ),
-                      ],
-                      if (t.telegramLinked) ...[
-                        const SizedBox(width: 6),
-                        Icon(
-                          Icons.telegram,
-                          size: 16,
-                          color: Theme.of(context).colorScheme.primary,
-                          semanticLabel: l10n.tenantOnTelegram,
-                        ),
-                      ],
-                    ],
-                  ),
-                  trailing: ref.watch(isCaretakerProvider)
-                      ? null
-                      : PopupMenuButton<String>(
-                          key: Key('tenantMenu-${t.id}'),
-                          onSelected: (action) => action == 'export'
-                              ? _export(context, ref, t)
-                              : _anonymize(context, ref, t),
-                          itemBuilder: (_) => [
-                            PopupMenuItem(
-                              value: 'export',
-                              child: Text(l10n.tenantExport),
-                            ),
-                            PopupMenuItem(
-                              value: 'anonymize',
-                              child: Text(l10n.tenantAnonymize),
-                            ),
+                        title: Text(t.fullName),
+                        subtitle: Row(
+                          children: [
+                            Text(formatEthiopianPhone(t.phone)),
+                            if (t.remindersOptOut) ...[
+                              const SizedBox(width: 6),
+                              Icon(
+                                Icons.notifications_off_outlined,
+                                size: 16,
+                                semanticLabel: l10n.remindersOff,
+                              ),
+                            ],
+                            if (t.telegramLinked) ...[
+                              const SizedBox(width: 6),
+                              Icon(
+                                Icons.telegram,
+                                size: 16,
+                                color: Theme.of(context).colorScheme.primary,
+                                semanticLabel: l10n.tenantOnTelegram,
+                              ),
+                            ],
                           ],
                         ),
-                );
-              },
+                        trailing: ref.watch(isCaretakerProvider)
+                            ? null
+                            : PopupMenuButton<String>(
+                                key: Key('tenantMenu-${t.id}'),
+                                onSelected: (action) => action == 'export'
+                                    ? _export(context, ref, t)
+                                    : _anonymize(context, ref, t),
+                                itemBuilder: (_) => [
+                                  PopupMenuItem(
+                                    value: 'export',
+                                    child: Text(l10n.tenantExport),
+                                  ),
+                                  PopupMenuItem(
+                                    value: 'anonymize',
+                                    child: Text(l10n.tenantAnonymize),
+                                  ),
+                                ],
+                              ),
+                      ),
+                  ],
+                ),
+              ],
             ),
           );
         },

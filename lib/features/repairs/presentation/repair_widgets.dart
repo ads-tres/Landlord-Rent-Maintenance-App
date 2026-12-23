@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/storage/secure_store.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/repair.dart';
 
@@ -36,30 +37,12 @@ class RepairStatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final (label, bg, fg) = switch (status) {
-      RepairStatus.open => (
-        l10n.repairOpen,
-        scheme.errorContainer,
-        scheme.onErrorContainer,
-      ),
-      RepairStatus.inProgress => (
-        l10n.repairInProgress,
-        scheme.tertiaryContainer,
-        scheme.onTertiaryContainer,
-      ),
-      RepairStatus.done => (
-        l10n.repairDone,
-        scheme.primaryContainer,
-        scheme.onPrimaryContainer,
-      ),
+    final (label, tone) = switch (status) {
+      RepairStatus.open => (l10n.repairOpen, Tone.bad),
+      RepairStatus.inProgress => (l10n.repairInProgress, Tone.notice),
+      RepairStatus.done => (l10n.repairDone, Tone.good),
     };
-    return Chip(
-      label: Text(label, style: TextStyle(color: fg)),
-      backgroundColor: bg,
-      side: BorderSide.none,
-      visualDensity: VisualDensity.compact,
-    );
+    return StatusPill(label, tone: tone);
   }
 }
 

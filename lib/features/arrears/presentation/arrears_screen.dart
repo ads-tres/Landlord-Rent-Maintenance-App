@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/locale_controller.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/arrears_repository.dart';
 
@@ -34,35 +35,44 @@ class ArrearsScreen extends ConsumerWidget {
             : RefreshIndicator(
                 onRefresh: () => ref.refresh(arrearsListProvider.future),
                 child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
                   children: [
-                    for (final a in items)
-                      ListTile(
-                        key: Key('arrears-${a.leaseId}'),
-                        leading: CircleAvatar(
-                          backgroundColor: a.daysOverdue >= 30
-                              ? Theme.of(context).colorScheme.errorContainer
-                              : Theme.of(context).colorScheme.tertiaryContainer,
-                          child: Text('${a.daysOverdue}'),
-                        ),
-                        title: Text([?a.tenantName, ?a.unitLabel].join(' · ')),
-                        subtitle: Text(
-                          [
-                            l10n.daysOverdue(a.daysOverdue),
-                            if (a.plan != null)
-                              l10n.onPaymentPlan
-                            else if (a.suggested != null)
-                              l10n.nextStep(a.suggested!.label(l10n)),
-                          ].join(' · '),
-                        ),
-                        trailing: Text(
-                          formatBirr(a.owed, locale: locale),
-                          style: Theme.of(context).textTheme.titleSmall,
-                        ),
-                        onTap: () async {
-                          await context.push('/arrears/${a.leaseId}');
-                          ref.invalidate(arrearsListProvider);
-                        },
-                      ),
+                    RowsCard(
+                      children: [
+                        for (final a in items)
+                          ListTile(
+                            key: Key('arrears-${a.leaseId}'),
+                            leading: CircleAvatar(
+                              backgroundColor: a.daysOverdue >= 30
+                                  ? Theme.of(context).colorScheme.errorContainer
+                                  : Theme.of(context)
+                                        .colorScheme
+                                        .tertiaryContainer,
+                              child: Text('${a.daysOverdue}'),
+                            ),
+                            title: Text(
+                              [?a.tenantName, ?a.unitLabel].join(' · '),
+                            ),
+                            subtitle: Text(
+                              [
+                                l10n.daysOverdue(a.daysOverdue),
+                                if (a.plan != null)
+                                  l10n.onPaymentPlan
+                                else if (a.suggested != null)
+                                  l10n.nextStep(a.suggested!.label(l10n)),
+                              ].join(' · '),
+                            ),
+                            trailing: Text(
+                              formatBirr(a.owed, locale: locale),
+                              style: Theme.of(context).textTheme.titleSmall,
+                            ),
+                            onTap: () async {
+                              await context.push('/arrears/${a.leaseId}');
+                              ref.invalidate(arrearsListProvider);
+                            },
+                          ),
+                      ],
+                    ),
                   ],
                 ),
               ),

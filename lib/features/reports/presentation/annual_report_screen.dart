@@ -6,6 +6,7 @@ import '../../../core/api/api_exception.dart';
 import '../../../core/locale_controller.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/reports_repository.dart';
 import '../domain/annual_report.dart';
@@ -131,26 +132,29 @@ class _AnnualReportScreenState extends ConsumerState<AnnualReportScreen> {
               ),
             ),
             const SizedBox(height: 8),
-            for (final m in r.months)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(m.label),
-                subtitle: Text(
-                  [
-                    '${l10n.reportTotalReceived} ${birr(m.income)}',
-                    if (m.refunded + m.expenses > 0)
-                      '− ${birr(m.refunded + m.expenses)}',
-                    l10n.occupancyShort(m.occupancy),
-                  ].join(' · '),
-                ),
-                trailing: Text(
-                  birr(m.net),
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: m.net < 0 ? scheme.error : null,
+            RowsCard(
+              children: [
+                for (final m in r.months)
+                  ListTile(
+                    title: Text(m.label),
+                    subtitle: Text(
+                      [
+                        '${l10n.reportTotalReceived} ${birr(m.income)}',
+                        if (m.refunded + m.expenses > 0)
+                          '− ${birr(m.refunded + m.expenses)}',
+                        l10n.occupancyShort(m.occupancy),
+                      ].join(' · '),
+                    ),
+                    trailing: Text(
+                      birr(m.net),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: m.net < 0 ? scheme.error : null,
+                      ),
+                    ),
                   ),
-                ),
-              ),
+              ],
+            ),
             const SizedBox(height: 16),
             FilledButton.icon(
               key: const Key('shareAnnualPdf'),

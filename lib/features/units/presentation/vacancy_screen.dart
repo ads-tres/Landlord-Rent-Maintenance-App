@@ -6,6 +6,7 @@ import '../../../core/locale_controller.dart';
 import '../../../core/utils/app_dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/unit_history_repository.dart';
 
@@ -106,30 +107,39 @@ class _VacancyScreenState extends ConsumerState<VacancyScreen> {
                 message: l10n.unitsEmpty,
                 icon: Icons.meeting_room_outlined,
               ),
-            for (final u in r.units)
-              ListTile(
-                key: Key('vacancyUnit-${u.id}'),
-                leading: Icon(
-                  u.vacant
-                      ? Icons.meeting_room_outlined
-                      : Icons.check_circle_outline,
-                  color: u.vacant ? Theme.of(context).colorScheme.error : null,
-                ),
-                title: Text('${u.label} · ${u.propertyName}'),
-                subtitle: Text(
-                  [
-                    l10n.daysEmptyCount(u.figures.vacantDays),
-                    if (u.vacantSince != null)
-                      l10n.emptySinceDate(dates.date(u.vacantSince!)),
-                  ].join(' · '),
-                ),
-                trailing: Text(
-                  u.figures.priced || u.figures.lost > 0
-                      ? birr(u.figures.lost)
-                      : '—',
-                ),
-                onTap: () => context.push('/units/${u.id}/history'),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: RowsCard(
+                children: [
+                  for (final u in r.units)
+                    ListTile(
+                      key: Key('vacancyUnit-${u.id}'),
+                      leading: Icon(
+                        u.vacant
+                            ? Icons.meeting_room_outlined
+                            : Icons.check_circle_outline,
+                        color: u.vacant
+                            ? Theme.of(context).colorScheme.error
+                            : null,
+                      ),
+                      title: Text('${u.label} · ${u.propertyName}'),
+                      subtitle: Text(
+                        [
+                          l10n.daysEmptyCount(u.figures.vacantDays),
+                          if (u.vacantSince != null)
+                            l10n.emptySinceDate(dates.date(u.vacantSince!)),
+                        ].join(' · '),
+                      ),
+                      trailing: Text(
+                        u.figures.priced || u.figures.lost > 0
+                            ? birr(u.figures.lost)
+                            : '—',
+                      ),
+                      onTap: () => context.push('/units/${u.id}/history'),
+                    ),
+                ],
               ),
+            ),
           ],
         ),
       ),

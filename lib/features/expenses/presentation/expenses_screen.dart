@@ -9,6 +9,7 @@ import '../../../core/locale_controller.dart';
 import '../../../core/utils/app_dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../home/presentation/sync_screen.dart';
 import '../../payments/data/payments_repository.dart';
@@ -71,7 +72,7 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
+                  horizontal: 16,
                   vertical: 8,
                 ),
                 children: [
@@ -120,9 +121,10 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
                   onRefresh: () =>
                       ref.refresh(expensesProvider(_propertyId).future),
                   child: ListView(
-                    padding: const EdgeInsets.only(bottom: 96),
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
                     children: [
                       ListTile(
+                        contentPadding: EdgeInsets.zero,
                         title: Text(l10n.expensesTotal),
                         trailing: Text(
                           formatBirr(list.total, locale: locale),
@@ -139,30 +141,37 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
                             locale: locale,
                           ),
                         ),
-                        for (final e in items)
-                          ListTile(
-                            key: Key('expense-${e.id}'),
-                            leading: Icon(e.category.icon),
-                            title: Text(
-                              e.description?.isNotEmpty == true
-                                  ? e.description!
-                                  : e.category.label(l10n),
-                            ),
-                            subtitle: Text(
-                              [
-                                dates.date(e.spentOn),
-                                if (widget.propertyId == null &&
-                                    e.propertyName != null)
-                                  e.propertyName!,
-                                if (e.unitLabel != null) e.unitLabel!,
-                                if (e.isAutomatic) l10n.expenseAutomatic,
-                              ].join(' · '),
-                            ),
-                            trailing: Text(
-                              formatBirr(e.amount, locale: locale),
-                            ),
-                            onTap: () => _details(e),
-                          ),
+                        RowsCard(
+                          children: [
+                            for (final e in items)
+                              ListTile(
+                                key: Key('expense-${e.id}'),
+                                leading: IconBadge(
+                                  e.category.icon,
+                                  tone: Tone.neutral,
+                                ),
+                                title: Text(
+                                  e.description?.isNotEmpty == true
+                                      ? e.description!
+                                      : e.category.label(l10n),
+                                ),
+                                subtitle: Text(
+                                  [
+                                    dates.date(e.spentOn),
+                                    if (widget.propertyId == null &&
+                                        e.propertyName != null)
+                                      e.propertyName!,
+                                    if (e.unitLabel != null) e.unitLabel!,
+                                    if (e.isAutomatic) l10n.expenseAutomatic,
+                                  ].join(' · '),
+                                ),
+                                trailing: Text(
+                                  formatBirr(e.amount, locale: locale),
+                                ),
+                                onTap: () => _details(e),
+                              ),
+                          ],
+                        ),
                       ],
                     ],
                   ),
@@ -316,7 +325,7 @@ class _MonthHeader extends StatelessWidget {
     final style = Theme.of(context).textTheme.titleSmall
         ?.copyWith(color: Theme.of(context).colorScheme.primary);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+      padding: const EdgeInsets.only(top: 12, bottom: 2),
       child: Row(
         children: [
           Expanded(child: Text(label, style: style)),
