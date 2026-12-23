@@ -6,6 +6,7 @@ import '../../../core/widgets/async_views.dart';
 import '../../../core/widgets/form_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/properties_repository.dart';
+import '../../auth/application/auth_controller.dart';
 
 class PropertiesScreen extends ConsumerWidget {
   const PropertiesScreen({super.key});
@@ -16,12 +17,25 @@ class PropertiesScreen extends ConsumerWidget {
     final properties = ref.watch(propertiesProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.navProperties)),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _addProperty(context, ref),
-        icon: const Icon(Icons.add_home_work_outlined),
-        label: Text(l10n.addProperty),
+      appBar: AppBar(
+        title: Text(l10n.navProperties),
+        actions: [
+          TextButton.icon(
+            key: const Key('listingsButton'),
+            onPressed: () => context.push('/listings'),
+            icon: const Icon(Icons.campaign_outlined),
+            label: Text(l10n.listings),
+          ),
+        ],
       ),
+      floatingActionButton: ref.watch(isCaretakerProvider)
+          ? null
+          : FloatingActionButton.extended(
+              key: const Key('addPropertyFab'),
+              onPressed: () => _addProperty(context, ref),
+              icon: const Icon(Icons.add_home_work_outlined),
+              label: Text(l10n.addProperty),
+            ),
       body: properties.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => ErrorView(
@@ -50,7 +64,8 @@ class PropertiesScreen extends ConsumerWidget {
                   title: Text(p.name),
                   subtitle: Text(
                     [
-                      if (p.location.isNotEmpty) p.location,
+                      if (p.location(l10n.woreda).isNotEmpty)
+                        p.location(l10n.woreda),
                       l10n.unitsCount(p.unitsCount),
                       if (p.vacantUnitsCount > 0)
                         l10n.vacantCount(p.vacantUnitsCount),

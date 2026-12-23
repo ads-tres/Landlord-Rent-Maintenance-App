@@ -1,8 +1,15 @@
+import '../../../core/push/push_service.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/offline/outbox.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/locale_controller.dart';
+import '../../../core/offline/response_cache.dart';
 import '../../../core/storage/secure_store.dart';
+import '../../payments/application/pending_payments.dart'
+    show pendingPaymentsKey, pendingPaymentsProvider;
 import '../data/auth_repository.dart';
 import '../domain/app_user.dart';
 
@@ -43,14 +50,54 @@ class AuthController extends AsyncNotifier<AppUser?> {
     String? name,
     String? locale,
     String? calendarPref,
+    bool? smsReminders,
+    bool? pushEnabled,
+    String? idNumber,
+    String? address,
   }) async {
     final user = await ref
         .read(authRepositoryProvider)
-        .updateMe(name: name, locale: locale, calendarPref: calendarPref);
+        .updateMe(
+          name: name,
+          locale: locale,
+          calendarPref: calendarPref,
+          smsReminders: smsReminders,
+          pushEnabled: pushEnabled,
+          idNumber: idNumber,
+          address: address,
+        );
     state = AsyncData(user);
   }
 
+  /// Reloads the profile without showing a loading state (e.g. after linking Telegram).
+  Future<void> refreshUser() async {
+    try {
+      state = AsyncData(await ref.read(authRepositoryProvider).me());
+    } on ApiException {
+      // Keep what we have; it refreshes on the next start.
+    }
+  }
+
+  /// Asks for the account to be deleted in 30 days (confirmed with the phone number).
+  Future<void> requestDeletion(String phone) async => state = AsyncData(
+    await ref.read(authRepositoryProvider).requestDeletion(phone),
+  );
+
+  Future<void> cancelDeletion() async => state = AsyncData(
+    await ref.read(authRepositoryProvider).cancelDeletion(),
+  );
+
   Future<void> logout() async {
+    // Stop this phone getting the account's alerts before the token is revoked.
+    final push = ref.read(pushServiceProvider);
+    try {
+      final token = await push.token();
+      if (token != null) {
+        await ref.read(authRepositoryProvider).unregisterDevice(token);
+      }
+    } catch (_) {
+      // Best effort: the server also drops tokens Firebase reports as gone.
+    }
     try {
       await ref.read(authRepositoryProvider).logout();
     } on ApiException {
@@ -61,10 +108,30 @@ class AuthController extends AsyncNotifier<AppUser?> {
 
   Future<void> signOutLocally() async {
     await ref.read(tokenStoreProvider).save(null);
+    // Saved screens and unsent payments belong to this landlord only.
+    await ref.read(cacheStoreProvider).clear();
+    await ref.read(keyValueStoreProvider).write(pendingPaymentsKey, null);
+    final queued = await ref
+        .read(outboxProvider.future)
+        .catchError((_) => <OutboxItem>[]);
+    await ref.read(outboxFilesProvider).remove([
+      for (final i in queued) ...i.photos,
+    ]);
+    await ref.read(keyValueStoreProvider).write(outboxKey, null);
+    ref
+      ..invalidate(pendingPaymentsProvider)
+      ..invalidate(outboxProvider);
     state = const AsyncData(null);
   }
 }
 
 final authControllerProvider = AsyncNotifierProvider<AuthController, AppUser?>(
   AuthController.new,
+);
+
+/// True for a caretaker: landlord-only actions are hidden (the server refuses them too).
+final isCaretakerProvider = Provider<bool>(
+  (ref) => ref.watch(
+    authControllerProvider.select((u) => u.value?.isCaretaker ?? false),
+  ),
 );
