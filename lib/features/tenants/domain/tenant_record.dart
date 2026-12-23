@@ -40,6 +40,7 @@ class TenantRecord {
   const TenantRecord({
     required this.rating,
     required this.charges,
+    this.graceDays = 5,
     this.onTime = 0,
     this.late = 0,
     this.unpaid = 0,
@@ -55,6 +56,7 @@ class TenantRecord {
   factory TenantRecord.fromJson(Map<String, dynamic> j) => TenantRecord(
     rating: PaymentRating.parse(j['rating'] as String?),
     charges: j['charges'] as int? ?? 0,
+    graceDays: j['grace_days'] as int? ?? 5,
     onTime: j['on_time'] as int? ?? 0,
     late: j['late'] as int? ?? 0,
     unpaid: j['unpaid'] as int? ?? 0,
@@ -75,6 +77,9 @@ class TenantRecord {
 
   /// Rent months already due.
   final int charges;
+
+  /// Paid up to this many days after the due date still counts as on time.
+  final int graceDays;
   final int onTime;
   final int late;
   final int unpaid;

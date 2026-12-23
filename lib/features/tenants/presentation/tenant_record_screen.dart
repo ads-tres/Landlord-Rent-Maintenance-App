@@ -148,7 +148,7 @@ class TenantRecordScreen extends ConsumerWidget {
                       Text(l10n.leasesCount(r.leases)),
                       const SizedBox(height: 8),
                       Text(
-                        l10n.paymentRecordHowCounted,
+                        l10n.paymentRecordHowCounted(r.graceDays),
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],

@@ -114,6 +114,10 @@ void main() {
     await tester.pumpWidget(harness(r));
     await tester.pumpAndSettle();
 
+    expect(
+      find.textContaining('within 5 days of the due date'),
+      findsOneWidget,
+    );
     expect(find.text('Almaz Tesfaye'), findsOneWidget);
     expect(find.textContaining('Often late · 20% on time'), findsOneWidget);
     expect(find.byKey(const Key('month-2026-05')), findsOneWidget);
