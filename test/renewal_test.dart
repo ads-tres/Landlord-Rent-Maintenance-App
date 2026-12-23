@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:landlord_app/core/api/api_client.dart';
 import 'package:landlord_app/core/storage/secure_store.dart';
+import 'package:landlord_app/core/theme.dart';
 import 'package:landlord_app/features/leases/data/leases_repository.dart';
 import 'package:landlord_app/features/leases/domain/lease.dart';
 import 'package:landlord_app/features/leases/domain/renewal.dart';
@@ -56,6 +57,7 @@ Widget harness(Widget child, MockLeasesRepository repo) => ProviderScope(
     leasesRepositoryProvider.overrideWithValue(repo),
   ],
   child: MaterialApp(
+    theme: AppTheme.light(),
     locale: const Locale('en'),
     supportedLocales: AppLocalizations.supportedLocales,
     localizationsDelegates: const [
@@ -135,6 +137,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('renewLeaseCard')), findsOneWidget);
+    // The button must leave room for the text beside it.
+    expect(
+      tester.getSize(find.byKey(const Key('renewLeaseButton'))).width,
+      lessThan(200),
+    );
     await tester.tap(find.byKey(const Key('renewLeaseButton')));
     await tester.pumpAndSettle();
 

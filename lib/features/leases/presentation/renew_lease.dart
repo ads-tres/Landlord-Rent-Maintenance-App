@@ -42,6 +42,8 @@ class RenewLeaseCard extends ConsumerWidget {
         subtitle: Text(l10n.renewLeaseHelp(days < 0 ? 0 : days)),
         trailing: FilledButton(
           key: const Key('renewLeaseButton'),
+          // The theme makes buttons full width, which leaves no room for the text here.
+          style: FilledButton.styleFrom(minimumSize: const Size(64, 44)),
           onPressed: () => renewLease(context, ref, lease, onRenewed),
           child: Text(l10n.renew),
         ),

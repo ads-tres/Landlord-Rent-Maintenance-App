@@ -365,6 +365,12 @@ class ListingDetailScreen extends ConsumerWidget {
                             );
                           }
                         },
+                        // As tall as the photos beside it, so match their corners.
+                        style: OutlinedButton.styleFrom(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
                         icon: const Icon(Icons.add_a_photo_outlined),
                         label: Text(l10n.addListingPhoto),
                       ),
