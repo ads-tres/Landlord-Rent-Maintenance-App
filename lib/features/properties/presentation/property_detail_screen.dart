@@ -132,6 +132,8 @@ class PropertyDetailScreen extends ConsumerWidget {
                                     locale: locale,
                                   ),
                                 ].join(' · ')
+                              : caretaker
+                              ? l10n.statusVacant
                               : l10n.unitVacantTapToLease,
                         ),
                         trailing: _StatusChip(status: unit.status),

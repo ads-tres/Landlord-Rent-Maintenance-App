@@ -81,14 +81,18 @@ class SettingsScreen extends ConsumerWidget {
                 ListTile(
                   key: const Key('workingFor'),
                   leading: const Icon(Icons.badge_outlined),
-                  title: Text(l10n.workingFor(user!.landlordName ?? '')),
+                  title: Text(
+                    l10n.workingFor(_nameOrPhone(user!.landlordName)),
+                  ),
                   subtitle: Text(l10n.caretakerHelp),
                 ),
               if (user?.isCoOwner ?? false)
                 ListTile(
                   key: const Key('sharedAccount'),
                   leading: const Icon(Icons.people_outline),
-                  title: Text(l10n.secondOwnerWith(user!.landlordName ?? '')),
+                  title: Text(
+                    l10n.secondOwnerWith(_nameOrPhone(user!.landlordName)),
+                  ),
                   subtitle: Text(l10n.secondOwnerHelp),
                 ),
             ],
@@ -290,6 +294,10 @@ Future<void> _exportData(BuildContext context, WidgetRef ref) async {
     }
   }
 }
+
+/// The owner's name; their number if they haven't given a name.
+String _nameOrPhone(String? v) =>
+    (v ?? '').startsWith('+') ? formatEthiopianPhone(v!) : v ?? '';
 
 /// Logging out clears the phone, including entries saved offline and not sent yet.
 Future<void> _logout(BuildContext context, WidgetRef ref) async {
