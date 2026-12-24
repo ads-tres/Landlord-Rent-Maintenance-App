@@ -9,6 +9,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/config.dart';
 import '../../core/utils/app_dates.dart';
 import '../../core/locale_controller.dart';
+import '../../core/offline/outbox.dart';
 import '../../core/utils/phone_number.dart';
 import '../../l10n/app_localizations.dart';
 import '../../core/widgets/async_views.dart';
@@ -16,6 +17,7 @@ import '../../core/widgets/form_sheet.dart';
 import '../../core/widgets/surfaces.dart';
 import '../auth/application/auth_controller.dart';
 import '../auth/data/auth_repository.dart';
+import '../payments/application/pending_payments.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -243,7 +245,7 @@ class SettingsScreen extends ConsumerWidget {
               ListTile(
                 leading: const Icon(Icons.logout),
                 title: Text(l10n.logout),
-                onTap: () => ref.read(authControllerProvider.notifier).logout(),
+                onTap: () => _logout(context, ref),
               ),
               if (AppConfig.feedbackUrl.isNotEmpty)
                 ListTile(
@@ -287,6 +289,36 @@ Future<void> _exportData(BuildContext context, WidgetRef ref) async {
       );
     }
   }
+}
+
+/// Logging out clears the phone, including entries saved offline and not sent yet.
+Future<void> _logout(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context);
+  final payments = await ref.read(pendingPaymentsProvider.future);
+  final others = await ref.read(outboxProvider.future);
+  final unsent = payments.length + others.length;
+  if (!context.mounted) return;
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(l10n.logout),
+      content: Text(
+        unsent > 0 ? l10n.logoutUnsent(unsent) : l10n.logoutConfirm,
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          key: const Key('confirmLogout'),
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(unsent > 0 ? l10n.logoutAnyway : l10n.logout),
+        ),
+      ],
+    ),
+  );
+  if (ok == true) await ref.read(authControllerProvider.notifier).logout();
 }
 
 Future<void> _deleteAccount(BuildContext context, WidgetRef ref) async {

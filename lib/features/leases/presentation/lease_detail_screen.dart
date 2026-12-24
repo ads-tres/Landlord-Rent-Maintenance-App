@@ -173,7 +173,8 @@ class LeaseDetailScreen extends ConsumerWidget {
                 const SizedBox(height: 2),
               ],
               _Header(lease: l, locale: locale),
-              if (l.status != LeaseStatus.ended &&
+              if (!caretaker &&
+                  l.status != LeaseStatus.ended &&
                   l.missingFields.isNotEmpty) ...[
                 const SizedBox(height: 2),
                 _DirectiveWarning(missing: l.missingFields),

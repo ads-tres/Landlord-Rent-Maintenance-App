@@ -2554,4 +2554,22 @@ class AppLocalizationsAm extends AppLocalizations {
   String showAll(int count) {
     return 'ሁሉንም አሳይ ($count)';
   }
+
+  @override
+  String get logoutConfirm => 'ከዚህ ስልክ ይውጡ? ተመልሰው ለመግባት የኤስኤምኤስ ኮድ ያስፈልግዎታል።';
+
+  @override
+  String logoutUnsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count መረጃዎች ገና አልተላኩም',
+      one: '1 መረጃ ገና አልተላከም',
+      zero: '0 መረጃዎች አልተላኩም',
+    );
+    return '$_temp0። ከወጡ ሙሉ በሙሉ ይጠፋሉ። መጀመሪያ ኢንተርኔት አገናኝተው ይላኩ።';
+  }
+
+  @override
+  String get logoutAnyway => 'አጥፍተው ይውጡ';
 }

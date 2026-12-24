@@ -196,7 +196,8 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
       showDragHandle: true,
       isScrollControlled: true,
       builder: (context) => SafeArea(
-        child: Padding(
+        child: Container(
+          width: double.infinity, // else the panel is only as wide as its text
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,

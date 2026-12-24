@@ -1130,5 +1130,15 @@
         "type": "int"
       }
     }
-  }
+  },
+  "logoutConfirm": "Log out of this phone? You need an SMS code to come back in.",
+  "logoutUnsent": "{count, plural, =1{1 entry has} other{{count} entries have}} not been sent yet. Logging out deletes them for good. Connect to the internet and send them first.",
+  "@logoutUnsent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "logoutAnyway": "Delete and log out"
 }

@@ -4345,6 +4345,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show all ({count})'**
   String showAll(int count);
+
+  /// No description provided for @logoutConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out of this phone? You need an SMS code to come back in.'**
+  String get logoutConfirm;
+
+  /// No description provided for @logoutUnsent.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry has} other{{count} entries have}} not been sent yet. Logging out deletes them for good. Connect to the internet and send them first.'**
+  String logoutUnsent(int count);
+
+  /// No description provided for @logoutAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete and log out'**
+  String get logoutAnyway;
 }
 
 class _AppLocalizationsDelegate
