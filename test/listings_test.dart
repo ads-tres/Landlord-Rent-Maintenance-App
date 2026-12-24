@@ -67,7 +67,10 @@ Map<String, dynamic> listingJson({
 };
 
 void main() {
-  setUpAll(() => registerFallbackValue(ApplicationStatus.newApp));
+  setUpAll(() {
+    registerFallbackValue(ApplicationStatus.newApp);
+    registerFallbackValue(DateTime(2026));
+  });
 
   test('listing and unit JSON', () {
     final l = Listing.fromJson(listingJson(exceeds: true));
@@ -174,6 +177,59 @@ void main() {
     verify(() => repo.setStatus(4, 'live')).called(1);
   });
 
+  testWidgets('a live listing can be corrected, and closing asks first', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final repo = MockListingsRepository();
+    final listing = Listing.fromJson(listingJson());
+    when(() => repo.get(4)).thenAnswer((_) async => listing);
+    when(() => repo.applications(4)).thenAnswer((_) async => []);
+    when(
+      () => repo.update(
+        4,
+        askingRent: 1050000,
+        availableFrom: DateTime(2026, 12),
+        description: 'Sunny',
+      ),
+    ).thenAnswer((_) async => listing);
+    when(
+      () => repo.setStatus(4, 'closed'),
+    ).thenAnswer((_) async => Listing.fromJson(listingJson(status: 'closed')));
+
+    await tester.pumpWidget(
+      harness(const ListingDetailScreen(listingId: 4), [
+        listingsRepositoryProvider.overrideWithValue(repo),
+      ]),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('editListingButton')));
+    await tester.pumpAndSettle();
+    expect(find.text('11000'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('askingRentField')), '10500');
+    await tester.tap(find.byKey(const Key('createListingButton')));
+    await tester.pumpAndSettle();
+    verify(
+      () => repo.update(
+        4,
+        askingRent: 1050000,
+        availableFrom: DateTime(2026, 12),
+        description: 'Sunny',
+      ),
+    ).called(1);
+
+    await tester.tap(find.byKey(const Key('closeListingButton')));
+    await tester.pumpAndSettle();
+    verifyNever(() => repo.setStatus(4, 'closed'));
+    await tester.tap(find.byKey(const Key('confirmAction')));
+    await tester.pumpAndSettle();
+    verify(() => repo.setStatus(4, 'closed')).called(1);
+  });
+
   testWidgets('a draft lease shows the activate step', (tester) async {
     tester.view.physicalSize = const Size(1080, 2600);
     tester.view.devicePixelRatio = 1;
@@ -216,6 +272,7 @@ void main() {
       find.textContaining('Draft lease from an approved application'),
       findsOneWidget,
     );
+    expect(find.byKey(const Key('removeDraftButton')), findsOneWidget);
     await tester.tap(find.byKey(const Key('activateLeaseButton')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('activateConditionField')), findsOneWidget);

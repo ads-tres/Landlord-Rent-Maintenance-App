@@ -2602,4 +2602,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get logoutAnyway => 'Delete and log out';
+
+  @override
+  String get editMeter => 'Edit meter';
+
+  @override
+  String get deleteMeter => 'Delete meter';
+
+  @override
+  String deleteMeterConfirm(String name) {
+    return 'Delete $name? A meter with bills can\'t be deleted until its bills are removed.';
+  }
+
+  @override
+  String get removeBill => 'Remove bill';
+
+  @override
+  String removeBillConfirm(String amount) {
+    return 'Remove this bill of $amount? Each tenant\'s share comes off what they owe. Tenants who already got an SMS won\'t be told, so let them know.';
+  }
+
+  @override
+  String get removeDraft => 'Remove draft lease';
+
+  @override
+  String get removeDraftConfirm =>
+      'Remove this draft lease? Use this if the renter changed their mind. You can then rent out or advertise the unit again.';
+
+  @override
+  String get editListing => 'Edit listing';
+
+  @override
+  String get closeListingConfirm =>
+      'Close this listing? People with the link can no longer apply. To advertise again you create a new listing.';
 }

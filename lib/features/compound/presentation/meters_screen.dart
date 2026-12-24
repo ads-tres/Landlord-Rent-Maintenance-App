@@ -35,7 +35,7 @@ class MetersScreen extends ConsumerWidget {
         onPressed: () async {
           final created = await Navigator.of(context).push<Meter>(
             MaterialPageRoute(
-              builder: (_) => AddMeterScreen(propertyId: propertyId),
+              builder: (_) => MeterFormScreen(propertyId: propertyId),
             ),
           );
           if (created != null) ref.invalidate(metersProvider(propertyId));
@@ -54,46 +54,54 @@ class MetersScreen extends ConsumerWidget {
                 message: l10n.sharedMetersEmpty,
                 icon: Icons.electric_meter_outlined,
               )
-            : ListView(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
-                children: [
-                  RowsCard(
-                    children: [
-                      for (final m in items)
-                        ListTile(
-                          leading: IconBadge(m.kind.icon),
-                          title: Text(m.name),
-                          subtitle: Text(
-                            [
-                              m.splitMethod.label(l10n),
-                              m.units.map((u) => u.label).join(', '),
-                              if (m.lastBillPeriod != null)
-                                '${dates.period(m.lastBillPeriod!)}: ${formatBirr(m.lastBillAmount ?? 0, locale: locale)}',
-                            ].join('\n'),
+            : RefreshIndicator(
+                onRefresh: () => ref.refresh(metersProvider(propertyId).future),
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+                  children: [
+                    RowsCard(
+                      children: [
+                        for (final m in items)
+                          ListTile(
+                            leading: IconBadge(m.kind.icon),
+                            title: Text(m.name),
+                            subtitle: Text(
+                              [
+                                m.splitMethod.label(l10n),
+                                m.units.map((u) => u.label).join(', '),
+                                if (m.lastBillPeriod != null)
+                                  '${dates.period(m.lastBillPeriod!)}: ${formatBirr(m.lastBillAmount ?? 0, locale: locale)}',
+                              ].join('\n'),
+                            ),
+                            isThreeLine: true,
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () async {
+                              await context.push('/meters/${m.id}');
+                              ref.invalidate(metersProvider(propertyId));
+                            },
                           ),
-                          isThreeLine: true,
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () => context.push('/meters/${m.id}'),
-                        ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
       ),
     );
   }
 }
 
-class AddMeterScreen extends ConsumerStatefulWidget {
-  const AddMeterScreen({super.key, required this.propertyId});
+/// Adds a meter, or changes [meter] when given.
+class MeterFormScreen extends ConsumerStatefulWidget {
+  const MeterFormScreen({super.key, required this.propertyId, this.meter});
 
   final int propertyId;
+  final Meter? meter;
 
   @override
-  ConsumerState<AddMeterScreen> createState() => _AddMeterScreenState();
+  ConsumerState<MeterFormScreen> createState() => _MeterFormScreenState();
 }
 
-class _AddMeterScreenState extends ConsumerState<AddMeterScreen> {
+class _MeterFormScreenState extends ConsumerState<MeterFormScreen> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   MeterKind _kind = MeterKind.electricity;
@@ -102,6 +110,25 @@ class _AddMeterScreenState extends ConsumerState<AddMeterScreen> {
   final Map<int, TextEditingController> _shares = {};
   bool _saving = false;
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    final m = widget.meter;
+    if (m == null) return;
+    _name.text = m.name;
+    _kind = m.kind;
+    _method = m.splitMethod;
+    for (final u in m.units) {
+      _selected.add(u.unitId);
+      final share = u.sharePercent;
+      if (share != null) {
+        _shares[u.unitId] = TextEditingController(
+          text: share.toStringAsFixed(share % 1 == 0 ? 0 : 2),
+        );
+      }
+    }
+  }
 
   @override
   void dispose() {
@@ -133,20 +160,30 @@ class _AddMeterScreenState extends ConsumerState<AddMeterScreen> {
       _error = null;
     });
     try {
-      final meter = await ref
-          .read(compoundRepositoryProvider)
-          .createMeter(
-            widget.propertyId,
-            name: _name.text.trim(),
-            kind: _kind,
-            method: _method,
-            units: {
-              for (final id in _selected)
-                id: _method == SplitMethod.percent
-                    ? double.tryParse(_shares[id]?.text ?? '')
-                    : null,
-            },
-          );
+      final repo = ref.read(compoundRepositoryProvider);
+      final units = {
+        for (final id in _selected)
+          id: _method == SplitMethod.percent
+              ? double.tryParse(_shares[id]?.text ?? '')
+              : null,
+      };
+      final name = _name.text.trim();
+      final editing = widget.meter;
+      final meter = editing == null
+          ? await repo.createMeter(
+              widget.propertyId,
+              name: name,
+              kind: _kind,
+              method: _method,
+              units: units,
+            )
+          : await repo.updateMeter(
+              editing.id,
+              name: name,
+              kind: _kind,
+              method: _method,
+              units: units,
+            );
       if (mounted) Navigator.of(context).pop(meter);
     } on ApiException catch (e) {
       if (mounted) {
@@ -166,7 +203,9 @@ class _AddMeterScreenState extends ConsumerState<AddMeterScreen> {
     final property = ref.watch(propertyProvider(widget.propertyId));
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.addMeter)),
+      appBar: AppBar(
+        title: Text(widget.meter == null ? l10n.addMeter : l10n.editMeter),
+      ),
       body: Form(
         autovalidateMode: AutovalidateMode.onUserInteractionIfError,
         key: _formKey,
@@ -286,7 +325,7 @@ class _AddMeterScreenState extends ConsumerState<AddMeterScreen> {
             FilledButton(
               key: const Key('saveMeterButton'),
               onPressed: _saving ? null : _save,
-              child: Text(l10n.addMeter),
+              child: Text(widget.meter == null ? l10n.addMeter : l10n.save),
             ),
           ],
         ),

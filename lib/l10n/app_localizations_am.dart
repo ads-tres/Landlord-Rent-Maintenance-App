@@ -984,7 +984,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get dashboardServicesDue => 'የሚደርሱ ጥገናዎች';
 
   @override
-  String get announce => 'ማስታወቂያ ላክ';
+  String get announce => 'ለተከራዮች መልዕክት ላክ';
 
   @override
   String get announcement => 'ለሁሉም ተከራዮች መልዕክት';
@@ -1033,7 +1033,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get announcementSend => 'ለሁሉም ላክ';
 
   @override
-  String get announcementSent => 'ማስታወቂያው ተልኳል።';
+  String get announcementSent => 'መልዕክቱ ተልኳል።';
 
   @override
   String get utilityElectricity => 'መብራት';
@@ -1042,7 +1042,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get utilityWater => 'ውሃ';
 
   @override
-  String get listings => 'ማስታወቂያዎች';
+  String get listings => 'የኪራይ ማስታወቂያዎች';
 
   @override
   String get listingsEmpty =>
@@ -1541,7 +1541,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get caretakerCan =>
-      'ጠባቂዎች ክፍያ መመዝገብ፣ ጥገና መከታተል፣ የቆጣሪ ቢል ማስገባት እና ማስታወቂያ መላክ ይችላሉ። ሪፖርት፣ ወጪና የተቀመጠ የመታወቂያ ቁጥር ማየት፣ የገንዘብ ቅንብሮችን መቀየር ወይም ውልና ንብረት መፍጠር፣ ማቋረጥ ወይም መሰረዝ አይችሉም።';
+      'ጠባቂዎች ክፍያ መመዝገብ፣ ጥገና መከታተል፣ የቆጣሪ ቢል ማስገባት እና ለተከራዮች መልዕክት መላክ ይችላሉ። ሪፖርት፣ ወጪና የተቀመጠ የመታወቂያ ቁጥር ማየት፣ የገንዘብ ቅንብሮችን መቀየር ወይም ውልና ንብረት መፍጠር፣ ማቋረጥ ወይም መሰረዝ አይችሉም።';
 
   @override
   String get teamEmpty => 'እስካሁን ጠባቂ የለም።';
@@ -2572,4 +2572,37 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get logoutAnyway => 'አጥፍተው ይውጡ';
+
+  @override
+  String get editMeter => 'ቆጣሪውን አስተካክል';
+
+  @override
+  String get deleteMeter => 'ቆጣሪውን ሰርዝ';
+
+  @override
+  String deleteMeterConfirm(String name) {
+    return '$name ይሰረዝ? ሂሳብ ያለው ቆጣሪ ሂሳቦቹ ሳይወገዱ ሊሰረዝ አይችልም።';
+  }
+
+  @override
+  String get removeBill => 'ሂሳቡን አስወግድ';
+
+  @override
+  String removeBillConfirm(String amount) {
+    return 'ይህ የ$amount ሂሳብ ይወገድ? የእያንዳንዱ ተከራይ ድርሻ ከዕዳው ላይ ይነሳል። ኤስኤምኤስ የደረሳቸው ተከራዮች አዲስ መልዕክት ስለማይደርሳቸው እርስዎ ይንገሯቸው።';
+  }
+
+  @override
+  String get removeDraft => 'ረቂቅ ውሉን አስወግድ';
+
+  @override
+  String get removeDraftConfirm =>
+      'ይህ ረቂቅ ውል ይወገድ? ተከራዩ ሐሳቡን ከቀየረ ይጠቀሙበት። ከዚያ ቤቱን ማከራየት ወይም እንደገና ማስተዋወቅ ይችላሉ።';
+
+  @override
+  String get editListing => 'ማስታወቂያውን አስተካክል';
+
+  @override
+  String get closeListingConfirm =>
+      'ይህ ማስታወቂያ ይዘጋ? ሊንኩ ያላቸው ሰዎች ከእንግዲህ ማመልከት አይችሉም። እንደገና ለማስተዋወቅ አዲስ ማስታወቂያ ይፈጥራሉ።';
 }

@@ -12,10 +12,12 @@ import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/phone_number.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/surfaces.dart';
 import '../../../core/widgets/date_picker.dart';
 import '../../../core/widgets/form_sheet.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../auth/application/auth_controller.dart';
 import '../../properties/data/properties_repository.dart';
 import '../../repairs/presentation/repair_widgets.dart'
     show AuthImage, pickRepairPhoto;
@@ -64,50 +66,56 @@ class ListingsScreen extends ConsumerWidget {
                 message: l10n.listingsEmpty,
                 icon: Icons.campaign_outlined,
               )
-            : ListView(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
-                children: [
-                  RowsCard(
-                    children: [
-                      for (final l in items)
-                        ListTile(
-                          leading: const IconBadge(
-                            Icons.campaign_outlined,
-                            tone: Tone.neutral,
+            : RefreshIndicator(
+                onRefresh: () => ref.refresh(listingsProvider.future),
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+                  children: [
+                    RowsCard(
+                      children: [
+                        for (final l in items)
+                          ListTile(
+                            leading: const IconBadge(
+                              Icons.campaign_outlined,
+                              tone: Tone.neutral,
+                            ),
+                            title: Text(
+                              [
+                                l.unitLabel,
+                                l.propertyName,
+                              ].whereType<String>().join(' · '),
+                            ),
+                            subtitle: Text(
+                              '${formatBirr(l.askingRent, locale: locale)} · ${l10n.applications}: ${l.applicationsCount}',
+                            ),
+                            trailing: StatusPill(l.status.label(l10n)),
+                            onTap: () async {
+                              await context.push('/listings/${l.id}');
+                              ref.invalidate(listingsProvider);
+                            },
                           ),
-                          title: Text(
-                            [
-                              l.unitLabel,
-                              l.propertyName,
-                            ].whereType<String>().join(' · '),
-                          ),
-                          subtitle: Text(
-                            '${formatBirr(l.askingRent, locale: locale)} · ${l10n.applications}: ${l.applicationsCount}',
-                          ),
-                          trailing: StatusPill(l.status.label(l10n)),
-                          onTap: () async {
-                            await context.push('/listings/${l.id}');
-                            ref.invalidate(listingsProvider);
-                          },
-                        ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
       ),
     );
   }
 }
 
+/// Writes a new listing, or changes [listing] when given.
 class CreateListingScreen extends ConsumerStatefulWidget {
   const CreateListingScreen({
     super.key,
     required this.unitId,
     required this.unitLabel,
+    this.listing,
   });
 
   final int unitId;
   final String unitLabel;
+  final Listing? listing;
 
   @override
   ConsumerState<CreateListingScreen> createState() =>
@@ -123,6 +131,16 @@ class _CreateListingScreenState extends ConsumerState<CreateListingScreen> {
   String? _error;
 
   @override
+  void initState() {
+    super.initState();
+    final l = widget.listing;
+    if (l == null) return;
+    _rent.text = santimToInput(l.askingRent);
+    _description.text = l.description ?? '';
+    _from = l.availableFrom;
+  }
+
+  @override
   void dispose() {
     _rent.dispose();
     _description.dispose();
@@ -136,6 +154,19 @@ class _CreateListingScreenState extends ConsumerState<CreateListingScreen> {
       _error = null;
     });
     try {
+      final editing = widget.listing;
+      if (editing != null) {
+        await ref
+            .read(listingsRepositoryProvider)
+            .update(
+              editing.id,
+              askingRent: parseBirr(_rent.text)!,
+              availableFrom: _from,
+              description: _description.text.trim(),
+            );
+        if (mounted) Navigator.of(context).pop(true);
+        return;
+      }
       final listing = await ref
           .read(listingsRepositoryProvider)
           .create(
@@ -162,7 +193,13 @@ class _CreateListingScreenState extends ConsumerState<CreateListingScreen> {
     final l10n = AppLocalizations.of(context);
     final dates = ref.watch(appDatesProvider);
     return Scaffold(
-      appBar: AppBar(title: Text('${l10n.listUnit} · ${widget.unitLabel}')),
+      appBar: AppBar(
+        title: Text(
+          widget.listing == null
+              ? '${l10n.listUnit} · ${widget.unitLabel}'
+              : l10n.editListing,
+        ),
+      ),
       body: Form(
         autovalidateMode: AutovalidateMode.onUserInteractionIfError,
         key: _formKey,
@@ -188,7 +225,9 @@ class _CreateListingScreenState extends ConsumerState<CreateListingScreen> {
                 final picked = await pickDate(
                   context: context,
                   initialDate: _from,
-                  firstDate: dateOnly(DateTime.now()),
+                  firstDate: _from.isBefore(DateTime.now())
+                      ? _from
+                      : dateOnly(DateTime.now()),
                   lastDate: DateTime(2100),
                 );
                 if (picked != null) setState(() => _from = picked);
@@ -222,7 +261,9 @@ class _CreateListingScreenState extends ConsumerState<CreateListingScreen> {
             FilledButton(
               key: const Key('createListingButton'),
               onPressed: _saving ? null : _save,
-              child: Text(l10n.createListing),
+              child: Text(
+                widget.listing == null ? l10n.createListing : l10n.save,
+              ),
             ),
           ],
         ),
@@ -267,9 +308,35 @@ class ListingDetailScreen extends ConsumerWidget {
     final listing = ref.watch(listingProvider(listingId));
     final repo = ref.read(listingsRepositoryProvider);
     final scheme = Theme.of(context).colorScheme;
+    final caretaker = ref.watch(isCaretakerProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.listings)),
+      appBar: AppBar(
+        title: Text(l10n.listings),
+        actions: [
+          if (!caretaker &&
+              listing.hasValue &&
+              listing.requireValue.status != ListingStatus.closed)
+            IconButton(
+              key: const Key('editListingButton'),
+              tooltip: l10n.editListing,
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () async {
+                final l = listing.requireValue;
+                final saved = await Navigator.of(context).push<bool>(
+                  MaterialPageRoute(
+                    builder: (_) => CreateListingScreen(
+                      unitId: l.unitId,
+                      unitLabel: l.unitLabel ?? '',
+                      listing: l,
+                    ),
+                  ),
+                );
+                if (saved == true) ref.invalidate(listingProvider(listingId));
+              },
+            ),
+        ],
+      ),
       body: listing.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => ErrorView(
@@ -278,167 +345,186 @@ class ListingDetailScreen extends ConsumerWidget {
         ),
         data: (l) {
           final check = l.rentCheck;
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      [
-                        l.unitLabel,
-                        l.propertyName,
-                      ].whereType<String>().join(' · '),
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                  ),
-                  StatusPill(l.status.label(l10n)),
-                ],
-              ),
-              Text(
-                formatBirr(l.askingRent, locale: locale),
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              Text('${l10n.availableFrom}: ${dates.date(l.availableFrom)}'),
-              if (l.status == ListingStatus.live && l.expiresAt != null)
-                Text(l10n.expiresOn(dates.date(l.expiresAt!))),
-              if (l.reportCount > 0)
-                Text(
-                  l10n.listingReports(l.reportCount),
-                  style: TextStyle(color: scheme.error),
-                ),
-              if ((l.description ?? '').isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(l.description!),
-                ),
-              if (check?.lastRent != null) ...[
-                const SizedBox(height: 12),
-                Card(
-                  key: const Key('rentCheckCard'),
-                  color: check!.exceeds
-                      ? scheme.errorContainer
-                      : scheme.surfaceContainerHighest,
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Text(
-                      check.exceeds
-                          ? l10n.rentAboveCap(
-                              formatBirr(check.lastRent!, locale: locale),
-                              check.capPercent.toStringAsFixed(
-                                check.capPercent % 1 == 0 ? 0 : 1,
-                              ),
-                              formatBirr(check.maxAllowed!, locale: locale),
-                            )
-                          : l10n.rentWithinCap(
-                              formatBirr(check.lastRent!, locale: locale),
-                              formatBirr(check.maxAllowed!, locale: locale),
-                            ),
-                    ),
-                  ),
-                ),
-              ],
-              const SizedBox(height: 12),
-              SizedBox(
-                height: 110,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
+          return RefreshIndicator(
+            onRefresh: () async {
+              ref.invalidate(applicationsProvider(listingId));
+              ref.invalidate(listingProvider(listingId));
+              await ref.read(listingProvider(listingId).future);
+            },
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Row(
                   children: [
-                    for (final url in l.photos)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: SizedBox(
-                            width: 110,
-                            child: AuthImage(url: url),
-                          ),
-                        ),
+                    Expanded(
+                      child: Text(
+                        [
+                          l.unitLabel,
+                          l.propertyName,
+                        ].whereType<String>().join(' · '),
+                        style: Theme.of(context).textTheme.titleLarge,
                       ),
-                    if (l.photos.length < 6 && l.status != ListingStatus.closed)
-                      OutlinedButton.icon(
-                        onPressed: () async {
-                          final path = await pickRepairPhoto(context);
-                          if (path != null && context.mounted) {
-                            await _run(
-                              context,
-                              ref,
-                              () => repo.addPhoto(listingId, path),
-                            );
-                          }
-                        },
-                        // As tall as the photos beside it, so match their corners.
-                        style: OutlinedButton.styleFrom(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
-                        icon: const Icon(Icons.add_a_photo_outlined),
-                        label: Text(l10n.addListingPhoto),
-                      ),
+                    ),
+                    StatusPill(l.status.label(l10n)),
                   ],
                 ),
-              ),
-              const SizedBox(height: 12),
-              if (l.status == ListingStatus.draft)
-                FilledButton.icon(
-                  key: const Key('publishButton'),
-                  onPressed: () => _run(
-                    context,
-                    ref,
-                    () => repo.setStatus(listingId, 'live'),
-                  ),
-                  icon: const Icon(Icons.public),
-                  label: Text(l10n.publish),
+                Text(
+                  formatBirr(l.askingRent, locale: locale),
+                  style: Theme.of(context).textTheme.headlineSmall,
                 ),
-              if (l.status == ListingStatus.live) ...[
-                FilledButton.icon(
-                  key: const Key('shareListingButton'),
-                  onPressed: () => SharePlus.instance.share(
-                    ShareParams(
-                      text: [
-                        l.shareText['am'],
-                        l.shareText['en'],
-                      ].whereType<String>().join('\n\n'),
+                Text('${l10n.availableFrom}: ${dates.date(l.availableFrom)}'),
+                if (l.status == ListingStatus.live && l.expiresAt != null)
+                  Text(l10n.expiresOn(dates.date(l.expiresAt!))),
+                if (l.reportCount > 0)
+                  Text(
+                    l10n.listingReports(l.reportCount),
+                    style: TextStyle(color: scheme.error),
+                  ),
+                if ((l.description ?? '').isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(l.description!),
+                  ),
+                if (check?.lastRent != null) ...[
+                  const SizedBox(height: 12),
+                  Card(
+                    key: const Key('rentCheckCard'),
+                    color: check!.exceeds
+                        ? scheme.errorContainer
+                        : scheme.surfaceContainerHighest,
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Text(
+                        check.exceeds
+                            ? l10n.rentAboveCap(
+                                formatBirr(check.lastRent!, locale: locale),
+                                check.capPercent.toStringAsFixed(
+                                  check.capPercent % 1 == 0 ? 0 : 1,
+                                ),
+                                formatBirr(check.maxAllowed!, locale: locale),
+                              )
+                            : l10n.rentWithinCap(
+                                formatBirr(check.lastRent!, locale: locale),
+                                formatBirr(check.maxAllowed!, locale: locale),
+                              ),
+                      ),
                     ),
                   ),
-                  icon: const Icon(Icons.share),
-                  label: Text(l10n.shareListing),
-                ),
-                TextButton.icon(
-                  onPressed: () async {
-                    await Clipboard.setData(ClipboardData(text: l.url));
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(
+                ],
+                const SizedBox(height: 12),
+                if (l.photos.isNotEmpty || l.status != ListingStatus.closed)
+                  SizedBox(
+                    height: 110,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      children: [
+                        for (final url in l.photos)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              child: SizedBox(
+                                width: 110,
+                                child: AuthImage(url: url),
+                              ),
+                            ),
+                          ),
+                        if (l.photos.length < 6 &&
+                            l.status != ListingStatus.closed)
+                          OutlinedButton.icon(
+                            onPressed: () async {
+                              final path = await pickRepairPhoto(context);
+                              if (path != null && context.mounted) {
+                                await _run(
+                                  context,
+                                  ref,
+                                  () => repo.addPhoto(listingId, path),
+                                );
+                              }
+                            },
+                            // As tall as the photos beside it, so match their corners.
+                            style: OutlinedButton.styleFrom(
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            icon: const Icon(Icons.add_a_photo_outlined),
+                            label: Text(l10n.addListingPhoto),
+                          ),
+                      ],
+                    ),
+                  ),
+                const SizedBox(height: 12),
+                if (l.status == ListingStatus.draft && !caretaker)
+                  FilledButton.icon(
+                    key: const Key('publishButton'),
+                    onPressed: () => _run(
+                      context,
+                      ref,
+                      () => repo.setStatus(listingId, 'live'),
+                    ),
+                    icon: const Icon(Icons.public),
+                    label: Text(l10n.publish),
+                  ),
+                if (l.status == ListingStatus.live) ...[
+                  FilledButton.icon(
+                    key: const Key('shareListingButton'),
+                    onPressed: () => SharePlus.instance.share(
+                      ShareParams(
+                        text: [
+                          l.shareText['am'],
+                          l.shareText['en'],
+                        ].whereType<String>().join('\n\n'),
+                      ),
+                    ),
+                    icon: const Icon(Icons.share),
+                    label: Text(l10n.shareListing),
+                  ),
+                  TextButton.icon(
+                    onPressed: () async {
+                      await Clipboard.setData(ClipboardData(text: l.url));
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(l10n.linkCopied)),
+                        );
+                      }
+                    },
+                    icon: const Icon(Icons.link),
+                    label: Text(l10n.copyLink),
+                  ),
+                ],
+                if (l.status != ListingStatus.closed && !caretaker)
+                  TextButton(
+                    key: const Key('closeListingButton'),
+                    onPressed: () async {
+                      if (!await confirmDialog(
                         context,
-                      ).showSnackBar(SnackBar(content: Text(l10n.linkCopied)));
-                    }
-                  },
-                  icon: const Icon(Icons.link),
-                  label: Text(l10n.copyLink),
+                        message: l10n.closeListingConfirm,
+                        action: l10n.closeListing,
+                      )) {
+                        return;
+                      }
+                      if (!context.mounted) return;
+                      await _run(
+                        context,
+                        ref,
+                        () => repo.setStatus(listingId, 'closed'),
+                      );
+                    },
+                    child: Text(l10n.closeListing),
+                  ),
+                const Divider(height: 32),
+                Text(
+                  l10n.applications,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                _Applications(
+                  listingId: listingId,
+                  canDecide: !caretaker && l.status != ListingStatus.closed,
+                  run: (a) => _run(context, ref, a),
                 ),
               ],
-              if (l.status == ListingStatus.live ||
-                  l.status == ListingStatus.draft ||
-                  l.status == ListingStatus.suspended)
-                TextButton(
-                  onPressed: () => _run(
-                    context,
-                    ref,
-                    () => repo.setStatus(listingId, 'closed'),
-                  ),
-                  child: Text(l10n.closeListing),
-                ),
-              const Divider(height: 32),
-              Text(
-                l10n.applications,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              _Applications(
-                listingId: listingId,
-                run: (a) => _run(context, ref, a),
-              ),
-            ],
+            ),
           );
         },
       ),
@@ -447,9 +533,16 @@ class ListingDetailScreen extends ConsumerWidget {
 }
 
 class _Applications extends ConsumerWidget {
-  const _Applications({required this.listingId, required this.run});
+  const _Applications({
+    required this.listingId,
+    required this.canDecide,
+    required this.run,
+  });
 
   final int listingId;
+
+  /// Only the landlord decides, and only while the listing is open.
+  final bool canDecide;
   final Future<void> Function(Future<void> Function()) run;
 
   @override
@@ -524,7 +617,10 @@ class _Applications extends ConsumerWidget {
                                 icon: const Icon(Icons.call),
                                 label: Text(l10n.call),
                               ),
-                              if (a.status == ApplicationStatus.newApp)
+                              // A renter turned down by mistake can be shortlisted again.
+                              if (canDecide &&
+                                  (a.status == ApplicationStatus.newApp ||
+                                      a.status == ApplicationStatus.rejected))
                                 TextButton(
                                   onPressed: () => run(
                                     () => repo.setApplicationStatus(
@@ -534,9 +630,10 @@ class _Applications extends ConsumerWidget {
                                   ),
                                   child: Text(l10n.shortlist),
                                 ),
-                              if (a.status == ApplicationStatus.newApp ||
-                                  a.status ==
-                                      ApplicationStatus.shortlisted) ...[
+                              if (canDecide &&
+                                  (a.status == ApplicationStatus.newApp ||
+                                      a.status ==
+                                          ApplicationStatus.shortlisted)) ...[
                                 TextButton(
                                   onPressed: () => run(
                                     () => repo.setApplicationStatus(
