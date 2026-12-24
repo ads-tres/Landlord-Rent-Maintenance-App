@@ -174,6 +174,7 @@ class DashboardScreen extends ConsumerWidget {
                               label: l10n.dashboardOpenRepairs,
                               icon: Icons.handyman_outlined,
                               value: '${s.openRepairs}',
+                              onTap: () => context.go('/repairs'),
                             ),
                             _Tile(
                               key: const Key('leasesEndingTile'),

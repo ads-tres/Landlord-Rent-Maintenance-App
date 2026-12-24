@@ -2584,4 +2584,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String showAll(int count) {
     return 'Show all ($count)';
   }
+
+  @override
+  String get logoutConfirm =>
+      'Log out of this phone? You need an SMS code to come back in.';
+
+  @override
+  String logoutUnsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries have',
+      one: '1 entry has',
+    );
+    return '$_temp0 not been sent yet. Logging out deletes them for good. Connect to the internet and send them first.';
+  }
+
+  @override
+  String get logoutAnyway => 'Delete and log out';
 }

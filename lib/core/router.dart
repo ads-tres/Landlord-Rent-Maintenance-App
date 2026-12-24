@@ -55,6 +55,8 @@ final routerProvider = Provider<GoRouter>((ref) {
     navigatorKey: _rootNavigatorKey,
     initialLocation: '/',
     refreshListenable: refresh,
+    // A bad or outdated link opens Home instead of an error page.
+    onException: (_, _, router) => router.go('/'),
     redirect: (context, state) {
       final auth = ref.read(authControllerProvider);
       final atSplash = state.matchedLocation == '/splash';
