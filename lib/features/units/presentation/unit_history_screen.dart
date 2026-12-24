@@ -129,7 +129,7 @@ class _Summary extends ConsumerWidget {
               l10n.trackedSince(dates.date(h.trackedSince)),
               style: Theme.of(context).textTheme.bodySmall,
             ),
-            if (!h.year.priced)
+            if (!h.year.priced && !ref.watch(isCaretakerProvider))
               Text(
                 l10n.vacancyUnpricedHelp,
                 style: Theme.of(context).textTheme.bodySmall,

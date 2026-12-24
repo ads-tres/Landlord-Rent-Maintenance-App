@@ -123,19 +123,20 @@ class PropertyDetailScreen extends ConsumerWidget {
                               context.push('/units/${unit.id}/history'),
                         ),
                         title: Text(unit.label),
-                        subtitle: Text(
-                          unit.activeLease != null
-                              ? [
+                        subtitle: unit.activeLease != null
+                            ? Text(
+                                [
                                   unit.activeLease!.tenantName ?? '',
                                   formatBirr(
                                     unit.activeLease!.monthlyRent,
                                     locale: locale,
                                   ),
-                                ].join(' · ')
-                              : caretaker
-                              ? l10n.statusVacant
-                              : l10n.unitVacantTapToLease,
-                        ),
+                                ].join(' · '),
+                              )
+                            // Only the landlord can create a lease.
+                            : caretaker
+                            ? null
+                            : Text(l10n.unitVacantTapToLease),
                         trailing: _StatusChip(status: unit.status),
                         onTap: () => unit.activeLease != null
                             ? context.push('/leases/${unit.activeLease!.id}')

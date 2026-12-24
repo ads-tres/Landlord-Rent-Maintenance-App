@@ -157,8 +157,17 @@ void main() {
     tester,
   ) async {
     final repo = MockUnitHistoryRepository();
-    when(() => repo.history(1))
-        .thenAnswer((_) async => UnitHistory.fromJson(historyJson));
+    when(() => repo.history(1)).thenAnswer(
+      (_) async => UnitHistory.fromJson({
+        ...historyJson,
+        // What the server sends a caretaker.
+        'year': {
+          ...historyJson['year']! as Map<String, Object>,
+          'lost': 0,
+          'priced': false,
+        },
+      }),
+    );
 
     await tester.pumpWidget(
       harness(repo, const UnitHistoryScreen(unitId: 1), caretaker: true),
@@ -167,6 +176,7 @@ void main() {
 
     expect(find.byKey(const Key('unitLost')), findsNothing);
     expect(find.textContaining('lost'), findsNothing);
+    expect(find.textContaining('no rent'), findsNothing);
     expect(find.text('89'), findsOneWidget); // days empty stay
   });
 
