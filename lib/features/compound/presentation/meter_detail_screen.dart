@@ -10,22 +10,94 @@ import '../../../core/utils/app_dates.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/surfaces.dart';
 import '../../../core/widgets/date_picker.dart';
 import '../../../core/widgets/form_sheet.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../auth/application/auth_controller.dart';
 import '../../payments/data/payments_repository.dart';
 import '../../rent/presentation/rent_screen.dart';
 import '../../repairs/presentation/repair_widgets.dart' show pickRepairPhoto;
 import '../data/compound_repository.dart';
 import '../domain/compound.dart';
 import 'labels.dart';
+import 'meters_screen.dart';
 
 /// A shared meter with its bills; enter a new bill and see how it splits.
 class MeterDetailScreen extends ConsumerWidget {
   const MeterDetailScreen({super.key, required this.meterId});
 
   final int meterId;
+
+  Future<void> _edit(BuildContext context, WidgetRef ref, Meter meter) async {
+    final saved = await Navigator.of(context).push<Meter>(
+      MaterialPageRoute(
+        builder: (_) =>
+            MeterFormScreen(propertyId: meter.propertyId, meter: meter),
+      ),
+    );
+    if (saved != null) ref.invalidate(meterProvider(meterId));
+  }
+
+  Future<void> _delete(BuildContext context, WidgetRef ref, Meter meter) async {
+    final l10n = AppLocalizations.of(context);
+    if (!await confirmDialog(
+      context,
+      message: l10n.deleteMeterConfirm(meter.name),
+      action: l10n.delete,
+    )) {
+      return;
+    }
+    if (!context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(compoundRepositoryProvider).deleteMeter(meterId);
+      ref.invalidate(metersProvider(meter.propertyId));
+      if (context.mounted) Navigator.of(context).pop();
+    } on ApiException catch (e) {
+      if (context.mounted) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(friendlyError(context, e))),
+        );
+      }
+    }
+  }
+
+  Future<void> _removeBill(
+    BuildContext context,
+    WidgetRef ref,
+    UtilityBill bill,
+    String amount,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    if (!await confirmDialog(
+      context,
+      message: l10n.removeBillConfirm(amount),
+      action: l10n.removeBill,
+    )) {
+      return;
+    }
+    if (!context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(compoundRepositoryProvider).deleteBill(bill.id);
+      ref.invalidate(billsProvider(meterId));
+      ref.invalidate(meterProvider(meterId));
+      ref.invalidate(monthChargesProvider);
+      ref.invalidate(dashboardProvider);
+    } on ApiException catch (e) {
+      if (context.mounted) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              e.fieldErrors.values.firstOrNull ?? friendlyError(context, e),
+            ),
+          ),
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,9 +106,26 @@ class MeterDetailScreen extends ConsumerWidget {
     final dates = ref.watch(appDatesProvider);
     final meter = ref.watch(meterProvider(meterId));
     final bills = ref.watch(billsProvider(meterId));
+    final caretaker = ref.watch(isCaretakerProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(meter.value?.name ?? l10n.sharedMeters)),
+      appBar: AppBar(
+        title: Text(meter.value?.name ?? l10n.sharedMeters),
+        actions: [
+          if (meter.hasValue)
+            PopupMenuButton<String>(
+              key: const Key('meterMenu'),
+              onSelected: (action) => action == 'edit'
+                  ? _edit(context, ref, meter.requireValue)
+                  : _delete(context, ref, meter.requireValue),
+              itemBuilder: (_) => [
+                PopupMenuItem(value: 'edit', child: Text(l10n.editMeter)),
+                if (!caretaker)
+                  PopupMenuItem(value: 'delete', child: Text(l10n.deleteMeter)),
+              ],
+            ),
+        ],
+      ),
       floatingActionButton: meter.hasValue
           ? FloatingActionButton.extended(
               key: const Key('enterBillFab'),
@@ -124,6 +213,21 @@ class MeterDetailScreen extends ConsumerWidget {
                                         locale: locale,
                                       ),
                                     ),
+                                  ),
+                                ),
+                              if (!caretaker)
+                                Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: TextButton.icon(
+                                    key: Key('removeBill-${b.id}'),
+                                    onPressed: () => _removeBill(
+                                      context,
+                                      ref,
+                                      b,
+                                      formatBirr(b.amount, locale: locale),
+                                    ),
+                                    icon: const Icon(Icons.delete_outline),
+                                    label: Text(l10n.removeBill),
                                   ),
                                 ),
                             ],

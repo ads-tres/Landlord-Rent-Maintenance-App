@@ -12,6 +12,8 @@ import 'package:landlord_app/features/compound/presentation/assets_screen.dart';
 import 'package:landlord_app/features/compound/presentation/meter_detail_screen.dart';
 import 'package:landlord_app/features/leases/data/leases_repository.dart';
 import 'package:landlord_app/features/leases/domain/charge.dart';
+import 'package:landlord_app/features/properties/data/properties_repository.dart';
+import 'package:landlord_app/features/properties/domain/property.dart';
 import 'package:landlord_app/features/rent/presentation/rent_screen.dart';
 import 'package:landlord_app/l10n/app_localizations.dart';
 import 'package:mocktail/mocktail.dart';
@@ -133,6 +135,84 @@ void main() {
     expect(find.text('Room 1 · Almaz'), findsOneWidget);
     expect(find.text('Room 2 · vacant'), findsOneWidget);
     expect(find.text('Br 1,000'), findsOneWidget);
+  });
+
+  testWidgets('a mistaken bill can be removed', (tester) async {
+    final repo = MockCompoundRepository();
+    when(() => repo.meter(3)).thenAnswer((_) async => submeter);
+    when(() => repo.bills(3)).thenAnswer(
+      (_) async => [
+        UtilityBill.fromJson({
+          'id': 8,
+          'meter_id': 3,
+          'period': '2026-11',
+          'amount': 1000000,
+          'due_date': '2026-11-25',
+          'landlord_share': 0,
+          'charges': [],
+        }),
+      ],
+    );
+    when(() => repo.deleteBill(8)).thenAnswer((_) async {});
+
+    await tester.pumpWidget(
+      harness(const MeterDetailScreen(meterId: 3), [
+        compoundRepositoryProvider.overrideWithValue(repo),
+      ]),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Br 10,000'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('removeBill-8')));
+    await tester.pumpAndSettle();
+    verifyNever(() => repo.deleteBill(8));
+
+    await tester.tap(find.byKey(const Key('confirmAction')));
+    await tester.pumpAndSettle();
+    verify(() => repo.deleteBill(8)).called(1);
+  });
+
+  testWidgets('a meter can be renamed and keeps its rooms', (tester) async {
+    final repo = MockCompoundRepository();
+    when(() => repo.meter(3)).thenAnswer((_) async => submeter);
+    when(() => repo.bills(3)).thenAnswer((_) async => []);
+    when(
+      () => repo.updateMeter(
+        3,
+        name: 'Upstairs',
+        kind: MeterKind.electricity,
+        method: SplitMethod.submeter,
+        units: {10: null, 11: null},
+      ),
+    ).thenAnswer((_) async => submeter);
+
+    await tester.pumpWidget(
+      harness(const MeterDetailScreen(meterId: 3), [
+        compoundRepositoryProvider.overrideWithValue(repo),
+        propertyProvider(1).overrideWith(
+          (_) async => const Property(id: 1, name: 'House', units: []),
+        ),
+      ]),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('meterMenu')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit meter'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('meterNameField')), 'Upstairs');
+    await tester.tap(find.byKey(const Key('saveMeterButton')));
+    await tester.pumpAndSettle();
+
+    verify(
+      () => repo.updateMeter(
+        3,
+        name: 'Upstairs',
+        kind: MeterKind.electricity,
+        method: SplitMethod.submeter,
+        units: {10: null, 11: null},
+      ),
+    ).called(1);
+    expect(find.byKey(const Key('saveMeterButton')), findsNothing);
   });
 
   testWidgets('announcement shows recipients and SMS cost, then sends', (

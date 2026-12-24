@@ -1140,5 +1140,16 @@
       }
     }
   },
-  "logoutAnyway": "Delete and log out"
+  "logoutAnyway": "Delete and log out",
+  "editMeter": "Edit meter",
+  "deleteMeter": "Delete meter",
+  "deleteMeterConfirm": "Delete {name}? A meter with bills can't be deleted until its bills are removed.",
+  "@deleteMeterConfirm": {"placeholders": {"name": {"type": "String"}}},
+  "removeBill": "Remove bill",
+  "removeBillConfirm": "Remove this bill of {amount}? Each tenant's share comes off what they owe. Tenants who already got an SMS won't be told, so let them know.",
+  "@removeBillConfirm": {"placeholders": {"amount": {"type": "String"}}},
+  "removeDraft": "Remove draft lease",
+  "removeDraftConfirm": "Remove this draft lease? Use this if the renter changed their mind. You can then rent out or advertise the unit again.",
+  "editListing": "Edit listing",
+  "closeListingConfirm": "Close this listing? People with the link can no longer apply. To advertise again you create a new listing."
 }

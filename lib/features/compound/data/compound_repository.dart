@@ -26,6 +26,21 @@ class CompoundRepository {
   Future<Meter> meter(int id) async =>
       Meter.fromJson(_one(await _api.get('/meters/$id')));
 
+  Map<String, dynamic> _meterFields(
+    String name,
+    MeterKind kind,
+    SplitMethod method,
+    Map<int, double?> units,
+  ) => {
+    'name': name,
+    'kind': kind.name,
+    'split_method': method.name,
+    'units': [
+      for (final e in units.entries)
+        {'unit_id': e.key, 'share_percent': ?e.value},
+    ],
+  };
+
   Future<Meter> createMeter(
     int propertyId, {
     required String name,
@@ -36,18 +51,28 @@ class CompoundRepository {
     _one(
       await _api.post(
         '/properties/$propertyId/meters',
-        data: {
-          'name': name,
-          'kind': kind.name,
-          'split_method': method.name,
-          'units': [
-            for (final e in units.entries)
-              {'unit_id': e.key, 'share_percent': ?e.value},
-          ],
-        },
+        data: _meterFields(name, kind, method, units),
       ),
     ),
   );
+
+  /// Bills already entered keep the split they were saved with.
+  Future<Meter> updateMeter(
+    int id, {
+    required String name,
+    required MeterKind kind,
+    required SplitMethod method,
+    required Map<int, double?> units,
+  }) async => Meter.fromJson(
+    _one(
+      await _api.patch(
+        '/meters/$id',
+        data: _meterFields(name, kind, method, units),
+      ),
+    ),
+  );
+
+  Future<void> deleteMeter(int id) => _api.delete('/meters/$id');
 
   Future<List<UtilityBill>> bills(int meterId) async =>
       _list(await _api.get('/meters/$meterId/bills'))

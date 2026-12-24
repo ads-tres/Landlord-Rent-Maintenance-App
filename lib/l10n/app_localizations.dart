@@ -4363,6 +4363,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete and log out'**
   String get logoutAnyway;
+
+  /// No description provided for @editMeter.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit meter'**
+  String get editMeter;
+
+  /// No description provided for @deleteMeter.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete meter'**
+  String get deleteMeter;
+
+  /// No description provided for @deleteMeterConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}? A meter with bills can\'t be deleted until its bills are removed.'**
+  String deleteMeterConfirm(String name);
+
+  /// No description provided for @removeBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove bill'**
+  String get removeBill;
+
+  /// No description provided for @removeBillConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this bill of {amount}? Each tenant\'s share comes off what they owe. Tenants who already got an SMS won\'t be told, so let them know.'**
+  String removeBillConfirm(String amount);
+
+  /// No description provided for @removeDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove draft lease'**
+  String get removeDraft;
+
+  /// No description provided for @removeDraftConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this draft lease? Use this if the renter changed their mind. You can then rent out or advertise the unit again.'**
+  String get removeDraftConfirm;
+
+  /// No description provided for @editListing.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit listing'**
+  String get editListing;
+
+  /// No description provided for @closeListingConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Close this listing? People with the link can no longer apply. To advertise again you create a new listing.'**
+  String get closeListingConfirm;
 }
 
 class _AppLocalizationsDelegate

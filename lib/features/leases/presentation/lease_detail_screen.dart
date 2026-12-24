@@ -11,6 +11,7 @@ import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/phone_number.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/surfaces.dart';
 import '../../../core/widgets/date_picker.dart';
 import '../../../core/widgets/form_sheet.dart';
@@ -49,6 +50,40 @@ class LeaseDetailScreen extends ConsumerWidget {
     ref.invalidate(propertiesProvider);
     if (lease.propertyId != null) {
       ref.invalidate(propertyProvider(lease.propertyId!));
+    }
+  }
+
+  Future<void> _removeDraft(
+    BuildContext context,
+    WidgetRef ref,
+    Lease lease,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    if (!await confirmDialog(
+      context,
+      message: l10n.removeDraftConfirm,
+      action: l10n.removeDraft,
+    )) {
+      return;
+    }
+    if (!context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(leasesRepositoryProvider).deleteDraft(leaseId);
+      ref.invalidate(propertiesProvider);
+      ref.invalidate(applicationsProvider);
+      if (lease.propertyId != null) {
+        ref.invalidate(propertyProvider(lease.propertyId!));
+      }
+      if (context.mounted) {
+        context.canPop() ? context.pop() : context.go('/properties');
+      }
+    } on ApiException catch (e) {
+      if (context.mounted) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(friendlyError(context, e))),
+        );
+      }
     }
   }
 
@@ -122,7 +157,7 @@ class LeaseDetailScreen extends ConsumerWidget {
                       children: [
                         Text(l10n.leaseDraftBanner),
                         const SizedBox(height: 8),
-                        if (!caretaker)
+                        if (!caretaker) ...[
                           FilledButton(
                             key: const Key('activateLeaseButton'),
                             onPressed: () async {
@@ -132,6 +167,12 @@ class LeaseDetailScreen extends ConsumerWidget {
                             },
                             child: Text(l10n.activateLease),
                           ),
+                          TextButton(
+                            key: const Key('removeDraftButton'),
+                            onPressed: () => _removeDraft(context, ref, l),
+                            child: Text(l10n.removeDraft),
+                          ),
+                        ],
                       ],
                     ),
                   ),

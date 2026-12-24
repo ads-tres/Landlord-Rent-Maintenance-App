@@ -262,6 +262,9 @@ class LeasesRepository {
   }
 
   /// Texts the tenant their page link.
+  /// Only a draft can be removed, when the approved applicant changes their mind.
+  Future<void> deleteDraft(int leaseId) => _api.delete('/leases/$leaseId');
+
   Future<void> sendPortalLink(int leaseId) =>
       _api.post('/leases/$leaseId/portal-link/send');
 

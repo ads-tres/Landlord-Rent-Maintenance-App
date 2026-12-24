@@ -42,6 +42,24 @@ class ListingsRepository {
     ),
   );
 
+  Future<Listing> update(
+    int id, {
+    required int askingRent,
+    required DateTime availableFrom,
+    required String description,
+  }) async => Listing.fromJson(
+    _one(
+      await _api.patch(
+        '/listings/$id',
+        data: {
+          'asking_rent': askingRent,
+          'available_from': ymd(availableFrom),
+          'description': description.isEmpty ? null : description,
+        },
+      ),
+    ),
+  );
+
   /// [status] 'live' publishes for 30 days, 'closed' closes.
   Future<Listing> setStatus(int id, String status) async => Listing.fromJson(
     _one(await _api.patch('/listings/$id', data: {'status': status})),
