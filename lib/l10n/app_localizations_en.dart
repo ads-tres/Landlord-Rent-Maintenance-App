@@ -2575,4 +2575,19 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get paidThrough => 'Rent is paid up to';
+
+  @override
+  String get paidThroughHelp =>
+      'Rent up to this month won\'t count as debt. If they paid further ahead, record that as a payment afterwards.';
+
+  @override
+  String get paidThroughNone => 'Nothing paid yet';
+
+  @override
+  String setupDoFirst(int step) {
+    return 'Do step $step first.';
+  }
 }

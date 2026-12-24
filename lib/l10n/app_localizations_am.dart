@@ -2545,4 +2545,19 @@ class AppLocalizationsAm extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get paidThrough => 'ኪራይ የተከፈለው እስከ';
+
+  @override
+  String get paidThroughHelp =>
+      'እስከዚህ ወር ያለው ኪራይ እንደ ዕዳ አይቆጠርም። ከዚህ ወር በላይ በቅድሚያ ከከፈሉ ውሉን ከፈጠሩ በኋላ እንደ ክፍያ ይመዝግቡት።';
+
+  @override
+  String get paidThroughNone => 'እስካሁን ምንም አልተከፈለም';
+
+  @override
+  String setupDoFirst(int step) {
+    return 'መጀመሪያ እርምጃ $stepን ያጠናቅቁ።';
+  }
 }

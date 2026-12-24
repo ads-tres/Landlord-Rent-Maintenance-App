@@ -6,30 +6,42 @@ import 'package:go_router/go_router.dart';
 import 'package:landlord_app/core/storage/secure_store.dart';
 import 'package:landlord_app/features/onboarding/data/onboarding_repository.dart';
 import 'package:landlord_app/features/onboarding/presentation/onboarding_screen.dart';
+import 'package:landlord_app/features/properties/data/properties_repository.dart';
+import 'package:landlord_app/features/properties/domain/property.dart';
 import 'package:landlord_app/l10n/app_localizations.dart';
 import 'package:mocktail/mocktail.dart';
 
 class MockOnboardingRepository extends Mock implements OnboardingRepository {}
 
-Onboarding onboarding({bool dismissed = false, bool completed = false}) =>
-    Onboarding.fromJson({
-      'steps': [
-        {'key': 'profile', 'done': true, 'optional': false},
-        {'key': 'property', 'done': true, 'optional': false},
-        {'key': 'units', 'done': false, 'optional': false},
-        {'key': 'telegram', 'done': false, 'optional': true},
-      ],
-      'done_count': completed ? 3 : 2,
-      'total': 3,
-      'completed': completed,
-      'dismissed': dismissed,
-      'first_lease_id': null,
-    });
+class MockPropertiesRepository extends Mock implements PropertiesRepository {}
+
+Property property(int id) => Property.fromJson({'id': id, 'name': 'P$id'});
+
+Onboarding onboarding({
+  bool dismissed = false,
+  bool completed = false,
+  bool units = false,
+}) => Onboarding.fromJson({
+  'steps': [
+    {'key': 'profile', 'done': true, 'optional': false},
+    {'key': 'property', 'done': true, 'optional': false},
+    {'key': 'units', 'done': units, 'optional': false},
+    {'key': 'lease', 'done': false, 'optional': false},
+    {'key': 'tenant_page', 'done': false, 'optional': false},
+    {'key': 'telegram', 'done': false, 'optional': true},
+  ],
+  'done_count': completed ? 3 : 2,
+  'total': 3,
+  'completed': completed,
+  'dismissed': dismissed,
+  'first_lease_id': null,
+});
 
 Widget app(
   MockOnboardingRepository repo,
   Widget home, {
   List<String>? visited,
+  MockPropertiesRepository? properties,
 }) {
   final router = GoRouter(
     routes: [
@@ -41,6 +53,15 @@ Widget app(
           visited?.add('/properties');
           return const Text('properties');
         },
+        routes: [
+          GoRoute(
+            path: ':id',
+            builder: (_, state) {
+              visited?.add(state.uri.path);
+              return const Text('property');
+            },
+          ),
+        ],
       ),
     ],
   );
@@ -50,6 +71,8 @@ Widget app(
         MemoryKeyValueStore({'locale': 'en'}),
       ),
       onboardingRepositoryProvider.overrideWithValue(repo),
+      if (properties != null)
+        propertiesRepositoryProvider.overrideWithValue(properties),
     ],
     child: MaterialApp.router(
       locale: const Locale('en'),
@@ -73,8 +96,15 @@ void main() {
     when(repo.get).thenAnswer((_) async => onboarding());
     final visited = <String>[];
 
+    final properties = MockPropertiesRepository();
+    when(properties.list).thenAnswer((_) async => [property(1), property(2)]);
     await tester.pumpWidget(
-      app(repo, const Scaffold(body: OnboardingCard()), visited: visited),
+      app(
+        repo,
+        const Scaffold(body: OnboardingCard()),
+        visited: visited,
+        properties: properties,
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.text('2 of 3 done'), findsOneWidget);
@@ -88,6 +118,55 @@ void main() {
     await tester.tap(find.byKey(const Key('setupStep-units')));
     await tester.pumpAndSettle();
     expect(visited, ['/properties']);
+  });
+
+  testWidgets('a step tapped too early says what comes first', (tester) async {
+    final repo = MockOnboardingRepository();
+    when(repo.get).thenAnswer((_) async => onboarding());
+    final visited = <String>[];
+    await tester.pumpWidget(
+      app(repo, const OnboardingScreen(), visited: visited),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('setupStep-lease')));
+    await tester.pumpAndSettle();
+    expect(find.text('Do step 3 first.'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('setupStep-tenant_page')));
+    await tester.pumpAndSettle();
+    expect(find.text('Do step 4 first.'), findsOneWidget);
+    expect(visited, isEmpty);
+  });
+
+  testWidgets('with one property, steps open its form or page', (tester) async {
+    final repo = MockOnboardingRepository();
+    when(repo.get).thenAnswer((_) async => onboarding());
+    final properties = MockPropertiesRepository();
+    when(properties.list).thenAnswer((_) async => [property(1)]);
+    final visited = <String>[];
+    await tester.pumpWidget(
+      app(
+        repo,
+        const OnboardingScreen(),
+        visited: visited,
+        properties: properties,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('setupStep-units')));
+    await tester.pumpAndSettle();
+    expect(find.text('Bedrooms'), findsOneWidget); // the add-home form
+    Navigator.of(tester.element(find.text('Bedrooms'))).pop();
+    await tester.pumpAndSettle();
+
+    when(repo.get).thenAnswer((_) async => onboarding(units: true));
+    await tester.fling(find.byType(ListView), const Offset(0, 400), 1000);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('setupStep-lease')));
+    await tester.pumpAndSettle();
+    expect(visited, contains('/properties/1'));
   });
 
   testWidgets('card is hidden once dismissed or complete', (tester) async {

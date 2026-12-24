@@ -4333,6 +4333,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{No reminders sent} =1{1 reminder sent} other{{count} reminders sent}}'**
   String remindersSent(int count);
+
+  /// No description provided for @paidThrough.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent is paid up to'**
+  String get paidThrough;
+
+  /// No description provided for @paidThroughHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent up to this month won\'t count as debt. If they paid further ahead, record that as a payment afterwards.'**
+  String get paidThroughHelp;
+
+  /// No description provided for @paidThroughNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing paid yet'**
+  String get paidThroughNone;
+
+  /// No description provided for @setupDoFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Do step {step} first.'**
+  String setupDoFirst(int step);
 }
 
 class _AppLocalizationsDelegate

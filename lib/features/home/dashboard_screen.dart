@@ -26,6 +26,9 @@ class DashboardScreen extends ConsumerWidget {
     final user = ref.watch(authControllerProvider).value;
     final summary = ref.watch(dashboardProvider);
     final name = user?.name;
+    final settingUp =
+        !caretaker &&
+        (ref.watch(onboardingProvider).value?.showOnHome ?? false);
 
     return Scaffold(
       appBar: AppBar(
@@ -71,154 +74,168 @@ class DashboardScreen extends ConsumerWidget {
                 error: e,
                 onRetry: () => ref.invalidate(dashboardProvider),
               ),
-              data: (s) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  HeroCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+              // Nothing added yet: only the setup steps, not a page of zeros.
+              data: (s) => settingUp && s.properties == 0
+                  ? const OnboardingCard()
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(l10n.dashboardCollected),
-                        const SizedBox(height: 4),
-                        FittedBox(
-                          child: Text(
-                            formatBirr(s.collectedThisMonth, locale: locale),
-                            style: const TextStyle(
-                              fontSize: 36,
-                              fontWeight: FontWeight.w700,
-                            ),
+                        HeroCard(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(l10n.dashboardCollected),
+                              const SizedBox(height: 4),
+                              FittedBox(
+                                child: Text(
+                                  formatBirr(
+                                    s.collectedThisMonth,
+                                    locale: locale,
+                                  ),
+                                  style: const TextStyle(
+                                    fontSize: 36,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                l10n.dashboardDueThisMonth(
+                                  formatBirr(s.dueThisMonth, locale: locale),
+                                ),
+                                style: const TextStyle(
+                                  color: Color(0xFFC4DDD2),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          l10n.dashboardDueThisMonth(
-                            formatBirr(s.dueThisMonth, locale: locale),
+                        if (!caretaker) const OnboardingCard(),
+                        if (!caretaker && s.unregisteredLeases > 0)
+                          Card(
+                            child: ListTile(
+                              key: const Key('unregisteredLeases'),
+                              leading: const IconBadge(
+                                Icons.how_to_reg_outlined,
+                                tone: Tone.notice,
+                              ),
+                              title: Text(
+                                l10n.unregisteredBanner(s.unregisteredLeases),
+                              ),
+                              subtitle: Text(l10n.unregisteredBannerHelp),
+                              trailing: const Icon(Icons.chevron_right),
+                              onTap: () => context.push('/leases/unregistered'),
+                            ),
                           ),
-                          style: const TextStyle(color: Color(0xFFC4DDD2)),
+                        if (!caretaker)
+                          Card(
+                            child: ListTile(
+                              key: const Key('openReport'),
+                              leading: const IconBadge(
+                                Icons.assessment_outlined,
+                              ),
+                              title: Text(l10n.reportOpen),
+                              subtitle: Text(l10n.reportOpenHelp),
+                              trailing: const Icon(Icons.chevron_right),
+                              onTap: () => context.push('/reports/quarterly'),
+                            ),
+                          ),
+                        const SizedBox(height: 5),
+                        GridView(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                mainAxisSpacing: 10,
+                                crossAxisSpacing: 10,
+                                // Room for two lines of label at any text size.
+                                mainAxisExtent:
+                                    72 +
+                                    MediaQuery.textScalerOf(context).scale(36),
+                              ),
+                          children: [
+                            _Tile(
+                              label: l10n.dashboardOutstanding,
+                              icon: Icons.account_balance_wallet_outlined,
+                              value: formatBirr(s.outstanding, locale: locale),
+                              tone: s.outstanding > 0 ? Tone.bad : Tone.neutral,
+                              onTap: () => _openRent(context, ref, 'unpaid'),
+                            ),
+                            _Tile(
+                              key: const Key('lateTenantsTile'),
+                              label: l10n.dashboardLateTenants,
+                              icon: Icons.schedule,
+                              value: '${s.lateTenants}',
+                              tone: s.lateTenants > 0 ? Tone.bad : Tone.neutral,
+                              onTap: () => context.push('/arrears'),
+                            ),
+                            _Tile(
+                              label: l10n.dashboardOpenRepairs,
+                              icon: Icons.handyman_outlined,
+                              value: '${s.openRepairs}',
+                            ),
+                            _Tile(
+                              key: const Key('leasesEndingTile'),
+                              label: l10n.dashboardLeasesEnding,
+                              icon: Icons.event_outlined,
+                              value: '${s.leasesEndingSoon}',
+                              tone: s.leasesEndingSoon > 0
+                                  ? Tone.notice
+                                  : Tone.neutral,
+                              onTap: () => context.push('/leases/ending'),
+                            ),
+                            _Tile(
+                              key: const Key('servicesDueTile'),
+                              label: l10n.dashboardServicesDue,
+                              icon: Icons.electrical_services,
+                              value: '${s.servicesDue}',
+                              tone: s.servicesDue > 0
+                                  ? Tone.notice
+                                  : Tone.neutral,
+                              onTap: () => context.push('/equipment/due'),
+                            ),
+                            if (!caretaker)
+                              _Tile(
+                                key: const Key('expensesTile'),
+                                label: l10n.dashboardExpenses,
+                                icon: Icons.payments_outlined,
+                                value: formatBirr(
+                                  s.expensesThisMonth,
+                                  locale: locale,
+                                ),
+                                onTap: () => context.push('/expenses'),
+                              ),
+                            _Tile(
+                              label: l10n.dashboardUnits,
+                              icon: Icons.meeting_room_outlined,
+                              value: '${s.units}',
+                              onTap: () => context.go('/properties'),
+                            ),
+                            _Tile(
+                              label: l10n.dashboardVacant,
+                              icon: Icons.key_outlined,
+                              value: '${s.vacantUnits}',
+                              onTap: () => context.go('/properties'),
+                            ),
+                            if (s.vacancyLostThisYear != null)
+                              _Tile(
+                                key: const Key('vacancyLostTile'),
+                                label: l10n.dashboardVacancyLost,
+                                icon: Icons.trending_down,
+                                value: formatBirr(
+                                  s.vacancyLostThisYear!,
+                                  locale: locale,
+                                ),
+                                tone: s.vacancyLostThisYear! > 0
+                                    ? Tone.notice
+                                    : Tone.neutral,
+                                onTap: () => context.push('/vacancy'),
+                              ),
+                          ],
                         ),
                       ],
                     ),
-                  ),
-                  if (!caretaker) const OnboardingCard(),
-                  if (!caretaker && s.unregisteredLeases > 0)
-                    Card(
-                      child: ListTile(
-                        key: const Key('unregisteredLeases'),
-                        leading: const IconBadge(
-                          Icons.how_to_reg_outlined,
-                          tone: Tone.notice,
-                        ),
-                        title: Text(
-                          l10n.unregisteredBanner(s.unregisteredLeases),
-                        ),
-                        subtitle: Text(l10n.unregisteredBannerHelp),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => context.push('/leases/unregistered'),
-                      ),
-                    ),
-                  if (!caretaker)
-                    Card(
-                      child: ListTile(
-                        key: const Key('openReport'),
-                        leading: const IconBadge(Icons.assessment_outlined),
-                        title: Text(l10n.reportOpen),
-                        subtitle: Text(l10n.reportOpenHelp),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => context.push('/reports/quarterly'),
-                      ),
-                    ),
-                  const SizedBox(height: 5),
-                  GridView(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      mainAxisSpacing: 10,
-                      crossAxisSpacing: 10,
-                      // Room for two lines of label at any text size.
-                      mainAxisExtent:
-                          72 + MediaQuery.textScalerOf(context).scale(36),
-                    ),
-                    children: [
-                      _Tile(
-                        label: l10n.dashboardOutstanding,
-                        icon: Icons.account_balance_wallet_outlined,
-                        value: formatBirr(s.outstanding, locale: locale),
-                        tone: s.outstanding > 0 ? Tone.bad : Tone.neutral,
-                        onTap: () => _openRent(context, ref, 'unpaid'),
-                      ),
-                      _Tile(
-                        key: const Key('lateTenantsTile'),
-                        label: l10n.dashboardLateTenants,
-                        icon: Icons.schedule,
-                        value: '${s.lateTenants}',
-                        tone: s.lateTenants > 0 ? Tone.bad : Tone.neutral,
-                        onTap: () => context.push('/arrears'),
-                      ),
-                      _Tile(
-                        label: l10n.dashboardOpenRepairs,
-                        icon: Icons.handyman_outlined,
-                        value: '${s.openRepairs}',
-                      ),
-                      _Tile(
-                        key: const Key('leasesEndingTile'),
-                        label: l10n.dashboardLeasesEnding,
-                        icon: Icons.event_outlined,
-                        value: '${s.leasesEndingSoon}',
-                        tone: s.leasesEndingSoon > 0
-                            ? Tone.notice
-                            : Tone.neutral,
-                        onTap: () => context.push('/leases/ending'),
-                      ),
-                      _Tile(
-                        key: const Key('servicesDueTile'),
-                        label: l10n.dashboardServicesDue,
-                        icon: Icons.electrical_services,
-                        value: '${s.servicesDue}',
-                        tone: s.servicesDue > 0 ? Tone.notice : Tone.neutral,
-                        onTap: () => context.push('/equipment/due'),
-                      ),
-                      if (!caretaker)
-                        _Tile(
-                          key: const Key('expensesTile'),
-                          label: l10n.dashboardExpenses,
-                          icon: Icons.payments_outlined,
-                          value: formatBirr(
-                            s.expensesThisMonth,
-                            locale: locale,
-                          ),
-                          onTap: () => context.push('/expenses'),
-                        ),
-                      _Tile(
-                        label: l10n.dashboardUnits,
-                        icon: Icons.meeting_room_outlined,
-                        value: '${s.units}',
-                        onTap: () => context.go('/properties'),
-                      ),
-                      _Tile(
-                        label: l10n.dashboardVacant,
-                        icon: Icons.key_outlined,
-                        value: '${s.vacantUnits}',
-                        onTap: () => context.go('/properties'),
-                      ),
-                      if (s.vacancyLostThisYear != null)
-                        _Tile(
-                          key: const Key('vacancyLostTile'),
-                          label: l10n.dashboardVacancyLost,
-                          icon: Icons.trending_down,
-                          value: formatBirr(
-                            s.vacancyLostThisYear!,
-                            locale: locale,
-                          ),
-                          tone: s.vacancyLostThisYear! > 0
-                              ? Tone.notice
-                              : Tone.neutral,
-                          onTap: () => context.push('/vacancy'),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
             ),
           ],
         ),

@@ -38,6 +38,7 @@ class LeasesRepository {
     required int dueDay,
     required String conditionNotes,
     DateTime? registeredAt,
+    String? paidThrough,
   }) async {
     final data = await _api.post(
       '/leases',
@@ -51,6 +52,7 @@ class LeasesRepository {
         'due_day': dueDay,
         'condition_notes': conditionNotes,
         if (registeredAt != null) 'registered_at': ymd(registeredAt),
+        'paid_through': ?paidThrough,
       },
     ) as Map<String, dynamic>;
     return Lease.fromJson(data['data'] as Map<String, dynamic>);
