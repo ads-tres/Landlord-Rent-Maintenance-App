@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:landlord_app/core/storage/secure_store.dart';
+import 'package:landlord_app/features/leases/data/leases_repository.dart';
+import 'package:landlord_app/features/leases/domain/lease.dart';
 import 'package:landlord_app/features/onboarding/data/onboarding_repository.dart';
 import 'package:landlord_app/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:landlord_app/features/properties/data/properties_repository.dart';
@@ -11,7 +13,11 @@ import 'package:landlord_app/features/properties/domain/property.dart';
 import 'package:landlord_app/l10n/app_localizations.dart';
 import 'package:mocktail/mocktail.dart';
 
+import 'leases_test.dart' show leaseJson;
+
 class MockOnboardingRepository extends Mock implements OnboardingRepository {}
+
+class MockLeasesRepository extends Mock implements LeasesRepository {}
 
 class MockPropertiesRepository extends Mock implements PropertiesRepository {}
 
@@ -21,12 +27,13 @@ Onboarding onboarding({
   bool dismissed = false,
   bool completed = false,
   bool units = false,
+  int? leaseId,
 }) => Onboarding.fromJson({
   'steps': [
     {'key': 'profile', 'done': true, 'optional': false},
     {'key': 'property', 'done': true, 'optional': false},
     {'key': 'units', 'done': units, 'optional': false},
-    {'key': 'lease', 'done': false, 'optional': false},
+    {'key': 'lease', 'done': leaseId != null, 'optional': false},
     {'key': 'tenant_page', 'done': false, 'optional': false},
     {'key': 'telegram', 'done': false, 'optional': true},
   ],
@@ -34,7 +41,7 @@ Onboarding onboarding({
   'total': 3,
   'completed': completed,
   'dismissed': dismissed,
-  'first_lease_id': null,
+  'first_lease_id': leaseId,
 });
 
 Widget app(
@@ -42,6 +49,7 @@ Widget app(
   Widget home, {
   List<String>? visited,
   MockPropertiesRepository? properties,
+  MockLeasesRepository? leases,
 }) {
   final router = GoRouter(
     routes: [
@@ -73,6 +81,7 @@ Widget app(
       onboardingRepositoryProvider.overrideWithValue(repo),
       if (properties != null)
         propertiesRepositoryProvider.overrideWithValue(properties),
+      if (leases != null) leasesRepositoryProvider.overrideWithValue(leases),
     ],
     child: MaterialApp.router(
       locale: const Locale('en'),
@@ -167,6 +176,29 @@ void main() {
     await tester.tap(find.byKey(const Key('setupStep-lease')));
     await tester.pumpAndSettle();
     expect(visited, contains('/properties/1'));
+  });
+
+  testWidgets('the tenant page is sent from the list itself', (tester) async {
+    final repo = MockOnboardingRepository();
+    when(repo.get).thenAnswer((_) async => onboarding(units: true, leaseId: 7));
+    final leases = MockLeasesRepository();
+    when(() => leases.get(7)).thenAnswer(
+      (_) async =>
+          Lease.fromJson({...leaseJson, 'portal_url': 'https://x.test/t/abc'}),
+    );
+    when(() => leases.sendPortalLink(any())).thenAnswer((_) async {});
+    await tester.pumpWidget(
+      app(repo, const OnboardingScreen(), leases: leases),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('setupStep-tenant_page')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('sendPortalLink')));
+    await tester.pumpAndSettle();
+    verify(() => leases.sendPortalLink(any())).called(1);
+    expect(find.byKey(const Key('portalLinkCard')), findsNothing);
+    expect(find.byType(SnackBar), findsOneWidget);
   });
 
   testWidgets('card is hidden once dismissed or complete', (tester) async {

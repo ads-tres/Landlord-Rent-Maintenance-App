@@ -1151,5 +1151,14 @@
   "removeDraft": "Remove draft lease",
   "removeDraftConfirm": "Remove this draft lease? Use this if the renter changed their mind. You can then rent out or advertise the unit again.",
   "editListing": "Edit listing",
-  "closeListingConfirm": "Close this listing? People with the link can no longer apply. To advertise again you create a new listing."
+  "closeListingConfirm": "Close this listing? People with the link can no longer apply. To advertise again you create a new listing.",
+  "saveAndAddAnother": "Save and add another",
+  "unitAdded": "{unit} added.",
+  "@unitAdded": {"placeholders": {"unit": {"type": "String"}}},
+  "doneAdding": "Done",
+  "leasePastEnd": "Term is over",
+  "leasePastEndHelp": "The term is over, so no new rent is charged. Renew it, or record the move-out if the tenant has left.",
+  "endDatePassed": "This date has passed, so no rent will be charged after it. Choose a later date if the tenant is still there.",
+  "endDateExtended": "The first {years} years have passed, so this is the end of the term running now. Change it if your contract says something else.",
+  "@endDateExtended": {"placeholders": {"years": {"type": "int"}}}
 }

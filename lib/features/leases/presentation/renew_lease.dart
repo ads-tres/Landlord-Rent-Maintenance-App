@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/locale_controller.dart';
 import '../../../core/utils/app_dates.dart';
+import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/async_views.dart';
 import '../../../core/widgets/date_picker.dart';
@@ -40,7 +41,9 @@ class RenewLeaseCard extends ConsumerWidget {
       child: ListTile(
         leading: const Icon(Icons.autorenew),
         title: Text(l10n.renewLease),
-        subtitle: Text(l10n.renewLeaseHelp(days < 0 ? 0 : days)),
+        subtitle: Text(
+          days < 0 ? l10n.leasePastEndHelp : l10n.renewLeaseHelp(days),
+        ),
         trailing: FilledButton(
           key: const Key('renewLeaseButton'),
           // The theme makes buttons full width, which leaves no room for the text here.
@@ -52,6 +55,18 @@ class RenewLeaseCard extends ConsumerWidget {
     );
   }
 }
+
+DateTime _laterOfTodayAnd(DateTime end) {
+  final today = dateOnly(DateTime.now());
+  return end.isBefore(today) ? today : end;
+}
+
+/// The last day a move-out can be recorded for: a tenant may stay past the end.
+DateTime lastMoveOutDate(Lease lease) => _laterOfTodayAnd(lease.endDate);
+
+/// "Ends in 12 days", or "Term is over" for a lease nobody renewed or ended.
+String leaseEndText(AppLocalizations l10n, int days) =>
+    days < 0 ? l10n.leasePastEnd : l10n.endsIn(days);
 
 Future<void> renewLease(
   BuildContext context,
@@ -111,14 +126,15 @@ Future<void> renewLease(
           builder: (context, setState) => InkWell(
             key: const Key('renewEndDate'),
             onTap: () async {
+              final lastEnd = _laterOfTodayAnd(check.currentEndDate);
               final picked = await pickDate(
                 context: context,
                 initialDate: newEnd,
                 firstDate: check.rentFrom,
                 lastDate: DateTime(
-                  check.currentEndDate.year + 5,
-                  check.currentEndDate.month,
-                  check.currentEndDate.day,
+                  lastEnd.year + 5,
+                  lastEnd.month,
+                  lastEnd.day,
                 ),
               );
               if (picked != null) setState(() => newEnd = picked);

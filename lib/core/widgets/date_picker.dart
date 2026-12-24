@@ -124,8 +124,34 @@ class _EthiopianDatePickerState extends State<EthiopianDatePicker> {
   int get _year => _month ~/ 13;
   int get _monthOfYear => _month % 13 + 1;
 
-  void _show(int month) =>
-      setState(() => _month = month.clamp(_firstMonth, _lastMonth));
+  /// The day last tapped, kept while moving through shorter months.
+  late int _day = EthiopianDate.fromGregorian(_selected).day;
+
+  /// Moves the chosen date along with the month, so picking only a year and tapping OK
+  /// doesn't quietly return the old date.
+  void _show(int month) => setState(() {
+    _month = month.clamp(_firstMonth, _lastMonth);
+    final length = _daysIn(_year, _monthOfYear);
+    var date = EthiopianDate(
+      _year,
+      _monthOfYear,
+      _day > length ? length : _day,
+    ).toGregorian();
+    if (date.isBefore(widget.firstDate)) date = widget.firstDate;
+    if (date.isAfter(widget.lastDate)) date = widget.lastDate;
+    _selected = date;
+  });
+
+  void _pick(DateTime date, int day) => setState(() {
+    _selected = date;
+    _day = day;
+  });
+
+  static int _daysIn(int year, int month) => month < 13
+      ? 30
+      : EthiopianDate.isLeapYear(year)
+      ? 6
+      : 5;
 
   @override
   Widget build(BuildContext context) {
@@ -255,11 +281,7 @@ class _EthiopianDatePickerState extends State<EthiopianDatePicker> {
 
   Widget _grid(ThemeData theme, MaterialLocalizations material) {
     final first = EthiopianDate(_year, _monthOfYear, 1).toGregorian();
-    final days = _monthOfYear < 13
-        ? 30
-        : EthiopianDate.isLeapYear(_year)
-        ? 6
-        : 5;
+    final days = _daysIn(_year, _monthOfYear);
     final blanks = (first.weekday % 7 - material.firstDayOfWeekIndex + 7) % 7;
 
     final cells = <Widget>[
@@ -273,7 +295,7 @@ class _EthiopianDatePickerState extends State<EthiopianDatePicker> {
           ),
         ),
       for (var i = 0; i < blanks; i++) const SizedBox.shrink(),
-      for (var d = 1; d <= days; d++) _day(theme, material, first, d),
+      for (var d = 1; d <= days; d++) _dayCell(theme, material, first, d),
       // Always six weeks, so the buttons don't move from month to month.
       for (var i = blanks + days; i < 42; i++) const SizedBox.shrink(),
     ];
@@ -294,7 +316,7 @@ class _EthiopianDatePickerState extends State<EthiopianDatePicker> {
     );
   }
 
-  Widget _day(
+  Widget _dayCell(
     ThemeData theme,
     MaterialLocalizations material,
     DateTime first,
@@ -314,10 +336,10 @@ class _EthiopianDatePickerState extends State<EthiopianDatePicker> {
       selected: selected,
       enabled: enabled,
       excludeSemantics: true,
-      onTap: enabled ? () => setState(() => _selected = date) : null,
+      onTap: enabled ? () => _pick(date, day) : null,
       child: InkResponse(
         key: Key('day-${label.year}-${label.month}-$day'),
-        onTap: enabled ? () => setState(() => _selected = date) : null,
+        onTap: enabled ? () => _pick(date, day) : null,
         radius: 22,
         child: Center(
           child: Container(
