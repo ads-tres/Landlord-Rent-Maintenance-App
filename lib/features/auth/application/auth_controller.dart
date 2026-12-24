@@ -22,7 +22,9 @@ class AuthController extends AsyncNotifier<AppUser?> {
     if (token == null) return null;
 
     try {
-      return await ref.read(authRepositoryProvider).me();
+      final user = await ref.read(authRepositoryProvider).me();
+      await _rememberAccount(user);
+      return user;
     } on ApiException catch (e) {
       if (e.isUnauthorized) {
         await tokens.save(null);
@@ -42,6 +44,10 @@ class AuthController extends AsyncNotifier<AppUser?> {
     final result = await ref
         .read(authRepositoryProvider)
         .verify(phone, code, locale: locale);
+    // Entries left by an expired session are only ever sent from the same account.
+    final last = await ref.read(keyValueStoreProvider).read(_accountKey);
+    if (last != '${result.user.id}') await _clearUnsent();
+    await _rememberAccount(result.user);
     await ref.read(tokenStoreProvider).save(result.token);
     state = AsyncData(result.user);
   }
@@ -109,7 +115,33 @@ class AuthController extends AsyncNotifier<AppUser?> {
   Future<void> signOutLocally() async {
     await ref.read(tokenStoreProvider).save(null);
     // Saved screens and unsent payments belong to this landlord only.
-    await ref.read(cacheStoreProvider).clear();
+    await _clearSavedScreens();
+    await _clearUnsent();
+    state = const AsyncData(null);
+  }
+
+  /// The server no longer accepts this phone's sign-in. Nobody chose to log out, so what was
+  /// saved offline stays on the phone and is sent after signing in again.
+  Future<void> sessionExpired() async {
+    await ref.read(tokenStoreProvider).save(null);
+    await _clearSavedScreens();
+    state = const AsyncData(null);
+  }
+
+  Future<void> _clearSavedScreens() async {
+    try {
+      await ref.read(cacheStoreProvider).clear();
+    } catch (_) {
+      // A storage problem must not keep the app signed in.
+    }
+  }
+
+  static const _accountKey = 'last_account_id';
+
+  Future<void> _rememberAccount(AppUser user) =>
+      ref.read(keyValueStoreProvider).write(_accountKey, '${user.id}');
+
+  Future<void> _clearUnsent() async {
     await ref.read(keyValueStoreProvider).write(pendingPaymentsKey, null);
     final queued = await ref
         .read(outboxProvider.future)
@@ -121,7 +153,6 @@ class AuthController extends AsyncNotifier<AppUser?> {
     ref
       ..invalidate(pendingPaymentsProvider)
       ..invalidate(outboxProvider);
-    state = const AsyncData(null);
   }
 }
 

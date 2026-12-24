@@ -47,6 +47,12 @@ class ApiException implements Exception {
   final bool isNetworkError;
 
   bool get isUnauthorized => statusCode == 401;
+
+  /// Nothing wrong with what was sent: no connection, signed out, or the server is busy
+  /// or restarting. Saved entries wait and are sent again later.
+  bool get isTemporary =>
+      isNetworkError ||
+      const {401, 408, 429, 502, 503, 504}.contains(statusCode);
   bool get isValidation => statusCode == 422;
 
   @override

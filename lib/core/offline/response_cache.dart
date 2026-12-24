@@ -31,8 +31,11 @@ class FileCacheStore implements CacheStore {
 
   @override
   Future<void> write(String key, String value) async {
-    await File('${(await _dir()).path}/${_name(key)}.json')
-        .writeAsString(value, flush: true);
+    // Written beside the old copy, then swapped in, so a phone that dies halfway keeps the old one.
+    final path = '${(await _dir()).path}/${_name(key)}.json';
+    final part = File('$path.${DateTime.now().microsecondsSinceEpoch}');
+    await part.writeAsString(value, flush: true);
+    await part.rename(path);
   }
 
   @override
@@ -105,6 +108,17 @@ class ResponseCacheInterceptor extends Interceptor {
     return '${o.path}?$query';
   }
 
+  /// The saved copy, or null when there is none or it can't be read. Must not throw:
+  /// the request would never finish and the screen would load forever.
+  Future<Object?> _saved(String key) async {
+    try {
+      final text = await store.read(key);
+      return text == null ? null : jsonDecode(text) as Object?;
+    } catch (_) {
+      return null;
+    }
+  }
+
   @override
   void onResponse(
     Response<dynamic> response,
@@ -129,18 +143,21 @@ class ResponseCacheInterceptor extends Interceptor {
         err.response == null &&
         (err.type == DioExceptionType.connectionError ||
             err.type == DioExceptionType.connectionTimeout ||
+            err.type == DioExceptionType.sendTimeout ||
             err.type == DioExceptionType.receiveTimeout ||
             err.type == DioExceptionType.unknown);
 
+    // An error answer still means the server was reached.
+    if (err.response != null) onOfflineChanged(false);
     if (noConnection) {
       onOfflineChanged(true);
       if (isCacheable(err.requestOptions)) {
-        final cached = await store.read(keyFor(err.requestOptions));
+        final cached = await _saved(keyFor(err.requestOptions));
         if (cached != null) {
           return handler.resolve(
             Response(
               requestOptions: err.requestOptions,
-              data: jsonDecode(cached),
+              data: cached,
               statusCode: 200,
               extra: {'fromCache': true},
             ),

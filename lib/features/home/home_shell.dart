@@ -1,11 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/offline/outbox.dart';
 import '../../core/offline/response_cache.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/application/auth_controller.dart';
 import '../onboarding/data/onboarding_repository.dart';
+import '../payments/application/pending_payments.dart';
 import '../payments/data/payments_repository.dart';
 import '../properties/data/properties_repository.dart';
 import '../rent/presentation/rent_screen.dart';
@@ -14,7 +18,8 @@ import '../tenants/data/tenants_repository.dart';
 import 'presentation/sync_screen.dart';
 
 /// Bottom navigation for the signed-in landlord, with offline and unsent-entry banners.
-/// Unsent payments, expenses and repairs are retried on start and whenever the app returns to the foreground.
+/// Unsent payments, expenses and repairs are retried on start, when the app returns to the
+/// foreground, when the connection comes back, and every minute while something is waiting.
 class HomeShell extends ConsumerStatefulWidget {
   const HomeShell({super.key, required this.shell});
 
@@ -26,6 +31,7 @@ class HomeShell extends ConsumerStatefulWidget {
 
 class _HomeShellState extends ConsumerState<HomeShell> {
   late final AppLifecycleListener _lifecycle;
+  late final Timer _retry;
 
   @override
   void initState() {
@@ -39,15 +45,28 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       },
     );
     WidgetsBinding.instance.addPostFrameCallback((_) => _sync());
+    _retry = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (_waiting) _sync();
+    });
   }
 
   @override
   void dispose() {
     _lifecycle.dispose();
+    _retry.cancel();
     super.dispose();
   }
 
   Future<void> _sync() => syncAll(ref);
+
+  /// Something can still be sent by itself; what the server refused needs the landlord.
+  bool get _waiting =>
+      (ref.read(pendingPaymentsProvider).value ?? const []).any(
+        (p) => p.lastError == null,
+      ) ||
+      (ref.read(outboxProvider).value ?? const []).any(
+        (i) => i.lastError == null,
+      );
 
   /// Tabs stay alive behind each other, so without this one would show old totals
   /// after a change in another tab, or by a caretaker or co-owner on their own phone.
@@ -73,6 +92,13 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     final l10n = AppLocalizations.of(context);
     final shell = widget.shell;
     final offline = ref.watch(offlineStatusProvider);
+    ref.listen(offlineStatusProvider, (was, now) {
+      if (was == true && !now) {
+        _sync();
+        // Replace the saved copy on screen with today's.
+        _refreshTab(widget.shell.currentIndex);
+      }
+    });
     final pending = pendingCount(ref);
     final scheme = Theme.of(context).colorScheme;
 

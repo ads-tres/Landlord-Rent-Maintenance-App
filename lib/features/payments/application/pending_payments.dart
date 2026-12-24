@@ -120,10 +120,11 @@ class PendingPayments extends AsyncNotifier<List<PendingPayment>> {
     _syncing = true;
     var sent = 0;
     try {
-      final items = [...await future];
       final repo = ref.read(paymentsRepositoryProvider);
 
-      for (final p in [...items]) {
+      for (final p in [...await future]) {
+        // Read again each time: entries can be added or discarded while others are sending.
+        if (!(await future).any((i) => i.clientRef == p.clientRef)) continue;
         try {
           await repo.create(
             leaseId: p.leaseId,
@@ -135,21 +136,23 @@ class PendingPayments extends AsyncNotifier<List<PendingPayment>> {
             sendSms: p.sendSms,
             clientRef: p.clientRef,
           );
-          items.removeWhere((i) => i.clientRef == p.clientRef);
+          await discard(p.clientRef);
           sent++;
           ref.invalidate(leaseProvider(p.leaseId));
           ref.invalidate(leaseChargesProvider(p.leaseId));
           ref.invalidate(leasePaymentsProvider(p.leaseId));
         } on ApiException catch (e) {
-          if (e.isNetworkError) break; // still offline: try again later
-          final index = items.indexWhere((i) => i.clientRef == p.clientRef);
-          items[index] = p.withError(
+          if (e.isTemporary) break; // try again later
+          final failed = p.withError(
             e.fieldErrors.values.firstOrNull ?? e.message,
           );
+          await _save([
+            for (final i in await future)
+              i.clientRef == p.clientRef ? failed : i,
+          ]);
         }
       }
 
-      await _save(items);
       if (sent > 0) {
         ref.invalidate(monthChargesProvider);
         ref.invalidate(dashboardProvider);

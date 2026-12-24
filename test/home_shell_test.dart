@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:landlord_app/core/offline/response_cache.dart';
 import 'package:landlord_app/core/storage/secure_store.dart';
 import 'package:landlord_app/features/home/home_shell.dart';
 import 'package:landlord_app/features/leases/data/leases_repository.dart';
@@ -72,5 +73,16 @@ void main() {
     await tester.tap(find.text('Rent').last);
     await tester.pumpAndSettle();
     expect(loads, 2);
+
+    // The connection comes back: today's figures replace the saved copy.
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(HomeShell)),
+    );
+    container.read(offlineStatusProvider.notifier).set(true);
+    await tester.pumpAndSettle();
+    expect(loads, 2);
+    container.read(offlineStatusProvider.notifier).set(false);
+    await tester.pumpAndSettle();
+    expect(loads, 3);
   });
 }
