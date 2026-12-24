@@ -47,6 +47,7 @@ class Listing {
     this.propertyName,
     this.description,
     this.expiresAt,
+    this.canPublish = false,
     this.reportCount = 0,
     this.applicationsCount = 0,
     this.rentCheck,
@@ -67,6 +68,7 @@ class Listing {
     expiresAt: j['expires_at'] == null
         ? null
         : DateTime.parse(j['expires_at'] as String).toLocal(),
+    canPublish: j['can_publish'] as bool? ?? j['status'] == 'draft',
     reportCount: j['report_count'] as int? ?? 0,
     applicationsCount: j['applications_count'] as int? ?? 0,
     rentCheck: j['rent_check'] == null
@@ -90,6 +92,9 @@ class Listing {
   final String? propertyName;
   final String? description;
   final DateTime? expiresAt;
+
+  /// A draft, or a closed listing whose home is still empty.
+  final bool canPublish;
   final int reportCount;
   final int applicationsCount;
   final RentCheck? rentCheck;
