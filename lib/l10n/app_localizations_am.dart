@@ -377,17 +377,6 @@ class AppLocalizationsAm extends AppLocalizations {
   }
 
   @override
-  String get endLease => 'ውል አቋርጥ';
-
-  @override
-  String endLeaseConfirm(String date) {
-    return 'ይህ ውል $date ላይ ይቋረጥ? ቤቱ ባዶ ይሆናል፣ ለቀጣይ ወራት ያልተከፈለ ኪራይ ይሰረዛል።';
-  }
-
-  @override
-  String get endedOnLabel => 'የመጨረሻ ቀን';
-
-  @override
   String get charges => 'የኪራይ መርሃ ግብር';
 
   @override
@@ -2559,5 +2548,10 @@ class AppLocalizationsAm extends AppLocalizations {
   @override
   String setupDoFirst(int step) {
     return 'መጀመሪያ እርምጃ $stepን ያጠናቅቁ።';
+  }
+
+  @override
+  String showAll(int count) {
+    return 'ሁሉንም አሳይ ($count)';
   }
 }

@@ -80,6 +80,7 @@ class _AddTenantScreenState extends ConsumerState<AddTenantScreen> {
       appBar: AppBar(title: Text(l10n.addTenant)),
       body: SafeArea(
         child: Form(
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           key: _formKey,
           child: ListView(
             padding: const EdgeInsets.all(16),

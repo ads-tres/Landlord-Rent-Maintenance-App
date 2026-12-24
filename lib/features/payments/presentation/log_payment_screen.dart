@@ -138,12 +138,15 @@ class _PaymentFormState extends ConsumerState<_PaymentForm> {
       _errors = const {};
       _error = null;
     });
+    // Worked out before saving: the lease reloads as soon as the payment is in.
+    final amount = parseBirr(_amount.text)!;
+    final stillOwed = _outstanding - amount;
     try {
       final payment = await ref
           .read(paymentsRepositoryProvider)
           .create(
             leaseId: widget.lease.id,
-            amount: parseBirr(_amount.text)!,
+            amount: amount,
             paidAt: _paidAt,
             method: _method,
             reference: _method.needsReference ? _reference.text.trim() : null,
@@ -163,7 +166,8 @@ class _PaymentFormState extends ConsumerState<_PaymentForm> {
         context: context,
         isDismissible: false,
         showDragHandle: true,
-        builder: (_) => PaymentSavedSheet(payment: payment),
+        builder: (_) =>
+            PaymentSavedSheet(payment: payment, stillOwed: stillOwed),
       );
       if (mounted) Navigator.of(context).pop(payment);
     } on ApiException catch (e) {
@@ -235,6 +239,7 @@ class _PaymentFormState extends ConsumerState<_PaymentForm> {
 
     return SafeArea(
       child: Form(
+        autovalidateMode: AutovalidateMode.onUserInteractionIfError,
         key: _formKey,
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -412,9 +417,16 @@ class _PaymentFormState extends ConsumerState<_PaymentForm> {
 
 /// Confirmation after logging a payment, with the receipt link to share.
 class PaymentSavedSheet extends ConsumerWidget {
-  const PaymentSavedSheet({super.key, required this.payment});
+  const PaymentSavedSheet({
+    super.key,
+    required this.payment,
+    this.stillOwed = 0,
+  });
 
   final Payment payment;
+
+  /// What the tenant owes after this payment, in santim. Nothing is shown at zero or below.
+  final int stillOwed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -458,6 +470,19 @@ class PaymentSavedSheet extends ConsumerWidget {
                 child: Text(
                   l10n.paymentCovers(periods.join(', ')),
                   textAlign: TextAlign.center,
+                ),
+              ),
+            if (stillOwed > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  '${l10n.stillOwed}: ${formatBirr(stillOwed, locale: locale)}',
+                  key: const Key('stillOwed'),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.error,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             if (payment.smsStatus != null)

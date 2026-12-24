@@ -106,9 +106,6 @@
   "currentRent": "የአሁኑ ኪራይ፦ {amount}",
   "aboveCap": "ከዓመታዊው {cap}% ጣሪያ በላይ ነው። ከፍተኛው የሚፈቀደው {max} ነው።",
   "withinCap": "የ{percent}% ጭማሪ (ጣሪያ {cap}%)።",
-  "endLease": "ውል አቋርጥ",
-  "endLeaseConfirm": "ይህ ውል {date} ላይ ይቋረጥ? ቤቱ ባዶ ይሆናል፣ ለቀጣይ ወራት ያልተከፈለ ኪራይ ይሰረዛል።",
-  "endedOnLabel": "የመጨረሻ ቀን",
   "charges": "የኪራይ መርሃ ግብር",
   "chargesEmpty": "ለዚህ ወር የሚከፈል ኪራይ የለም።",
   "statusDue": "የሚከፈል",
@@ -709,5 +706,6 @@
   "paidThrough": "ኪራይ የተከፈለው እስከ",
   "paidThroughHelp": "እስከዚህ ወር ያለው ኪራይ እንደ ዕዳ አይቆጠርም። ከዚህ ወር በላይ በቅድሚያ ከከፈሉ ውሉን ከፈጠሩ በኋላ እንደ ክፍያ ይመዝግቡት።",
   "paidThroughNone": "እስካሁን ምንም አልተከፈለም",
-  "setupDoFirst": "መጀመሪያ እርምጃ {step}ን ያጠናቅቁ።"
+  "setupDoFirst": "መጀመሪያ እርምጃ {step}ን ያጠናቅቁ።",
+  "showAll": "ሁሉንም አሳይ ({count})"
 }

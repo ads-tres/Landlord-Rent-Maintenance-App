@@ -164,6 +164,7 @@ class _CreateListingScreenState extends ConsumerState<CreateListingScreen> {
     return Scaffold(
       appBar: AppBar(title: Text('${l10n.listUnit} · ${widget.unitLabel}')),
       body: Form(
+        autovalidateMode: AutovalidateMode.onUserInteractionIfError,
         key: _formKey,
         child: ListView(
           padding: const EdgeInsets.all(16),

@@ -67,6 +67,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
       ),
       body: SafeArea(
         child: Form(
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           key: _formKey,
           child: ListView(
             padding: const EdgeInsets.all(24),

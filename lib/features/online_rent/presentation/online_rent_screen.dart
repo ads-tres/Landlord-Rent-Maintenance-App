@@ -155,6 +155,7 @@ class _OnlineRentScreenState extends ConsumerState<OnlineRentScreen> {
             style: Theme.of(context).textTheme.titleMedium,
           ),
           Form(
+            autovalidateMode: AutovalidateMode.onUserInteractionIfError,
             key: _formKey,
             child: Column(
               children: [

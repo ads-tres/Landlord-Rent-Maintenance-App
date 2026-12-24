@@ -123,6 +123,7 @@ class _AddRepairScreenState extends ConsumerState<AddRepairScreen> {
       appBar: AppBar(title: Text(l10n.addRepair)),
       body: SafeArea(
         child: Form(
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           key: _formKey,
           child: ListView(
             padding: const EdgeInsets.all(16),

@@ -206,8 +206,52 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Share receipt link'), findsOneWidget);
+      expect(find.byKey(const Key('stillOwed')), findsNothing);
     },
   );
+
+  testWidgets('a part payment says what is still owed', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final leases = MockLeasesRepository();
+    final payments = MockPaymentsRepository();
+    when(() => leases.get(7)).thenAnswer((_) async => lease);
+    when(
+      () => payments.create(
+        leaseId: any(named: 'leaseId'),
+        amount: any(named: 'amount'),
+        paidAt: any(named: 'paidAt'),
+        method: any(named: 'method'),
+        reference: any(named: 'reference'),
+        notes: any(named: 'notes'),
+        sendSms: any(named: 'sendSms'),
+        clientRef: any(named: 'clientRef'),
+      ),
+    ).thenAnswer((_) async => savedPayment);
+
+    await tester.pumpWidget(
+      harness(
+        const LogPaymentScreen(leaseId: 7),
+        leases: leases,
+        payments: payments,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('2 months'));
+    // A missing reference is flagged, and the flag clears once it is typed.
+    await tester.tap(find.byKey(const Key('savePaymentButton')));
+    await tester.pumpAndSettle();
+    expect(find.text('Required'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('referenceField')), 'TB123');
+    await tester.pumpAndSettle();
+    expect(find.text('Required'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('savePaymentButton')));
+    await tester.pumpAndSettle();
+    expect(find.text('Still owed: Br 5,000'), findsOneWidget);
+  });
 
   testWidgets('cash payments hide the reference field', (tester) async {
     final leases = MockLeasesRepository();

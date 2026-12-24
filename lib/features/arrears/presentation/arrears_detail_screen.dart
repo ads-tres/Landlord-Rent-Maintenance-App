@@ -34,6 +34,18 @@ class ArrearsDetailScreen extends ConsumerWidget {
     String birr(int s) => formatBirr(s, locale: locale);
 
     return Scaffold(
+      floatingActionButton: (arrears.value?.owed ?? 0) > 0
+          ? FloatingActionButton.extended(
+              key: const Key('logPaymentFab'),
+              onPressed: () async {
+                await context.push('/payments/new?leaseId=$leaseId');
+                ref.invalidate(arrearsProvider(leaseId));
+                ref.invalidate(arrearsListProvider);
+              },
+              icon: const Icon(Icons.payments_outlined),
+              label: Text(l10n.logPayment),
+            )
+          : null,
       appBar: AppBar(
         title: Text(l10n.arrears),
         actions: [
@@ -53,7 +65,7 @@ class ArrearsDetailScreen extends ConsumerWidget {
         data: (a) => RefreshIndicator(
           onRefresh: () => ref.refresh(arrearsProvider(leaseId).future),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
             children: [
               Text(
                 [?a.tenantName, ?a.unitLabel].join(' · '),
@@ -448,17 +460,27 @@ class ArrearsDetailScreen extends ConsumerWidget {
   }
 }
 
-/// Splits [total] into [count] monthly instalments from [first]; the last takes the remainder.
+/// Splits [total] (santim) into [count] monthly instalments from [first]; the last takes the
+/// remainder. Amounts are round, so they can be paid in cash: to 100 birr, or 1 birr for small ones.
 List<({DateTime dueDate, int amount})> splitPlan(
   int total,
   int count,
   DateTime first,
 ) {
-  final each = total ~/ count;
+  final exact = total ~/ count;
+  final step = exact >= 100000 ? 10000 : (exact >= 100 ? 100 : 1);
+  final each = exact - exact % step;
+  // Day 31 becomes the last day of a shorter month, not the start of the next one.
+  DateTime due(int i) {
+    final month = DateTime(first.year, first.month + i);
+    final days = DateUtils.getDaysInMonth(month.year, month.month);
+    return DateTime(month.year, month.month, first.day.clamp(1, days));
+  }
+
   return [
     for (var i = 0; i < count; i++)
       (
-        dueDate: DateTime(first.year, first.month + i, first.day),
+        dueDate: due(i),
         amount: i == count - 1 ? total - each * (count - 1) : each,
       ),
   ];

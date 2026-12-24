@@ -235,6 +235,7 @@ class _EnterBillScreenState extends ConsumerState<EnterBillScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.enterBill)),
       body: Form(
+        autovalidateMode: AutovalidateMode.onUserInteractionIfError,
         key: _formKey,
         onChanged: () => setState(() => _preview = null),
         child: ListView(

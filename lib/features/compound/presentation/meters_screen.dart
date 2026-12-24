@@ -168,6 +168,7 @@ class _AddMeterScreenState extends ConsumerState<AddMeterScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.addMeter)),
       body: Form(
+        autovalidateMode: AutovalidateMode.onUserInteractionIfError,
         key: _formKey,
         child: ListView(
           padding: const EdgeInsets.all(16),

@@ -147,6 +147,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
       appBar: AppBar(title: Text(l10n.addExpense)),
       body: SafeArea(
         child: Form(
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           key: _formKey,
           child: ListView(
             padding: const EdgeInsets.all(16),
