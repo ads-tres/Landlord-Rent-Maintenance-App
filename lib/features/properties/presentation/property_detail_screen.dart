@@ -71,7 +71,7 @@ class PropertyDetailScreen extends ConsumerWidget {
       floatingActionButton: caretaker
           ? null
           : FloatingActionButton.extended(
-              onPressed: () => _addUnit(context, ref),
+              onPressed: () => addUnit(context, ref, propertyId),
               icon: const Icon(Icons.add),
               label: Text(l10n.addUnit),
             ),
@@ -150,54 +150,6 @@ class PropertyDetailScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _addUnit(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context);
-    final label = TextEditingController();
-    final bedrooms = TextEditingController();
-
-    final saved = await showFormSheet(
-      context,
-      FormSheet(
-        title: l10n.addUnit,
-        onSave: () => ref
-            .read(propertiesRepositoryProvider)
-            .addUnit(
-              propertyId,
-              label: label.text.trim(),
-              bedrooms: int.tryParse(bedrooms.text),
-            ),
-        fieldsBuilder: (context, errors) => [
-          TextFormField(
-            controller: label,
-            autofocus: true,
-            decoration: InputDecoration(
-              labelText: l10n.unitLabel,
-              hintText: l10n.unitLabelHint,
-              errorText: errors['label'],
-            ),
-            validator: (v) =>
-                (v == null || v.trim().isEmpty) ? l10n.required : null,
-          ),
-          fieldGap,
-          TextFormField(
-            controller: bedrooms,
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: InputDecoration(
-              labelText: l10n.bedrooms,
-              errorText: errors['bedrooms'],
-            ),
-          ),
-        ],
-      ),
-    );
-
-    if (saved) {
-      ref.invalidate(propertyProvider(propertyId));
-      ref.invalidate(propertiesProvider);
-    }
-  }
-
   Future<void> _vacantUnitActions(
     BuildContext context,
     WidgetRef ref,
@@ -273,5 +225,58 @@ class _StatusChip extends StatelessWidget {
       vacant ? l10n.statusVacant : l10n.statusOccupied,
       tone: vacant ? Tone.notice : Tone.good,
     );
+  }
+}
+
+/// The "Add home" form for one property.
+Future<void> addUnit(
+  BuildContext context,
+  WidgetRef ref,
+  int propertyId,
+) async {
+  final l10n = AppLocalizations.of(context);
+  final label = TextEditingController();
+  final bedrooms = TextEditingController();
+
+  final saved = await showFormSheet(
+    context,
+    FormSheet(
+      title: l10n.addUnit,
+      onSave: () => ref
+          .read(propertiesRepositoryProvider)
+          .addUnit(
+            propertyId,
+            label: label.text.trim(),
+            bedrooms: int.tryParse(bedrooms.text),
+          ),
+      fieldsBuilder: (context, errors) => [
+        TextFormField(
+          controller: label,
+          autofocus: true,
+          decoration: InputDecoration(
+            labelText: l10n.unitLabel,
+            hintText: l10n.unitLabelHint,
+            errorText: errors['label'],
+          ),
+          validator: (v) =>
+              (v == null || v.trim().isEmpty) ? l10n.required : null,
+        ),
+        fieldGap,
+        TextFormField(
+          controller: bedrooms,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          decoration: InputDecoration(
+            labelText: l10n.bedrooms,
+            errorText: errors['bedrooms'],
+          ),
+        ),
+      ],
+    ),
+  );
+
+  if (saved) {
+    ref.invalidate(propertyProvider(propertyId));
+    ref.invalidate(propertiesProvider);
   }
 }

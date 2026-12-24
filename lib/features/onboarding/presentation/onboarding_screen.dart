@@ -8,6 +8,12 @@ import '../../../core/widgets/surfaces.dart';
 import '../../../core/widgets/form_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/application/auth_controller.dart';
+import '../../properties/data/properties_repository.dart';
+import '../../properties/presentation/properties_screen.dart';
+import '../../properties/presentation/property_detail_screen.dart';
+import '../../tenants/data/tenants_repository.dart';
+import '../../tenants/domain/tenant.dart';
+import '../../tenants/presentation/add_tenant_screen.dart';
 import '../data/onboarding_repository.dart';
 
 /// Home card: how far the landlord is with setting up, until it's done or hidden.
@@ -135,19 +141,45 @@ class OnboardingScreen extends ConsumerWidget {
     String key,
     Onboarding o,
   ) async {
+    // Tapped too early: say which step comes first instead of opening an empty screen.
+    final first = o.missingBefore(key);
+    if (first != null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)
+                  .setupDoFirst(o.steps.indexWhere((s) => s.key == first) + 1),
+            ),
+          ),
+        );
+      return;
+    }
     switch (key) {
       case 'profile':
         await _editName(context, ref);
-      case 'property' || 'units' || 'lease':
-        context.go('/properties');
-      case 'tenant':
-        context.go('/tenants');
-      case 'payment':
-        context.go('/rent');
-      case 'tenant_page':
-        if (o.firstLeaseId != null) {
-          await context.push('/leases/${o.firstLeaseId}');
+      case 'property':
+        await addProperty(context, ref);
+      case 'units' || 'lease':
+        final properties = await ref.read(propertiesProvider.future);
+        if (!context.mounted) return;
+        if (properties.length != 1) {
+          context.go('/properties');
+        } else if (key == 'units') {
+          await addUnit(context, ref, properties.single.id);
+        } else {
+          context.go('/properties/${properties.single.id}');
         }
+      case 'tenant':
+        await Navigator.of(context).push<Tenant>(
+          MaterialPageRoute(builder: (_) => const AddTenantScreen()),
+        );
+        ref.invalidate(tenantsProvider);
+      case 'payment':
+        await context.push('/payments/new?leaseId=${o.firstLeaseId}');
+      case 'tenant_page':
+        await context.push('/leases/${o.firstLeaseId}');
       case 'telegram':
         await context.push('/settings');
       case 'caretaker':

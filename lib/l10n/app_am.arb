@@ -705,5 +705,9 @@
   "remindersQuietHours": "ከምሽቱ 3 ሰዓት እስከ ጠዋቱ 1 ሰዓት የተላኩ መልዕክቶች ጠዋት 1 ሰዓት ላይ ይደርሳሉ።",
   "sendRemindersCount": "{count, plural, =0{ማንም አልተመረጠም} =1{1 ማስታወሻ ላክ} other{{count} ማስታወሻዎች ላክ}}",
   "sendRemindersConfirm": "{count, plural, =0{አሁን ለ0 ተከራዮች ይላክ?} =1{አሁን ለ1 ተከራይ ይላክ?} other{አሁን ለ{count} ተከራዮች ይላክ?}}",
-  "remindersSent": "{count, plural, =0{ምንም ማስታወሻ አልተላከም} =1{1 ማስታወሻ ተልኳል} other{{count} ማስታወሻዎች ተልከዋል}}"
+  "remindersSent": "{count, plural, =0{ምንም ማስታወሻ አልተላከም} =1{1 ማስታወሻ ተልኳል} other{{count} ማስታወሻዎች ተልከዋል}}",
+  "paidThrough": "ኪራይ የተከፈለው እስከ",
+  "paidThroughHelp": "እስከዚህ ወር ያለው ኪራይ እንደ ዕዳ አይቆጠርም። ከዚህ ወር በላይ በቅድሚያ ከከፈሉ ውሉን ከፈጠሩ በኋላ እንደ ክፍያ ይመዝግቡት።",
+  "paidThroughNone": "እስካሁን ምንም አልተከፈለም",
+  "setupDoFirst": "መጀመሪያ እርምጃ {step}ን ያጠናቅቁ።"
 }

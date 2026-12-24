@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../core/offline/response_cache.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/application/auth_controller.dart';
+import '../onboarding/data/onboarding_repository.dart';
+import '../payments/data/payments_repository.dart';
 import 'presentation/sync_screen.dart';
 
 /// Bottom navigation for the signed-in landlord, with offline and unsent-entry banners.
@@ -107,8 +109,14 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         ),
         child: NavigationBar(
           selectedIndex: shell.currentIndex,
-          onDestinationSelected: (i) =>
-              shell.goBranch(i, initialLocation: i == shell.currentIndex),
+          onDestinationSelected: (i) {
+            // Home is kept alive behind the other tabs, so its totals would be old.
+            if (i == 0) {
+              ref.invalidate(dashboardProvider);
+              ref.invalidate(onboardingProvider);
+            }
+            shell.goBranch(i, initialLocation: i == shell.currentIndex);
+          },
           destinations: [
             NavigationDestination(
               icon: const Icon(Icons.dashboard_outlined),

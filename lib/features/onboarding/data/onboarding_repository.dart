@@ -36,6 +36,18 @@ class Onboarding {
   final bool dismissed;
   final int? firstLeaseId;
 
+  /// The step that has to be done before [key] can be, or null when it's ready.
+  String? missingBefore(String key) {
+    bool undone(String k) => steps.any((s) => s.key == k && !s.done);
+    return switch (key) {
+      'units' when undone('property') => 'property',
+      'lease' when undone('property') => 'property',
+      'lease' when undone('units') => 'units',
+      'payment' || 'tenant_page' when firstLeaseId == null => 'lease',
+      _ => null,
+    };
+  }
+
   /// Show the Home card until everything required is done or it was hidden.
   bool get showOnHome => !completed && !dismissed;
 }

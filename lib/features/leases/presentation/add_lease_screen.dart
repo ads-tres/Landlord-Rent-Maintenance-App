@@ -23,11 +23,15 @@ class AddLeaseScreen extends ConsumerStatefulWidget {
     required this.unitId,
     required this.unitLabel,
     this.propertyId,
+    this.start,
   });
 
   final int unitId;
   final String unitLabel;
   final int? propertyId;
+
+  /// First value of the start date; today when null.
+  final DateTime? start;
 
   @override
   ConsumerState<AddLeaseScreen> createState() => _AddLeaseScreenState();
@@ -40,11 +44,31 @@ class _AddLeaseScreenState extends ConsumerState<AddLeaseScreen> {
   final _condition = TextEditingController();
 
   int? _tenantId;
-  late DateTime _start = dateOnly(DateTime.now());
+  late DateTime _start = widget.start ?? dateOnly(DateTime.now());
   DateTime? _end;
   late int _dueDay = _start.day > 30 ? 30 : _start.day;
   bool _dueDayEdited = false;
   DateTime? _registeredAt;
+
+  /// Last month already paid (`YYYY-MM`), or [_nothingPaid], for a lease that began in an
+  /// earlier month. Null until the landlord answers.
+  String? _paidThrough;
+  static const _nothingPaid = 'none';
+
+  static String _month(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}';
+
+  /// Months from the start of the lease up to this one, newest first.
+  /// Empty when the lease begins this month or later.
+  List<String> get _pastMonths {
+    final now = DateTime.now();
+    final count = (now.year - _start.year) * 12 + now.month - _start.month;
+    if (count <= 0) return const [];
+    return [
+      for (var i = 0; i <= count; i++)
+        _month(DateTime(now.year, now.month - i)),
+    ];
+  }
 
   bool _saving = false;
   Map<String, String> _errors = const {};
@@ -104,6 +128,9 @@ class _AddLeaseScreenState extends ConsumerState<AddLeaseScreen> {
             dueDay: _dueDay,
             conditionNotes: _condition.text.trim(),
             registeredAt: _registeredAt,
+            paidThrough: _pastMonths.contains(_paidThrough)
+                ? _paidThrough
+                : null,
           );
       ref.invalidate(propertiesProvider);
       if (widget.propertyId != null) {
@@ -146,48 +173,69 @@ class _AddLeaseScreenState extends ConsumerState<AddLeaseScreen> {
                   error: e,
                   onRetry: () => ref.invalidate(tenantsProvider),
                 ),
-                data: (items) => Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: DropdownButtonFormField<int>(
-                        key: const Key('tenantDropdown'),
-                        initialValue: items.any((t) => t.id == _tenantId)
-                            ? _tenantId
-                            : null,
-                        isExpanded: true,
-                        decoration: InputDecoration(
-                          labelText: l10n.tenant,
-                          hintText: items.isEmpty
-                              ? l10n.noTenantsYet
-                              : l10n.selectTenant,
-                          errorText: _errors['tenant_id'],
-                        ),
-                        items: [
-                          for (final t in items)
-                            DropdownMenuItem(
-                              value: t.id,
-                              child: Text(
-                                t.fullName,
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                data: (items) => items.isEmpty
+                    ? FormField<int>(
+                        validator: (_) => l10n.noTenantsYet,
+                        builder: (field) => Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              l10n.noTenantsYet,
+                              style: field.hasError
+                                  ? TextStyle(color: scheme.error)
+                                  : null,
                             ),
+                            const SizedBox(height: 8),
+                            FilledButton.tonalIcon(
+                              key: const Key('firstTenantButton'),
+                              onPressed: _addTenant,
+                              icon: const Icon(Icons.person_add_alt),
+                              label: Text(l10n.newTenant),
+                            ),
+                          ],
+                        ),
+                      )
+                    : Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: DropdownButtonFormField<int>(
+                              key: const Key('tenantDropdown'),
+                              initialValue: items.any((t) => t.id == _tenantId)
+                                  ? _tenantId
+                                  : null,
+                              isExpanded: true,
+                              decoration: InputDecoration(
+                                labelText: l10n.tenant,
+                                hintText: l10n.selectTenant,
+                                errorText: _errors['tenant_id'],
+                              ),
+                              items: [
+                                for (final t in items)
+                                  DropdownMenuItem(
+                                    value: t.id,
+                                    child: Text(
+                                      t.fullName,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                              ],
+                              onChanged: (v) => setState(() => _tenantId = v),
+                              validator: (v) =>
+                                  v == null ? l10n.required : null,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: IconButton.filledTonal(
+                              tooltip: l10n.newTenant,
+                              onPressed: _addTenant,
+                              icon: const Icon(Icons.person_add_alt),
+                            ),
+                          ),
                         ],
-                        onChanged: (v) => setState(() => _tenantId = v),
-                        validator: (v) => v == null ? l10n.required : null,
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: IconButton.filledTonal(
-                        tooltip: l10n.newTenant,
-                        onPressed: _addTenant,
-                        icon: const Icon(Icons.person_add_alt),
-                      ),
-                    ),
-                  ],
-                ),
               ),
               fieldGap,
               _DateField(
@@ -199,6 +247,8 @@ class _AddLeaseScreenState extends ConsumerState<AddLeaseScreen> {
                   if (picked == null) return;
                   setState(() {
                     _start = picked;
+                    // The months to choose from change with the start.
+                    _paidThrough = null;
                     if (_end != null && _end!.isBefore(_minEnd(minYears))) {
                       _end = null;
                     }
@@ -300,6 +350,30 @@ class _AddLeaseScreenState extends ConsumerState<AddLeaseScreen> {
                   _dueDayEdited = true;
                 }),
               ),
+              if (_pastMonths.isNotEmpty) ...[
+                fieldGap,
+                DropdownButtonFormField<String>(
+                  key: const Key('paidThroughField'),
+                  initialValue: _paidThrough,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: l10n.paidThrough,
+                    helperText: l10n.paidThroughHelp,
+                    helperMaxLines: 4,
+                    errorText: _errors['paid_through'],
+                  ),
+                  items: [
+                    for (final m in _pastMonths)
+                      DropdownMenuItem(value: m, child: Text(dates.period(m))),
+                    DropdownMenuItem(
+                      value: _nothingPaid,
+                      child: Text(l10n.paidThroughNone),
+                    ),
+                  ],
+                  onChanged: (v) => setState(() => _paidThrough = v),
+                  validator: (v) => v == null ? l10n.required : null,
+                ),
+              ],
               fieldGap,
               TextFormField(
                 key: const Key('conditionField'),
