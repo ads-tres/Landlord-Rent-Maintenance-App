@@ -1,0 +1,52 @@
+name: Test APK
+
+# Checks that the Android app really builds, and gives an APK to try on your own phone.
+# Runs when Android settings or packages change, or from the Actions tab ("Run workflow").
+# Signed with a throwaway key: never give it to landlords, use "Release APK" for that.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'android/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - '.github/workflows/test-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          # Same version as CI and Release APK.
+          flutter-version: 3.47.9
+          cache: true
+
+      - run: flutter pub get
+
+      # Without the API_BASE_URL variable the app opens but cannot log in.
+      - name: Build
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL || 'https://kiray.invalid/api/v1' }}
+        run: |
+          flutter build apk --release --split-per-abi --dart-define=API_BASE_URL="$API_BASE_URL"
+          ls -lh build/app/outputs/flutter-apk/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kiray-test-apks
+          path: |
+            build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+            build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+          retention-days: 14
