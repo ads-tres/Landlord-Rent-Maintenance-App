@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/theme.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/locale_controller.dart';
 import '../../../core/utils/app_dates.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../core/widgets/date_picker.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/leases_repository.dart';
@@ -233,25 +235,32 @@ class _StatementScreenState extends ConsumerState<StatementScreen> {
                         textAlign: TextAlign.center,
                       ),
                     ),
-                  for (final line in s.lines)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: Icon(
-                        line.isPayment ? Icons.south_west : Icons.north_east,
-                        color: line.isPayment ? Colors.green : scheme.outline,
-                      ),
-                      title: Text(line.description),
-                      subtitle: Text(
-                        '${dates.date(line.date)} · ${_balance(l10n, line.balance, locale)}',
-                      ),
-                      trailing: Text(
-                        '${line.isPayment ? '−' : '+'}${formatBirr(line.amount, locale: locale)}',
-                        style: TextStyle(
-                          color: line.isPayment ? Colors.green.shade700 : null,
-                          fontWeight: FontWeight.w600,
+                  RowsCard(
+                    children: [
+                      for (final line in s.lines)
+                        ListTile(
+                          leading: Icon(
+                            line.isPayment
+                                ? Icons.south_west
+                                : Icons.north_east,
+                            color: line.isPayment
+                                ? AppTheme.green
+                                : scheme.outline,
+                          ),
+                          title: Text(line.description),
+                          subtitle: Text(
+                            '${dates.date(line.date)} · ${_balance(l10n, line.balance, locale)}',
+                          ),
+                          trailing: Text(
+                            '${line.isPayment ? '−' : '+'}${formatBirr(line.amount, locale: locale)}',
+                            style: TextStyle(
+                              color: line.isPayment ? AppTheme.green : null,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
+                    ],
+                  ),
                   const SizedBox(height: 12),
                   FilledButton.icon(
                     key: const Key('shareStatement'),

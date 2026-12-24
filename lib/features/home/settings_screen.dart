@@ -13,6 +13,7 @@ import '../../core/utils/phone_number.dart';
 import '../../l10n/app_localizations.dart';
 import '../../core/widgets/async_views.dart';
 import '../../core/widgets/form_sheet.dart';
+import '../../core/widgets/surfaces.dart';
 import '../auth/application/auth_controller.dart';
 import '../auth/data/auth_repository.dart';
 
@@ -48,197 +49,214 @@ class SettingsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.navSettings)),
       body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
         children: [
-          if (user != null)
-            ListTile(
-              leading: const Icon(Icons.account_circle_outlined),
-              title: Text(user.name ?? formatEthiopianPhone(user.phone)),
-              subtitle: user.name != null
-                  ? Text(formatEthiopianPhone(user.phone))
-                  : null,
-            ),
-          if (user != null && user.isMainOwner)
-            ListTile(
-              key: const Key('documentDetails'),
-              leading: const Icon(Icons.badge_outlined),
-              title: Text(l10n.documentDetails),
-              subtitle: Text(
-                (user.idNumber ?? '').isEmpty || (user.address ?? '').isEmpty
-                    ? l10n.documentDetailsMissing
-                    : l10n.documentDetailsHelp,
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => _editDocumentDetails(context, ref),
-            ),
-          if (user?.isCaretaker ?? false)
-            ListTile(
-              key: const Key('workingFor'),
-              leading: const Icon(Icons.badge_outlined),
-              title: Text(l10n.workingFor(user!.landlordName ?? '')),
-              subtitle: Text(l10n.caretakerHelp),
-            ),
-          if (user?.isCoOwner ?? false)
-            ListTile(
-              key: const Key('sharedAccount'),
-              leading: const Icon(Icons.people_outline),
-              title: Text(l10n.secondOwnerWith(user!.landlordName ?? '')),
-              subtitle: Text(l10n.secondOwnerHelp),
-            ),
-          const Divider(),
-          ListTile(
-            leading: const Icon(Icons.language),
-            title: Text(l10n.language),
-            trailing: SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(value: 'am', label: Text('አማርኛ')),
-                ButtonSegment(value: 'en', label: Text('English')),
-              ],
-              selected: {locale.languageCode},
-              onSelectionChanged: (s) {
-                ref
-                    .read(localeControllerProvider.notifier)
-                    .set(Locale(s.first));
-                sync(locale: s.first);
-              },
-            ),
-          ),
-          ListTile(
-            leading: const Icon(Icons.calendar_month_outlined),
-            title: Text(l10n.calendar),
-            trailing: SegmentedButton<String>(
-              segments: [
-                ButtonSegment(
-                  value: 'ethiopian',
-                  label: Text(l10n.calendarEthiopian),
-                ),
-                ButtonSegment(
-                  value: 'gregorian',
-                  label: Text(l10n.calendarGregorian),
-                ),
-              ],
-              selected: {user?.calendarPref ?? 'ethiopian'},
-              onSelectionChanged: (s) => sync(calendarPref: s.first),
-            ),
-          ),
-          if (!(user?.isCaretaker ?? false))
-            SwitchListTile(
-              secondary: const Icon(Icons.sms_outlined),
-              title: Text(l10n.smsReminders),
-              subtitle: Text(l10n.smsRemindersHelp),
-              value: user?.smsReminders ?? true,
-              onChanged: (v) => sync(smsReminders: v),
-            ),
-          if (user?.pushAvailable ?? false)
-            SwitchListTile(
-              key: const Key('pushSwitch'),
-              secondary: const Icon(Icons.notifications_outlined),
-              title: Text(l10n.pushNotifications),
-              subtitle: Text(l10n.pushNotificationsHelp),
-              value: user!.pushEnabled,
-              onChanged: (v) => sync(pushEnabled: v),
-            ),
-          if (!(user?.isCaretaker ?? false))
-            ListTile(
-              key: const Key('teamTile'),
-              leading: const Icon(Icons.group_outlined),
-              title: Text(l10n.team),
-              subtitle: Text(l10n.teamHelp),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push('/settings/team'),
-            ),
-          if ((user?.onlineRentAvailable ?? false) && user!.isMainOwner)
-            ListTile(
-              key: const Key('onlineRentTile'),
-              leading: const Icon(Icons.account_balance_wallet_outlined),
-              title: Text(l10n.onlineRent),
-              subtitle: Text(
-                user.onlineRentEnabled
-                    ? l10n.onlineRentOn
-                    : l10n.onlineRentHelp,
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push('/settings/online-rent'),
-            ),
-          if ((user?.telegramAvailable ?? false) && !user!.isCaretaker)
-            ListTile(
-              key: const Key('telegramTile'),
-              leading: const Icon(Icons.telegram),
-              title: Text(
-                user.telegramLinked ? l10n.telegram : l10n.telegramConnect,
-              ),
-              subtitle: Text(
-                user.telegramLinked
-                    ? l10n.telegramConnected
-                    : l10n.telegramNotConnected,
-              ),
-              trailing: user.telegramLinked
-                  ? const Icon(Icons.check_circle_outline)
-                  : const Icon(Icons.open_in_new),
-              onTap: () => user.telegramLinked
-                  ? _disconnectTelegram(context, ref)
-                  : _connectTelegram(context, ref),
-            ),
-          if (user != null && !user.isCaretaker) ...[
-            const Divider(),
-            if (user.deletionScheduledFor != null)
-              Card(
-                key: const Key('deletionBanner'),
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                color: Theme.of(context).colorScheme.errorContainer,
-                child: ListTile(
-                  title: Text(
-                    l10n.deletionScheduled(
-                      ref
-                          .read(appDatesProvider)
-                          .date(user.deletionScheduledFor!),
-                    ),
-                  ),
-                  trailing: user.isMainOwner
-                      ? TextButton(
-                          key: const Key('cancelDeletion'),
-                          onPressed: () => ref
-                              .read(authControllerProvider.notifier)
-                              .cancelDeletion(),
-                          child: Text(l10n.keepAccount),
-                        )
+          RowsCard(
+            children: [
+              if (user != null)
+                ListTile(
+                  leading: const Icon(Icons.account_circle_outlined),
+                  title: Text(user.name ?? formatEthiopianPhone(user.phone)),
+                  subtitle: user.name != null
+                      ? Text(formatEthiopianPhone(user.phone))
                       : null,
                 ),
-              ),
-            ListTile(
-              key: const Key('exportData'),
-              leading: const Icon(Icons.download_outlined),
-              title: Text(l10n.downloadMyData),
-              subtitle: Text(l10n.downloadMyDataHelp),
-              onTap: () => _exportData(context, ref),
-            ),
-            if (user.isMainOwner && user.deletionScheduledFor == null)
-              ListTile(
-                key: const Key('deleteAccount'),
-                leading: Icon(
-                  Icons.delete_forever_outlined,
-                  color: Theme.of(context).colorScheme.error,
+              if (user != null && user.isMainOwner)
+                ListTile(
+                  key: const Key('documentDetails'),
+                  leading: const Icon(Icons.badge_outlined),
+                  title: Text(l10n.documentDetails),
+                  subtitle: Text(
+                    (user.idNumber ?? '').isEmpty ||
+                            (user.address ?? '').isEmpty
+                        ? l10n.documentDetailsMissing
+                        : l10n.documentDetailsHelp,
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => _editDocumentDetails(context, ref),
                 ),
-                title: Text(l10n.deleteAccount),
-                subtitle: Text(l10n.deleteAccountHelp),
-                onTap: () => _deleteAccount(context, ref),
-              ),
-          ],
-          const Divider(),
-          ListTile(
-            leading: const Icon(Icons.logout),
-            title: Text(l10n.logout),
-            onTap: () => ref.read(authControllerProvider.notifier).logout(),
+              if (user?.isCaretaker ?? false)
+                ListTile(
+                  key: const Key('workingFor'),
+                  leading: const Icon(Icons.badge_outlined),
+                  title: Text(l10n.workingFor(user!.landlordName ?? '')),
+                  subtitle: Text(l10n.caretakerHelp),
+                ),
+              if (user?.isCoOwner ?? false)
+                ListTile(
+                  key: const Key('sharedAccount'),
+                  leading: const Icon(Icons.people_outline),
+                  title: Text(l10n.secondOwnerWith(user!.landlordName ?? '')),
+                  subtitle: Text(l10n.secondOwnerHelp),
+                ),
+            ],
           ),
-          if (AppConfig.feedbackUrl.isNotEmpty)
-            ListTile(
-              leading: const Icon(Icons.feedback_outlined),
-              title: Text(l10n.sendFeedback),
-              subtitle: Text(l10n.sendFeedbackHelp),
-              onTap: () => launchUrl(
-                Uri.parse(AppConfig.feedbackUrl),
-                mode: LaunchMode.externalApplication,
+          RowsCard(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.language),
+                title: Text(l10n.language),
+                trailing: SegmentedButton<String>(
+                  segments: const [
+                    ButtonSegment(value: 'am', label: Text('አማርኛ')),
+                    ButtonSegment(value: 'en', label: Text('English')),
+                  ],
+                  selected: {locale.languageCode},
+                  onSelectionChanged: (s) {
+                    ref
+                        .read(localeControllerProvider.notifier)
+                        .set(Locale(s.first));
+                    sync(locale: s.first);
+                  },
+                ),
               ),
+              ListTile(
+                leading: const Icon(Icons.calendar_month_outlined),
+                title: Text(l10n.calendar),
+                trailing: SegmentedButton<String>(
+                  segments: [
+                    ButtonSegment(
+                      value: 'ethiopian',
+                      label: Text(l10n.calendarEthiopian),
+                    ),
+                    ButtonSegment(
+                      value: 'gregorian',
+                      label: Text(l10n.calendarGregorian),
+                    ),
+                  ],
+                  selected: {user?.calendarPref ?? 'ethiopian'},
+                  onSelectionChanged: (s) => sync(calendarPref: s.first),
+                ),
+              ),
+              if (!(user?.isCaretaker ?? false))
+                SwitchListTile(
+                  secondary: const Icon(Icons.sms_outlined),
+                  title: Text(l10n.smsReminders),
+                  subtitle: Text(l10n.smsRemindersHelp),
+                  value: user?.smsReminders ?? true,
+                  onChanged: (v) => sync(smsReminders: v),
+                ),
+              if (user?.pushAvailable ?? false)
+                SwitchListTile(
+                  key: const Key('pushSwitch'),
+                  secondary: const Icon(Icons.notifications_outlined),
+                  title: Text(l10n.pushNotifications),
+                  subtitle: Text(l10n.pushNotificationsHelp),
+                  value: user!.pushEnabled,
+                  onChanged: (v) => sync(pushEnabled: v),
+                ),
+              if (!(user?.isCaretaker ?? false))
+                ListTile(
+                  key: const Key('teamTile'),
+                  leading: const Icon(Icons.group_outlined),
+                  title: Text(l10n.team),
+                  subtitle: Text(l10n.teamHelp),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push('/settings/team'),
+                ),
+              if ((user?.onlineRentAvailable ?? false) && user!.isMainOwner)
+                ListTile(
+                  key: const Key('onlineRentTile'),
+                  leading: const Icon(Icons.account_balance_wallet_outlined),
+                  title: Text(l10n.onlineRent),
+                  subtitle: Text(
+                    user.onlineRentEnabled
+                        ? l10n.onlineRentOn
+                        : l10n.onlineRentHelp,
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push('/settings/online-rent'),
+                ),
+              if ((user?.telegramAvailable ?? false) && !user!.isCaretaker)
+                ListTile(
+                  key: const Key('telegramTile'),
+                  leading: const Icon(Icons.telegram),
+                  title: Text(
+                    user.telegramLinked ? l10n.telegram : l10n.telegramConnect,
+                  ),
+                  subtitle: Text(
+                    user.telegramLinked
+                        ? l10n.telegramConnected
+                        : l10n.telegramNotConnected,
+                  ),
+                  trailing: user.telegramLinked
+                      ? const Icon(Icons.check_circle_outline)
+                      : const Icon(Icons.open_in_new),
+                  onTap: () => user.telegramLinked
+                      ? _disconnectTelegram(context, ref)
+                      : _connectTelegram(context, ref),
+                ),
+            ],
+          ),
+          if (user != null && !user.isCaretaker)
+            RowsCard(
+              children: [
+                if (user.deletionScheduledFor != null)
+                  Card(
+                    key: const Key('deletionBanner'),
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    color: Theme.of(context).colorScheme.errorContainer,
+                    child: ListTile(
+                      title: Text(
+                        l10n.deletionScheduled(
+                          ref
+                              .read(appDatesProvider)
+                              .date(user.deletionScheduledFor!),
+                        ),
+                      ),
+                      trailing: user.isMainOwner
+                          ? TextButton(
+                              key: const Key('cancelDeletion'),
+                              onPressed: () => ref
+                                  .read(authControllerProvider.notifier)
+                                  .cancelDeletion(),
+                              child: Text(l10n.keepAccount),
+                            )
+                          : null,
+                    ),
+                  ),
+                ListTile(
+                  key: const Key('exportData'),
+                  leading: const Icon(Icons.download_outlined),
+                  title: Text(l10n.downloadMyData),
+                  subtitle: Text(l10n.downloadMyDataHelp),
+                  onTap: () => _exportData(context, ref),
+                ),
+                if (user.isMainOwner && user.deletionScheduledFor == null)
+                  ListTile(
+                    key: const Key('deleteAccount'),
+                    leading: Icon(
+                      Icons.delete_forever_outlined,
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                    title: Text(l10n.deleteAccount),
+                    subtitle: Text(l10n.deleteAccountHelp),
+                    onTap: () => _deleteAccount(context, ref),
+                  ),
+              ],
             ),
+          RowsCard(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.logout),
+                title: Text(l10n.logout),
+                onTap: () => ref.read(authControllerProvider.notifier).logout(),
+              ),
+              if (AppConfig.feedbackUrl.isNotEmpty)
+                ListTile(
+                  leading: const Icon(Icons.feedback_outlined),
+                  title: Text(l10n.sendFeedback),
+                  subtitle: Text(l10n.sendFeedbackHelp),
+                  onTap: () => launchUrl(
+                    Uri.parse(AppConfig.feedbackUrl),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                ),
+            ],
+          ),
           Padding(
             padding: const EdgeInsets.all(16),
             child: Text(

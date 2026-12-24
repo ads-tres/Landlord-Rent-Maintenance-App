@@ -7,6 +7,7 @@ import '../../../core/locale_controller.dart';
 import '../../../core/utils/money.dart';
 
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../core/widgets/form_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/properties_repository.dart';
@@ -83,11 +84,12 @@ class PropertyDetailScreen extends ConsumerWidget {
         data: (p) => RefreshIndicator(
           onRefresh: () => ref.refresh(propertyProvider(propertyId).future),
           child: ListView(
-            padding: const EdgeInsets.only(bottom: 96),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
             children: [
               if (p.location(l10n.woreda).isNotEmpty ||
                   (p.address ?? '').isNotEmpty)
                 ListTile(
+                  contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.place_outlined),
                   title: Text(
                     p.location(l10n.woreda).isNotEmpty
@@ -100,7 +102,6 @@ class PropertyDetailScreen extends ConsumerWidget {
                       ? Text(p.address!)
                       : null,
                 ),
-              const Divider(height: 1),
               if (p.units.isEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 48),
@@ -110,34 +111,38 @@ class PropertyDetailScreen extends ConsumerWidget {
                   ),
                 )
               else
-                for (final unit in p.units)
-                  ListTile(
-                    leading: IconButton(
-                      key: Key('unitHistory-${unit.id}'),
-                      tooltip: l10n.unitHistory,
-                      icon: const Icon(Icons.history),
-                      onPressed: () =>
-                          context.push('/units/${unit.id}/history'),
-                    ),
-                    title: Text(unit.label),
-                    subtitle: Text(
-                      unit.activeLease != null
-                          ? [
-                              unit.activeLease!.tenantName ?? '',
-                              formatBirr(
-                                unit.activeLease!.monthlyRent,
-                                locale: locale,
-                              ),
-                            ].join(' · ')
-                          : l10n.unitVacantTapToLease,
-                    ),
-                    trailing: _StatusChip(status: unit.status),
-                    onTap: () => unit.activeLease != null
-                        ? context.push('/leases/${unit.activeLease!.id}')
-                        : (caretaker
-                              ? null
-                              : _vacantUnitActions(context, ref, unit)),
-                  ),
+                RowsCard(
+                  children: [
+                    for (final unit in p.units)
+                      ListTile(
+                        leading: IconButton(
+                          key: Key('unitHistory-${unit.id}'),
+                          tooltip: l10n.unitHistory,
+                          icon: const Icon(Icons.history),
+                          onPressed: () =>
+                              context.push('/units/${unit.id}/history'),
+                        ),
+                        title: Text(unit.label),
+                        subtitle: Text(
+                          unit.activeLease != null
+                              ? [
+                                  unit.activeLease!.tenantName ?? '',
+                                  formatBirr(
+                                    unit.activeLease!.monthlyRent,
+                                    locale: locale,
+                                  ),
+                                ].join(' · ')
+                              : l10n.unitVacantTapToLease,
+                        ),
+                        trailing: _StatusChip(status: unit.status),
+                        onTap: () => unit.activeLease != null
+                            ? context.push('/leases/${unit.activeLease!.id}')
+                            : (caretaker
+                                  ? null
+                                  : _vacantUnitActions(context, ref, unit)),
+                      ),
+                  ],
+                ),
             ],
           ),
         ),
@@ -263,15 +268,10 @@ class _StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
     final vacant = status == UnitStatus.vacant;
-    return Chip(
-      label: Text(vacant ? l10n.statusVacant : l10n.statusOccupied),
-      backgroundColor: vacant
-          ? scheme.tertiaryContainer
-          : scheme.secondaryContainer,
-      side: BorderSide.none,
-      visualDensity: VisualDensity.compact,
+    return StatusPill(
+      vacant ? l10n.statusVacant : l10n.statusOccupied,
+      tone: vacant ? Tone.notice : Tone.good,
     );
   }
 }

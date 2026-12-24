@@ -6,6 +6,7 @@ import '../../../core/locale_controller.dart';
 import '../../../core/utils/app_dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/leases_repository.dart';
 
@@ -44,38 +45,41 @@ class LeasesEndingScreen extends ConsumerWidget {
             : RefreshIndicator(
                 onRefresh: () => ref.refresh(provider.future),
                 child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
                   children: [
-                    for (final l in items)
-                      ListTile(
-                        key: Key('endingLease-${l.id}'),
-                        leading: const Icon(Icons.event_outlined),
-                        title: Text([?l.tenantName, ?l.unitLabel].join(' · ')),
-                        subtitle: Text(
-                          [
-                            unregistered
-                                ? l10n.startedOn(dates.date(l.startDate))
-                                : dates.date(l.endDate),
-                            formatBirr(l.monthlyRent, locale: locale),
-                          ].join(' · '),
-                        ),
-                        trailing: unregistered
-                            ? const Icon(Icons.chevron_right)
-                            : Chip(
-                                label: Text(
-                                  l10n.endsIn(
-                                    (l.daysUntilEnd ?? 0) < 0
-                                        ? 0
-                                        : l.daysUntilEnd ?? 0,
+                    RowsCard(
+                      children: [
+                        for (final l in items)
+                          ListTile(
+                            key: Key('endingLease-${l.id}'),
+                            leading: const Icon(Icons.event_outlined),
+                            title: Text(
+                              [?l.tenantName, ?l.unitLabel].join(' · '),
+                            ),
+                            subtitle: Text(
+                              [
+                                unregistered
+                                    ? l10n.startedOn(dates.date(l.startDate))
+                                    : dates.date(l.endDate),
+                                formatBirr(l.monthlyRent, locale: locale),
+                              ].join(' · '),
+                            ),
+                            trailing: unregistered
+                                ? const Icon(Icons.chevron_right)
+                                : StatusPill(
+                                    l10n.endsIn(
+                                      (l.daysUntilEnd ?? 0) < 0
+                                          ? 0
+                                          : l.daysUntilEnd ?? 0,
+                                    ),
                                   ),
-                                ),
-                                visualDensity: VisualDensity.compact,
-                                side: BorderSide.none,
-                              ),
-                        onTap: () async {
-                          await context.push('/leases/${l.id}');
-                          ref.invalidate(provider);
-                        },
-                      ),
+                            onTap: () async {
+                              await context.push('/leases/${l.id}');
+                              ref.invalidate(provider);
+                            },
+                          ),
+                      ],
+                    ),
                   ],
                 ),
               ),

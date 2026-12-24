@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../core/widgets/form_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/properties_repository.dart';
@@ -51,30 +52,30 @@ class PropertiesScreen extends ConsumerWidget {
           }
           return RefreshIndicator(
             onRefresh: () => ref.refresh(propertiesProvider.future),
-            child: ListView.separated(
-              padding: const EdgeInsets.only(bottom: 96),
-              itemCount: items.length,
-              separatorBuilder: (_, _) => const Divider(height: 1),
-              itemBuilder: (context, i) {
-                final p = items[i];
-                return ListTile(
-                  leading: const CircleAvatar(
-                    child: Icon(Icons.home_work_outlined),
-                  ),
-                  title: Text(p.name),
-                  subtitle: Text(
-                    [
-                      if (p.location(l10n.woreda).isNotEmpty)
-                        p.location(l10n.woreda),
-                      l10n.unitsCount(p.unitsCount),
-                      if (p.vacantUnitsCount > 0)
-                        l10n.vacantCount(p.vacantUnitsCount),
-                    ].join(' · '),
-                  ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.push('/properties/${p.id}'),
-                );
-              },
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+              children: [
+                RowsCard(
+                  children: [
+                    for (final p in items)
+                      ListTile(
+                        leading: const IconBadge(Icons.home_work_outlined),
+                        title: Text(p.name),
+                        subtitle: Text(
+                          [
+                            if (p.location(l10n.woreda).isNotEmpty)
+                              p.location(l10n.woreda),
+                            l10n.unitsCount(p.unitsCount),
+                            if (p.vacantUnitsCount > 0)
+                              l10n.vacantCount(p.vacantUnitsCount),
+                          ].join(' · '),
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.push('/properties/${p.id}'),
+                      ),
+                  ],
+                ),
+              ],
             ),
           );
         },

@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../core/widgets/form_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/application/auth_controller.dart';
@@ -108,14 +110,18 @@ class OnboardingScreen extends ConsumerWidget {
                 value: o.total == 0 ? 0 : o.doneCount / o.total,
               ),
               const SizedBox(height: 8),
-              for (final (i, step) in o.steps.indexed)
-                _StepTile(
-                  number: i + 1,
-                  stepKey: step.key,
-                  done: step.done,
-                  optional: step.optional,
-                  onTap: () => _open(context, ref, step.key, o),
-                ),
+              RowsCard(
+                children: [
+                  for (final (i, step) in o.steps.indexed)
+                    _StepTile(
+                      number: i + 1,
+                      stepKey: step.key,
+                      done: step.done,
+                      optional: step.optional,
+                      onTap: () => _open(context, ref, step.key, o),
+                    ),
+                ],
+              ),
             ],
           ),
         ),
@@ -215,9 +221,8 @@ class _StepTile extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return ListTile(
       key: Key('setupStep-$stepKey'),
-      contentPadding: EdgeInsets.zero,
       leading: CircleAvatar(
-        backgroundColor: done ? Colors.green : scheme.surfaceContainerHighest,
+        backgroundColor: done ? AppTheme.green : scheme.surfaceContainerHighest,
         foregroundColor: done ? Colors.white : scheme.onSurface,
         child: done ? const Icon(Icons.check) : Text('$number'),
       ),

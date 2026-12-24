@@ -7,6 +7,7 @@ import '../../../core/api/api_exception.dart';
 import '../../../core/locale_controller.dart';
 import '../../../core/utils/phone_number.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/brand.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/auth_controller.dart';
 
@@ -70,14 +71,17 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
           child: ListView(
             padding: const EdgeInsets.all(24),
             children: [
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: BrandMark(size: 64),
+              ),
+              const SizedBox(height: 16),
               Text(
                 l10n.appName,
-                style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: Theme.of(context).textTheme.headlineLarge
+                    ?.copyWith(color: Theme.of(context).colorScheme.primary),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 32),
               Text(
                 l10n.loginTitle,
                 style: Theme.of(context).textTheme.headlineSmall,

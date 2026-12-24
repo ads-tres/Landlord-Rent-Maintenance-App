@@ -8,6 +8,7 @@ import '../../../core/locale_controller.dart';
 import '../../../core/utils/app_dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../leases/data/leases_repository.dart';
 import '../../leases/domain/lease.dart';
@@ -234,11 +235,7 @@ Future<Lease?> _pickLease(
                 title: Text([?l.tenantName, ?l.unitLabel].join(' · ')),
                 subtitle: l.propertyName == null ? null : Text(l.propertyName!),
                 trailing: likely.contains(l.id)
-                    ? Chip(
-                        label: Text(l10n.smsLikely),
-                        visualDensity: VisualDensity.compact,
-                        side: BorderSide.none,
-                      )
+                    ? StatusPill(l10n.smsLikely)
                     : null,
                 onTap: () => Navigator.pop(context, l),
               ),

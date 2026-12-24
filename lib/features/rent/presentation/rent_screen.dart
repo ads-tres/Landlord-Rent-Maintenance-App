@@ -3,10 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/locale_controller.dart';
+import '../../../core/theme.dart';
 import '../../../core/utils/app_dates.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/brand.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../leases/data/leases_repository.dart';
 import '../../leases/domain/charge.dart';
@@ -143,33 +146,14 @@ class RentScreen extends ConsumerWidget {
               padding: const EdgeInsets.only(bottom: 24),
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-                  child: Row(
-                    children: [
-                      _Total(
-                        label: l10n.monthTotalDue,
-                        amount: due,
-                        locale: locale,
-                      ),
-                      _Total(
-                        label: l10n.monthCollected,
-                        amount: paid,
-                        locale: locale,
-                      ),
-                      _Total(
-                        label: l10n.monthOutstanding,
-                        amount: due - paid,
-                        locale: locale,
-                        highlight: due - paid > 0,
-                      ),
-                    ],
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: _MonthCard(due: due, paid: paid, locale: locale),
                 ),
                 for (final p in pending) PendingPaymentTile(payment: p),
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
+                    horizontal: 16,
                     vertical: 8,
                   ),
                   child: Row(
@@ -197,50 +181,142 @@ class RentScreen extends ConsumerWidget {
                     ),
                   )
                 else
-                  for (final c in shown)
-                    ListTile(
-                      title: Text(
-                        [
-                          c.tenantName ?? '',
-                          if (c.isUtility) utilityLabel(l10n, c.utilityKind),
-                        ].join(' · '),
-                      ),
-                      subtitle: Text(
-                        [
-                          [
-                            c.unitLabel,
-                            c.propertyName,
-                          ].whereType<String>().join(' · '),
-                          c.status == ChargeStatus.late
-                              ? l10n.daysLate(c.daysLate)
-                              : l10n.dueOn(dates.date(c.dueDate)),
-                        ].join('\n'),
-                      ),
-                      isThreeLine: true,
-                      trailing: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text(
-                            formatBirr(
-                              c.balance > 0 ? c.balance : c.amountDue,
-                              locale: locale,
-                            ),
-                          ),
-                          ChargeStatusChip(status: c.status),
-                        ],
-                      ),
-                      onTap: () => context.push(
-                        c.status == ChargeStatus.paid
-                            ? '/leases/${c.leaseId}'
-                            : '/payments/new?leaseId=${c.leaseId}',
-                      ),
-                      onLongPress: () => context.push('/leases/${c.leaseId}'),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: RowsCard(
+                      children: [for (final c in shown) _ChargeRow(charge: c)],
                     ),
+                  ),
               ],
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+/// Who owes what. Grows with the text size, so nothing is cut off on phones set to large text.
+class _ChargeRow extends ConsumerWidget {
+  const _ChargeRow({required this.charge});
+
+  final Charge charge;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final locale = ref.watch(localeControllerProvider).languageCode;
+    final dates = ref.watch(appDatesProvider);
+    final theme = Theme.of(context);
+    final c = charge;
+
+    return InkWell(
+      onTap: () => context.push(
+        c.status == ChargeStatus.paid
+            ? '/leases/${c.leaseId}'
+            : '/payments/new?leaseId=${c.leaseId}',
+      ),
+      onLongPress: () => context.push('/leases/${c.leaseId}'),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    [
+                      c.tenantName ?? '',
+                      if (c.isUtility) utilityLabel(l10n, c.utilityKind),
+                    ].join(' · '),
+                    style: theme.textTheme.titleSmall,
+                  ),
+                  Text(
+                    [
+                      [
+                        c.unitLabel,
+                        c.propertyName,
+                      ].whereType<String>().join(' · '),
+                      c.status == ChargeStatus.late
+                          ? l10n.daysLate(c.daysLate)
+                          : l10n.dueOn(dates.date(c.dueDate)),
+                    ].join('\n'),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  formatBirr(
+                    c.balance > 0 ? c.balance : c.amountDue,
+                    locale: locale,
+                  ),
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                ChargeStatusChip(status: c.status),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// How much of the month's rent is in, with the three amounts below.
+class _MonthCard extends StatelessWidget {
+  const _MonthCard({
+    required this.due,
+    required this.paid,
+    required this.locale,
+  });
+
+  final int due;
+  final int paid;
+  final String locale;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return HeroCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              _Total(label: l10n.monthTotalDue, amount: due, locale: locale),
+              _Total(label: l10n.monthCollected, amount: paid, locale: locale),
+              _Total(
+                label: l10n.monthOutstanding,
+                amount: due - paid,
+                locale: locale,
+                highlight: due - paid > 0,
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: ExcludeSemantics(
+              child: LinearProgressIndicator(
+                value: due > 0 ? (paid / due).clamp(0, 1).toDouble() : 0,
+                minHeight: 7,
+                color: AppTheme.gold,
+                backgroundColor: Colors.white.withValues(alpha: .18),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -262,28 +338,28 @@ class _Total extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-          child: Column(
-            children: [
-              FittedBox(
-                child: Text(
-                  formatBirr(amount, locale: locale),
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: highlight
-                        ? Theme.of(context).colorScheme.error
-                        : null,
-                  ),
+      child: Padding(
+        padding: const EdgeInsets.only(right: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 12.5, color: Color(0xFFC4DDD2)),
+            ),
+            const SizedBox(height: 4),
+            FittedBox(
+              child: Text(
+                formatBirr(amount, locale: locale),
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: highlight ? const Color(0xFFF3CF85) : Colors.white,
                 ),
               ),
-              Text(
-                label,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

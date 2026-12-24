@@ -10,6 +10,7 @@ import '../../../core/utils/app_dates.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../core/widgets/date_picker.dart';
 import '../../../core/widgets/form_sheet.dart';
 import '../../../l10n/app_localizations.dart';
@@ -65,7 +66,7 @@ class MeterDetailScreen extends ConsumerWidget {
           children: [
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: CircleAvatar(child: Icon(m.kind.icon)),
+              leading: IconBadge(m.kind.icon),
               title: Text(
                 '${m.kind.label(l10n)} · ${m.splitMethod.label(l10n)}',
               ),

@@ -71,7 +71,16 @@ flutter:
   uses-material-design: true
 
   fonts:
-    # Ethiopic glyphs only (Ge'ez script); Latin text uses the platform font.
+    # Latin letters and numbers only; Ge'ez script falls back to Noto Sans Ethiopic below.
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-400.otf
+          weight: 400
+        - asset: assets/fonts/Inter-600.otf
+          weight: 600
+        - asset: assets/fonts/Inter-700.otf
+          weight: 700
+    # Ethiopic glyphs only (Ge'ez script).
     - family: NotoSansEthiopic
       fonts:
         - asset: assets/fonts/NotoSansEthiopic-400.ttf

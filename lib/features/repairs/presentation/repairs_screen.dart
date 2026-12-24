@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/offline/outbox.dart';
 import '../../../core/utils/app_dates.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../home/presentation/sync_screen.dart';
 import '../data/repairs_repository.dart';
@@ -38,10 +39,11 @@ class RepairsScreen extends ConsumerWidget {
         label: Text(l10n.addRepair),
       ),
       body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(
               children: [
                 for (final e in filters.entries)
@@ -74,36 +76,42 @@ class RepairsScreen extends ConsumerWidget {
                 }
                 return RefreshIndicator(
                   onRefresh: () => ref.refresh(repairsProvider.future),
-                  child: ListView.separated(
-                    padding: const EdgeInsets.only(bottom: 96),
-                    itemCount: items.length,
-                    separatorBuilder: (_, _) => const Divider(height: 1),
-                    itemBuilder: (context, i) {
-                      final r = items[i];
-                      return ListTile(
-                        leading: CircleAvatar(child: Icon(r.category.icon)),
-                        title: Text(r.title),
-                        subtitle: Text(
-                          [
-                            [
-                              r.unitLabel,
-                              r.propertyName,
-                            ].whereType<String>().join(' · '),
-                            [
-                              l10n.repairOpenedOn(dates.date(r.openedAt)),
-                              if (r.fromTenant) l10n.repairFromTenant,
-                              if (r.photosCount > 0) '📷 ${r.photosCount}',
-                            ].join(' · '),
-                          ].join('\n'),
-                        ),
-                        isThreeLine: true,
-                        trailing: RepairStatusChip(status: r.status),
-                        onTap: () async {
-                          await context.push('/repairs/${r.id}');
-                          ref.invalidate(repairsProvider);
-                        },
-                      );
-                    },
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+                    children: [
+                      RowsCard(
+                        children: [
+                          for (final r in items)
+                            ListTile(
+                              leading: IconBadge(
+                                r.category.icon,
+                                tone: Tone.neutral,
+                              ),
+                              title: Text(r.title),
+                              subtitle: Text(
+                                [
+                                  [
+                                    r.unitLabel,
+                                    r.propertyName,
+                                  ].whereType<String>().join(' · '),
+                                  [
+                                    l10n.repairOpenedOn(dates.date(r.openedAt)),
+                                    if (r.fromTenant) l10n.repairFromTenant,
+                                    if (r.photosCount > 0)
+                                      '📷 ${r.photosCount}',
+                                  ].join(' · '),
+                                ].join('\n'),
+                              ),
+                              isThreeLine: true,
+                              trailing: RepairStatusChip(status: r.status),
+                              onTap: () async {
+                                await context.push('/repairs/${r.id}');
+                                ref.invalidate(repairsProvider);
+                              },
+                            ),
+                        ],
+                      ),
+                    ],
                   ),
                 );
               },

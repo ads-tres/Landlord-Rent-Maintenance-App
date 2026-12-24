@@ -12,6 +12,7 @@ import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/phone_number.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../core/widgets/date_picker.dart';
 import '../../../core/widgets/form_sheet.dart';
 import '../../../l10n/app_localizations.dart';
@@ -64,31 +65,33 @@ class ListingsScreen extends ConsumerWidget {
                 icon: Icons.campaign_outlined,
               )
             : ListView(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
                 children: [
-                  for (final l in items)
-                    ListTile(
-                      leading: const CircleAvatar(
-                        child: Icon(Icons.campaign_outlined),
-                      ),
-                      title: Text(
-                        [
-                          l.unitLabel,
-                          l.propertyName,
-                        ].whereType<String>().join(' · '),
-                      ),
-                      subtitle: Text(
-                        '${formatBirr(l.askingRent, locale: locale)} · ${l10n.applications}: ${l.applicationsCount}',
-                      ),
-                      trailing: Chip(
-                        label: Text(l.status.label(l10n)),
-                        visualDensity: VisualDensity.compact,
-                        side: BorderSide.none,
-                      ),
-                      onTap: () async {
-                        await context.push('/listings/${l.id}');
-                        ref.invalidate(listingsProvider);
-                      },
-                    ),
+                  RowsCard(
+                    children: [
+                      for (final l in items)
+                        ListTile(
+                          leading: const IconBadge(
+                            Icons.campaign_outlined,
+                            tone: Tone.neutral,
+                          ),
+                          title: Text(
+                            [
+                              l.unitLabel,
+                              l.propertyName,
+                            ].whereType<String>().join(' · '),
+                          ),
+                          subtitle: Text(
+                            '${formatBirr(l.askingRent, locale: locale)} · ${l10n.applications}: ${l.applicationsCount}',
+                          ),
+                          trailing: StatusPill(l.status.label(l10n)),
+                          onTap: () async {
+                            await context.push('/listings/${l.id}');
+                            ref.invalidate(listingsProvider);
+                          },
+                        ),
+                    ],
+                  ),
                 ],
               ),
       ),
@@ -288,10 +291,7 @@ class ListingDetailScreen extends ConsumerWidget {
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                   ),
-                  Chip(
-                    label: Text(l.status.label(l10n)),
-                    side: BorderSide.none,
-                  ),
+                  StatusPill(l.status.label(l10n)),
                 ],
               ),
               Text(
@@ -488,11 +488,7 @@ class _Applications extends ConsumerWidget {
                                       .titleMedium,
                                 ),
                               ),
-                              Chip(
-                                label: Text(a.status.label(l10n)),
-                                visualDensity: VisualDensity.compact,
-                                side: BorderSide.none,
-                              ),
+                              StatusPill(a.status.label(l10n)),
                             ],
                           ),
                           Text(

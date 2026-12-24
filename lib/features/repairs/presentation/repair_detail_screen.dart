@@ -8,6 +8,7 @@ import '../../../core/utils/app_dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/phone_number.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../core/widgets/form_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../payments/data/payments_repository.dart';
@@ -40,7 +41,7 @@ class RepairDetailScreen extends ConsumerWidget {
           children: [
             Row(
               children: [
-                CircleAvatar(child: Icon(r.category.icon)),
+                IconBadge(r.category.icon),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
