@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -97,6 +99,15 @@ void main() {
       expect(offline.data['data'][0]['id'], 1);
       expect(offline.extra['fromCache'], isTrue);
       expect(offlineChanges.last, isTrue);
+    });
+
+    test('a damaged saved copy gives an error, not endless loading', () async {
+      await store.write('/tenants?', '{"data":[{"id"');
+      adapter.next = (_) => null;
+      await expectLater(
+        dio.get('/tenants').timeout(const Duration(seconds: 5)),
+        throwsA(isA<DioException>()),
+      );
     });
 
     test(
@@ -207,6 +218,56 @@ void main() {
         );
       },
     );
+
+    test('a payment saved while others are sending is not lost', () async {
+      await create('ref-1');
+      final server = Completer<Payment>();
+      whenCreate().thenAnswer((_) => server.future);
+
+      final syncing = container.read(pendingPaymentsProvider.notifier).sync();
+      await pumpEventQueue();
+      await create('ref-2');
+      server.complete(saved());
+
+      expect(await syncing, 1);
+      expect(
+        (await container.read(pendingPaymentsProvider.future))
+            .map((p) => p.clientRef),
+        ['ref-2'],
+      );
+    });
+
+    test('a payment discarded while others are sending stays gone', () async {
+      await create('ref-1');
+      await create('ref-2');
+      final server = Completer<Payment>();
+      whenCreate().thenAnswer((_) => server.future);
+
+      final payments = container.read(pendingPaymentsProvider.notifier);
+      final syncing = payments.sync();
+      await pumpEventQueue();
+      await payments.discard('ref-2');
+      server.complete(saved());
+
+      expect(await syncing, 1);
+      expect(await container.read(pendingPaymentsProvider.future), isEmpty);
+    });
+
+    test('a busy server or expired session is tried again later', () async {
+      await create('ref-1');
+      for (final status in [401, 429, 503]) {
+        whenCreate().thenThrow(
+          ApiException(message: 'later', statusCode: status),
+        );
+        await container.read(pendingPaymentsProvider.notifier).sync();
+        expect(
+          (await container.read(pendingPaymentsProvider.future))
+              .single
+              .lastError,
+          isNull,
+        );
+      }
+    });
 
     test('survives an app restart and can be discarded', () async {
       final store = MemoryKeyValueStore();

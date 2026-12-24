@@ -163,10 +163,11 @@ class Outbox extends AsyncNotifier<List<OutboxItem>> {
     _syncing = true;
     var sent = 0;
     try {
-      final items = [...await future];
       final api = ref.read(apiClientProvider);
 
-      for (final item in [...items]) {
+      for (final item in [...await future]) {
+        // Read again each time: entries can be added or discarded while others are sending.
+        if (!(await future).any((i) => i.clientRef == item.clientRef)) continue;
         try {
           final photos = [
             for (final p in item.photos)
@@ -183,19 +184,20 @@ class Outbox extends AsyncNotifier<List<OutboxItem>> {
                     : photos,
             }),
           );
-          items.removeWhere((i) => i.clientRef == item.clientRef);
-          await ref.read(outboxFilesProvider).remove(item.photos);
+          await discard(item.clientRef);
           sent++;
         } on ApiException catch (e) {
-          if (e.isNetworkError) break; // still offline: try again later
-          final index = items.indexWhere((i) => i.clientRef == item.clientRef);
-          items[index] = item.withError(
+          if (e.isTemporary) break; // try again later
+          final failed = item.withError(
             e.fieldErrors.values.firstOrNull ?? e.message,
           );
+          await _save([
+            for (final i in await future)
+              i.clientRef == item.clientRef ? failed : i,
+          ]);
         }
       }
 
-      await _save(items);
       if (sent > 0) ref.read(outboxSyncedProvider.notifier).bump();
       return sent;
     } finally {

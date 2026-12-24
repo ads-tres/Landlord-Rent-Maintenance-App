@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -122,6 +124,22 @@ void main() {
     expect(container.read(outboxProvider).value, isEmpty);
     expect(await store.read(outboxKey), isNull);
     expect(container.read(outboxSyncedProvider), before + 1);
+  });
+
+  test('an item saved while others are sending is not lost', () async {
+    final server = Completer<dynamic>();
+    when(() => api.post(any(), data: any(named: 'data')))
+        .thenAnswer((_) => server.future);
+    await container.read(outboxProvider.future);
+    await outbox().add(repair('r1'));
+
+    final syncing = outbox().sync();
+    await pumpEventQueue();
+    await outbox().add(expense('e1'));
+    server.complete({'data': {}});
+
+    expect(await syncing, 1);
+    expect(container.read(outboxProvider).value!.single.clientRef, 'e1');
   });
 
   test('still offline: stops and keeps everything', () async {

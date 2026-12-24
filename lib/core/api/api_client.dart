@@ -29,6 +29,13 @@ final dioProvider = Provider<Dio>((ref) {
         if (token != null) options.headers['Authorization'] = 'Bearer $token';
         final locale = ref.read(localeControllerProvider);
         options.headers['Accept-Language'] = locale.languageCode;
+        // Without this a connection that dies while sending would wait forever.
+        // Photos get longer.
+        if (options.data != null) {
+          options.sendTimeout = options.data is FormData
+              ? const Duration(minutes: 3)
+              : const Duration(seconds: 30);
+        }
         handler.next(options);
       },
       onError: (error, handler) {
