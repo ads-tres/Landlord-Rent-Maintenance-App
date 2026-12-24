@@ -383,17 +383,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get endLease => 'End lease';
-
-  @override
-  String endLeaseConfirm(String date) {
-    return 'End this lease on $date? The unit becomes vacant and unpaid rent for later months is removed.';
-  }
-
-  @override
-  String get endedOnLabel => 'Last day';
-
-  @override
   String get charges => 'Rent schedule';
 
   @override
@@ -2589,5 +2578,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String setupDoFirst(int step) {
     return 'Do step $step first.';
+  }
+
+  @override
+  String showAll(int count) {
+    return 'Show all ($count)';
   }
 }

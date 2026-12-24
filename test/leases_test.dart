@@ -246,7 +246,56 @@ void main() {
     await tester.tap(find.byType(PopupMenuButton<String>));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('moveOutMenuItem')), findsOneWidget);
+    // Ending a lease any other way would skip the deposit.
+    expect(find.byType(PopupMenuItem<String>), findsNWidgets(2));
     expect(Lease.fromJson(leaseJson).moveOutId, isNull);
+  });
+
+  testWidgets('lease detail puts money first and shortens a long schedule', (
+    tester,
+  ) async {
+    final repo = MockLeasesRepository();
+    when(() => repo.get(7)).thenAnswer(
+      (_) async => Lease.fromJson({
+        ...leaseJson,
+        'portal_url': 'https://kiray.test/t/abcdefghij',
+      }),
+    );
+    when(
+      () => repo.charges(leaseId: 7),
+    ).thenAnswer((_) async => [for (var i = 1; i <= 8; i++) charge(i, 'due')]);
+
+    tester.view.physicalSize = const Size(1080, 4000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(harness(const LeaseDetailScreen(leaseId: 7), repo));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getTopLeft(find.text('Outstanding')).dy,
+      lessThan(tester.getTopLeft(find.byKey(const Key('portalLinkCard'))).dy),
+    );
+    expect(find.text('Br 10,000'), findsNWidgets(1 + 1 + 3));
+
+    await tester.tap(find.text('Show all (8)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Br 10,000'), findsNWidgets(1 + 1 + 8));
+  });
+
+  testWidgets('an ended lease does not ask for missing details', (
+    tester,
+  ) async {
+    final repo = MockLeasesRepository();
+    when(() => repo.get(7)).thenAnswer(
+      (_) async => Lease.fromJson({...leaseJson, 'status': 'ended'}),
+    );
+    when(() => repo.charges(leaseId: 7)).thenAnswer((_) async => []);
+
+    await tester.pumpWidget(harness(const LeaseDetailScreen(leaseId: 7), repo));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Missing for the directive'), findsNothing);
   });
 
   testWidgets('tenant page card sends and resets the link', (tester) async {

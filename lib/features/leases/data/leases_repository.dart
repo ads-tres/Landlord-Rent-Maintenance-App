@@ -269,14 +269,6 @@ class LeasesRepository {
   Future<void> resetPortalLink(int leaseId) =>
       _api.post('/leases/$leaseId/portal-link/reset');
 
-  Future<Lease> end(int leaseId, {required DateTime endedOn}) async {
-    final data = await _api.post(
-      '/leases/$leaseId/end',
-      data: {'ended_on': ymd(endedOn)},
-    ) as Map<String, dynamic>;
-    return Lease.fromJson(data['data'] as Map<String, dynamic>);
-  }
-
   /// [status] is one of due, partial, paid, late or unpaid.
   Future<List<Charge>> charges({
     String? period,

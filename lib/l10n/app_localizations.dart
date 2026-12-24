@@ -734,24 +734,6 @@ abstract class AppLocalizations {
   /// **'Increase of {percent}% (cap {cap}%).'**
   String withinCap(String percent, String cap);
 
-  /// No description provided for @endLease.
-  ///
-  /// In en, this message translates to:
-  /// **'End lease'**
-  String get endLease;
-
-  /// No description provided for @endLeaseConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'End this lease on {date}? The unit becomes vacant and unpaid rent for later months is removed.'**
-  String endLeaseConfirm(String date);
-
-  /// No description provided for @endedOnLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Last day'**
-  String get endedOnLabel;
-
   /// No description provided for @charges.
   ///
   /// In en, this message translates to:
@@ -4357,6 +4339,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Do step {step} first.'**
   String setupDoFirst(int step);
+
+  /// No description provided for @showAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all ({count})'**
+  String showAll(int count);
 }
 
 class _AppLocalizationsDelegate

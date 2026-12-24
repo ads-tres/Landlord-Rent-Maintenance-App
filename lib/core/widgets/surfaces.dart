@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_localizations.dart';
+
 enum Tone { good, notice, bad, neutral }
 
 extension ToneColors on Tone {
@@ -78,4 +80,38 @@ class RowsCard extends StatelessWidget {
             ],
           ),
         );
+}
+
+/// A [RowsCard] that starts with the first few rows, so a long list
+/// doesn't bury what follows it on the page.
+class ShortRowsCard extends StatefulWidget {
+  const ShortRowsCard({super.key, required this.children, this.visible = 3});
+
+  final List<Widget> children;
+  final int visible;
+
+  @override
+  State<ShortRowsCard> createState() => _ShortRowsCardState();
+}
+
+class _ShortRowsCardState extends State<ShortRowsCard> {
+  bool _all = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = widget.children;
+    // Never hide just one row: the button would take its place.
+    if (_all || rows.length <= widget.visible + 1) {
+      return RowsCard(children: rows);
+    }
+    return RowsCard(
+      children: [
+        ...rows.take(widget.visible),
+        TextButton(
+          onPressed: () => setState(() => _all = true),
+          child: Text(AppLocalizations.of(context).showAll(rows.length)),
+        ),
+      ],
+    );
+  }
 }

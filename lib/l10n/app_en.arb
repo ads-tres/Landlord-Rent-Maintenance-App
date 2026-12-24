@@ -222,16 +222,6 @@
       }
     }
   },
-  "endLease": "End lease",
-  "endLeaseConfirm": "End this lease on {date}? The unit becomes vacant and unpaid rent for later months is removed.",
-  "@endLeaseConfirm": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "endedOnLabel": "Last day",
   "charges": "Rent schedule",
   "chargesEmpty": "No rent due for this month.",
   "statusDue": "Due",
@@ -1132,5 +1122,13 @@
   "paidThroughHelp": "Rent up to this month won't count as debt. If they paid further ahead, record that as a payment afterwards.",
   "paidThroughNone": "Nothing paid yet",
   "setupDoFirst": "Do step {step} first.",
-  "@setupDoFirst": {"placeholders": {"step": {"type": "int"}}}
+  "@setupDoFirst": {"placeholders": {"step": {"type": "int"}}},
+  "showAll": "Show all ({count})",
+  "@showAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

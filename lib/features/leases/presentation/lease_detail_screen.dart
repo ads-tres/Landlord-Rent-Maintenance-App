@@ -85,21 +85,18 @@ class LeaseDetailScreen extends ConsumerWidget {
                   await _startMoveOut(context, ref, l);
                   return;
                 }
-                final changed = action == 'rent'
-                    ? await _changeRent(context, ref, l)
-                    : await _endLease(context, ref, l);
-                if (changed) _refreshAll(ref, l);
+                if (await _changeRent(context, ref, l)) _refreshAll(ref, l);
               },
+              // Moving out is the only way to end a lease: it settles the deposit and
+              // prepaid rent, which can't be done once the lease has ended.
               itemBuilder: (_) => [
                 PopupMenuItem(
                   key: const Key('moveOutMenuItem'),
                   value: 'moveout',
                   child: Text(l10n.moveOut),
                 ),
-                if (!caretaker) ...[
+                if (!caretaker)
                   PopupMenuItem(value: 'rent', child: Text(l10n.changeRent)),
-                  PopupMenuItem(value: 'end', child: Text(l10n.endLease)),
-                ],
               ],
             ),
         ],
@@ -176,45 +173,15 @@ class LeaseDetailScreen extends ConsumerWidget {
                 const SizedBox(height: 2),
               ],
               _Header(lease: l, locale: locale),
-              if (l.missingFields.isNotEmpty) ...[
+              if (l.status != LeaseStatus.ended &&
+                  l.missingFields.isNotEmpty) ...[
                 const SizedBox(height: 2),
                 _DirectiveWarning(missing: l.missingFields),
               ],
-              if (!caretaker) ...[
-                const SizedBox(height: 2),
-                LeaseAgreementCard(
-                  lease: l,
-                  onChanged: () => _refreshAll(ref, l),
-                ),
-              ],
-              if (l.portalUrl != null) ...[
-                const SizedBox(height: 2),
-                _PortalLinkCard(lease: l, onReset: () => _refreshAll(ref, l)),
-              ],
-              if (l.payUrl != null) ...[
-                const SizedBox(height: 2),
-                _PayLinkCard(lease: l),
-              ],
-              if (l.repairUrl != null) ...[
-                const SizedBox(height: 2),
-                _RepairLinkCard(lease: l, onReset: () => _refreshAll(ref, l)),
-              ],
+              // Money first: it is what landlords open this page for.
               if (l.balance != null) ...[
                 const SizedBox(height: 2),
                 _BalanceRow(balance: l.balance!, locale: locale),
-              ],
-              if (l.rentChanges.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                Text(
-                  l10n.rentHistory,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                for (final c in l.rentChanges)
-                  RentChangeTile(
-                    lease: l,
-                    change: c,
-                    onChanged: () => _refreshAll(ref, l),
-                  ),
               ],
               const SizedBox(height: 16),
               Text(
@@ -233,6 +200,38 @@ class LeaseDetailScreen extends ConsumerWidget {
                 locale: locale,
                 onChanged: () => _refreshAll(ref, l),
               ),
+              if (l.rentChanges.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Text(
+                  l10n.rentHistory,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                for (final c in l.rentChanges)
+                  RentChangeTile(
+                    lease: l,
+                    change: c,
+                    onChanged: () => _refreshAll(ref, l),
+                  ),
+              ],
+              const SizedBox(height: 16),
+              if (!caretaker) ...[
+                LeaseAgreementCard(
+                  lease: l,
+                  onChanged: () => _refreshAll(ref, l),
+                ),
+              ],
+              if (l.portalUrl != null) ...[
+                const SizedBox(height: 2),
+                _PortalLinkCard(lease: l, onReset: () => _refreshAll(ref, l)),
+              ],
+              if (l.payUrl != null) ...[
+                const SizedBox(height: 2),
+                _PayLinkCard(lease: l),
+              ],
+              if (l.repairUrl != null) ...[
+                const SizedBox(height: 2),
+                _RepairLinkCard(lease: l, onReset: () => _refreshAll(ref, l)),
+              ],
               const SizedBox(height: 80),
             ],
           ),
@@ -531,58 +530,6 @@ class LeaseDetailScreen extends ConsumerWidget {
       }
     }
   }
-
-  Future<bool> _endLease(
-    BuildContext context,
-    WidgetRef ref,
-    Lease lease,
-  ) async {
-    final l10n = AppLocalizations.of(context);
-    final dates = ref.read(appDatesProvider);
-    final today = dateOnly(DateTime.now());
-    final initial = today.isBefore(lease.startDate)
-        ? lease.startDate
-        : (today.isAfter(lease.endDate) ? lease.endDate : today);
-
-    final endedOn = await pickDate(
-      context: context,
-      helpText: l10n.endedOnLabel,
-      initialDate: initial,
-      firstDate: lease.startDate,
-      lastDate: lease.endDate,
-    );
-    if (endedOn == null || !context.mounted) return false;
-
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.endLease),
-        content: Text(l10n.endLeaseConfirm(dates.date(endedOn))),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.confirm),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return false;
-
-    try {
-      await ref.read(leasesRepositoryProvider).end(lease.id, endedOn: endedOn);
-      return true;
-    } on ApiException catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(friendlyError(context, e))));
-      }
-      return false;
-    }
-  }
 }
 
 class _Header extends ConsumerWidget {
@@ -669,7 +616,7 @@ class _Header extends ConsumerWidget {
             row(
               l10n.dueDay,
               // The day is of the Gregorian month, so say which Ethiopian date that is.
-              dates.ethiopian
+              dates.ethiopian && lease.status != LeaseStatus.ended
                   ? l10n.dueDayValue(
                       lease.dueDay,
                       dates.date(nextDueDate(lease.dueDay, DateTime.now())),
@@ -793,7 +740,7 @@ class _LeaseCharges extends ConsumerWidget {
         error: e,
         onRetry: () => ref.invalidate(leaseChargesProvider(leaseId)),
       ),
-      data: (items) => RowsCard(
+      data: (items) => ShortRowsCard(
         children: [
           for (final c in items.reversed)
             ListTile(
@@ -857,7 +804,7 @@ class _LeasePayments extends ConsumerWidget {
             child: Text(l10n.paymentsEmpty),
           );
         }
-        return RowsCard(
+        return ShortRowsCard(
           children: [
             for (final p in pending)
               PendingPaymentTile(payment: p, showTenant: false),

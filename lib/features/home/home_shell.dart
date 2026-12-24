@@ -7,6 +7,10 @@ import '../../l10n/app_localizations.dart';
 import '../auth/application/auth_controller.dart';
 import '../onboarding/data/onboarding_repository.dart';
 import '../payments/data/payments_repository.dart';
+import '../properties/data/properties_repository.dart';
+import '../rent/presentation/rent_screen.dart';
+import '../repairs/data/repairs_repository.dart';
+import '../tenants/data/tenants_repository.dart';
 import 'presentation/sync_screen.dart';
 
 /// Bottom navigation for the signed-in landlord, with offline and unsent-entry banners.
@@ -29,6 +33,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     _lifecycle = AppLifecycleListener(
       onResume: () {
         _sync();
+        _refreshTab(widget.shell.currentIndex);
         // Picks up changes made outside the app, e.g. linking Telegram.
         ref.read(authControllerProvider.notifier).refreshUser();
       },
@@ -43,6 +48,25 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   }
 
   Future<void> _sync() => syncAll(ref);
+
+  /// Tabs stay alive behind each other, so without this one would show old totals
+  /// after a change in another tab, or by a caretaker or co-owner on their own phone.
+  void _refreshTab(int index) {
+    switch (index) {
+      case 0:
+        ref.invalidate(dashboardProvider);
+        ref.invalidate(onboardingProvider);
+      case 1:
+        ref.invalidate(propertiesProvider);
+        ref.invalidate(propertyProvider);
+      case 2:
+        ref.invalidate(monthChargesProvider);
+      case 3:
+        ref.invalidate(repairsProvider);
+      case 4:
+        ref.invalidate(tenantsProvider);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -110,11 +134,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         child: NavigationBar(
           selectedIndex: shell.currentIndex,
           onDestinationSelected: (i) {
-            // Home is kept alive behind the other tabs, so its totals would be old.
-            if (i == 0) {
-              ref.invalidate(dashboardProvider);
-              ref.invalidate(onboardingProvider);
-            }
+            _refreshTab(i);
             shell.goBranch(i, initialLocation: i == shell.currentIndex);
           },
           destinations: [

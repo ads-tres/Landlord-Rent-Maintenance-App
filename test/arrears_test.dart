@@ -64,14 +64,34 @@ Widget harness(
 void main() {
   setUpAll(() => registerFallbackValue(ArrearsStep.note));
 
-  test('plans split evenly by month with the remainder last', () {
-    final parts = splitPlan(1000001, 3, DateTime(2026, 11, 30));
-    expect(parts.map((p) => p.amount), [333333, 333333, 333335]);
+  test('plans split into round amounts with the remainder last', () {
+    final parts = splitPlan(2000050, 3, DateTime(2026, 11, 30));
+    expect(parts.map((p) => p.amount), [660000, 660000, 680050]);
     expect(parts.map((p) => p.dueDate), [
       DateTime(2026, 11, 30),
       DateTime(2026, 12, 30),
       DateTime(2027, 1, 30),
     ]);
+  });
+
+  test('small plans split to whole birr and never lose money', () {
+    int amount(({DateTime dueDate, int amount}) p) => p.amount;
+    final first = DateTime(2026, 11, 30);
+    expect(splitPlan(100000, 3, first).map(amount), [33300, 33300, 33400]);
+    for (final total in [99, 1200, 123456, 11200000]) {
+      for (var count = 1; count <= 12; count++) {
+        final amounts = splitPlan(total, count, first).map(amount);
+        expect(amounts.fold(0, (a, b) => a + b), total);
+        expect(amounts.every((a) => a > 0), isTrue);
+      }
+    }
+  });
+
+  test('plans from the 31st stay in each month', () {
+    expect(
+      splitPlan(3000000, 3, DateTime(2026, 12, 31)).map((p) => p.dueDate),
+      [DateTime(2026, 12, 31), DateTime(2027, 1, 31), DateTime(2027, 2, 28)],
+    );
   });
 
   test('creating a plan sends instalment dates and amounts', () async {
@@ -196,6 +216,7 @@ void main() {
       harness(const ArrearsDetailScreen(leaseId: 7), repo),
     );
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('logPaymentFab')), findsOneWidget);
     expect(find.text('Plan: Br 10,000 of Br 20,000 paid'), findsOneWidget);
     expect(find.byKey(const Key('sendReminder')), findsNothing);
     expect(find.byKey(const Key('cancelPlan')), findsOneWidget);

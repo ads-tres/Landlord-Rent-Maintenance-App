@@ -163,6 +163,7 @@ class _AddLeaseScreenState extends ConsumerState<AddLeaseScreen> {
       appBar: AppBar(title: Text(l10n.leaseFor(widget.unitLabel))),
       body: SafeArea(
         child: Form(
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           key: _formKey,
           child: ListView(
             padding: const EdgeInsets.all(16),
