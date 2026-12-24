@@ -12,6 +12,7 @@ class FormSheet extends StatefulWidget {
     required this.fieldsBuilder,
     required this.onSave,
     this.saveLabel,
+    this.onAnother,
   });
 
   final String title;
@@ -25,6 +26,10 @@ class FormSheet extends StatefulWidget {
 
   final Future<void> Function() onSave;
 
+  /// Shows "Save and add another": called after saving, to prepare the fields for the next
+  /// one. Returns what to say about the one just saved.
+  final String Function()? onAnother;
+
   @override
   State<FormSheet> createState() => _FormSheetState();
 }
@@ -33,18 +38,29 @@ class _FormSheetState extends State<FormSheet> {
   final _formKey = GlobalKey<FormState>();
   Map<String, String> _errors = const {};
   String? _error;
+  String? _added;
+  bool _anyAdded = false;
   bool _saving = false;
 
-  Future<void> _save() async {
+  Future<void> _save({bool another = false}) async {
     if (!_formKey.currentState!.validate()) return;
     setState(() {
       _saving = true;
       _errors = const {};
       _error = null;
+      _added = null;
     });
     try {
       await widget.onSave();
-      if (mounted) Navigator.of(context).pop(true);
+      if (!mounted) return;
+      if (another) {
+        setState(() {
+          _added = widget.onAnother!();
+          _anyAdded = true;
+        });
+      } else {
+        Navigator.of(context).pop(true);
+      }
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() {
@@ -79,16 +95,44 @@ class _FormSheetState extends State<FormSheet> {
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ],
+              if (_added != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  _added!,
+                  key: const Key('addedMessage'),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+              ],
               const SizedBox(height: 16),
-              FilledButton(
-                onPressed: _saving ? null : _save,
-                child: _saving
-                    ? const SizedBox.square(
-                        dimension: 22,
-                        child: CircularProgressIndicator(),
-                      )
-                    : Text(widget.saveLabel ?? l10n.save),
-              ),
+              if (widget.onAnother != null) ...[
+                OutlinedButton(
+                  key: const Key('saveAndAddAnother'),
+                  onPressed: _saving ? null : () => _save(another: true),
+                  child: Text(l10n.saveAndAddAnother),
+                ),
+                const SizedBox(height: 8),
+              ],
+              // The fields now hold a suggestion for the next one: saving here would add it.
+              if (_anyAdded)
+                FilledButton(
+                  key: const Key('doneAdding'),
+                  onPressed: _saving
+                      ? null
+                      : () => Navigator.of(context).pop(true),
+                  child: Text(l10n.doneAdding),
+                )
+              else
+                FilledButton(
+                  onPressed: _saving ? null : _save,
+                  child: _saving
+                      ? const SizedBox.square(
+                          dimension: 22,
+                          child: CircularProgressIndicator(),
+                        )
+                      : Text(widget.saveLabel ?? l10n.save),
+                ),
             ],
           ),
         ),

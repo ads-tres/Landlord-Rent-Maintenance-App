@@ -146,6 +146,22 @@ void main() {
     expect(sent, '${now.year}-${now.month.toString().padLeft(2, '0')}');
   });
 
+  testWidgets('a tenant of many years gets an end date still to come', (
+    tester,
+  ) async {
+    final now = DateTime.now();
+    await open(tester, start: DateTime(now.year - 3, now.month, 1));
+    expect(
+      find.textContaining('The first 2 years have passed'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a new lease gets the shortest term', (tester) async {
+    await open(tester);
+    expect(find.textContaining('at least 2 years'), findsOneWidget);
+  });
+
   testWidgets('with no tenants the form offers to add one', (tester) async {
     when(() => tenants.list(query: any(named: 'query')))
         .thenAnswer((_) async => []);

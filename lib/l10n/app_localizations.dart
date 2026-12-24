@@ -4417,6 +4417,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close this listing? People with the link can no longer apply. To advertise again you create a new listing.'**
   String get closeListingConfirm;
+
+  /// No description provided for @saveAndAddAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and add another'**
+  String get saveAndAddAnother;
+
+  /// No description provided for @unitAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{unit} added.'**
+  String unitAdded(String unit);
+
+  /// No description provided for @doneAdding.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get doneAdding;
+
+  /// No description provided for @leasePastEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Term is over'**
+  String get leasePastEnd;
+
+  /// No description provided for @leasePastEndHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The term is over, so no new rent is charged. Renew it, or record the move-out if the tenant has left.'**
+  String get leasePastEndHelp;
+
+  /// No description provided for @endDatePassed.
+  ///
+  /// In en, this message translates to:
+  /// **'This date has passed, so no rent will be charged after it. Choose a later date if the tenant is still there.'**
+  String get endDatePassed;
+
+  /// No description provided for @endDateExtended.
+  ///
+  /// In en, this message translates to:
+  /// **'The first {years} years have passed, so this is the end of the term running now. Change it if your contract says something else.'**
+  String endDateExtended(int years);
 }
 
 class _AppLocalizationsDelegate

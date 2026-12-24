@@ -554,7 +554,7 @@ class LeaseDetailScreen extends ConsumerWidget {
       helpText: l10n.movedOutOn,
       initialDate: initial,
       firstDate: lease.startDate,
-      lastDate: lease.endDate,
+      lastDate: lastMoveOutDate(lease),
     );
     if (movedOutOn == null || !context.mounted) return;
 
@@ -588,7 +588,7 @@ class _Header extends ConsumerWidget {
     final statusText = switch (lease.status) {
       LeaseStatus.active =>
         lease.daysUntilEnd != null && lease.daysUntilEnd! <= 60
-            ? l10n.endsIn(lease.daysUntilEnd! < 0 ? 0 : lease.daysUntilEnd!)
+            ? leaseEndText(l10n, lease.daysUntilEnd!)
             : l10n.leaseActive,
       LeaseStatus.ended =>
         lease.terminatedOn != null
@@ -945,12 +945,52 @@ class _LeasePayments extends ConsumerWidget {
   }
 }
 
+/// The tenant page card on its own, for the setup list: on the lease it is far down the page.
+Future<void> showTenantPageSheet(BuildContext context, int leaseId) =>
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Consumer(
+            builder: (_, ref, _) => ref
+                .watch(leaseProvider(leaseId))
+                .when(
+                  loading: () => const Padding(
+                    padding: EdgeInsets.all(32),
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
+                  error: (e, _) => ErrorView(
+                    error: e,
+                    onRetry: () => ref.invalidate(leaseProvider(leaseId)),
+                  ),
+                  data: (lease) => lease.portalUrl == null
+                      ? const SizedBox.shrink()
+                      : _PortalLinkCard(
+                          lease: lease,
+                          onReset: () => ref.invalidate(leaseProvider(leaseId)),
+                          // The message shows on the screen below.
+                          onSent: () => Navigator.of(sheet).pop(),
+                        ),
+                ),
+          ),
+        ),
+      ),
+    );
+
 /// The tenant's own page: send, share, copy or replace the link.
 class _PortalLinkCard extends ConsumerWidget {
-  const _PortalLinkCard({required this.lease, required this.onReset});
+  const _PortalLinkCard({
+    required this.lease,
+    required this.onReset,
+    this.onSent,
+  });
 
   final Lease lease;
   final VoidCallback onReset;
+  final VoidCallback? onSent;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -996,10 +1036,10 @@ class _PortalLinkCard extends ConsumerWidget {
                 if (lease.isActive)
                   TextButton.icon(
                     key: const Key('sendPortalLink'),
-                    onPressed: () => run(
-                      () => repo.sendPortalLink(lease.id),
-                      done: l10n.tenantPageSent,
-                    ),
+                    onPressed: () => run(() async {
+                      await repo.sendPortalLink(lease.id);
+                      onSent?.call();
+                    }, done: l10n.tenantPageSent),
                     icon: const Icon(Icons.sms_outlined),
                     label: Text(l10n.sendToTenant),
                   ),

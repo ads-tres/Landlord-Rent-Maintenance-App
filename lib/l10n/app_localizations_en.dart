@@ -2635,4 +2635,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get closeListingConfirm =>
       'Close this listing? People with the link can no longer apply. To advertise again you create a new listing.';
+
+  @override
+  String get saveAndAddAnother => 'Save and add another';
+
+  @override
+  String unitAdded(String unit) {
+    return '$unit added.';
+  }
+
+  @override
+  String get doneAdding => 'Done';
+
+  @override
+  String get leasePastEnd => 'Term is over';
+
+  @override
+  String get leasePastEndHelp =>
+      'The term is over, so no new rent is charged. Renew it, or record the move-out if the tenant has left.';
+
+  @override
+  String get endDatePassed =>
+      'This date has passed, so no rent will be charged after it. Choose a later date if the tenant is still there.';
+
+  @override
+  String endDateExtended(int years) {
+    return 'The first $years years have passed, so this is the end of the term running now. Change it if your contract says something else.';
+  }
 }

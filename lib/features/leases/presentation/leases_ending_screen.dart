@@ -9,6 +9,7 @@ import '../../../core/widgets/async_views.dart';
 import '../../../core/widgets/surfaces.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/leases_repository.dart';
+import 'renew_lease.dart';
 
 /// Leases ending in the next 60 days, soonest first: renew or plan the move-out.
 /// With [unregistered], active leases not yet registered with the woreda office.
@@ -67,11 +68,7 @@ class LeasesEndingScreen extends ConsumerWidget {
                             trailing: unregistered
                                 ? const Icon(Icons.chevron_right)
                                 : StatusPill(
-                                    l10n.endsIn(
-                                      (l.daysUntilEnd ?? 0) < 0
-                                          ? 0
-                                          : l.daysUntilEnd ?? 0,
-                                    ),
+                                    leaseEndText(l10n, l.daysUntilEnd ?? 0),
                                   ),
                             onTap: () async {
                               await context.push('/leases/${l.id}');

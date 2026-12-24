@@ -238,17 +238,26 @@ Future<void> addUnit(
   final label = TextEditingController();
   final bedrooms = TextEditingController();
 
-  final saved = await showFormSheet(
+  await showFormSheet(
     context,
     FormSheet(
       title: l10n.addUnit,
-      onSave: () => ref
-          .read(propertiesRepositoryProvider)
-          .addUnit(
-            propertyId,
-            label: label.text.trim(),
-            bedrooms: int.tryParse(bedrooms.text),
-          ),
+      onSave: () async {
+        await ref
+            .read(propertiesRepositoryProvider)
+            .addUnit(
+              propertyId,
+              label: label.text.trim(),
+              bedrooms: int.tryParse(bedrooms.text),
+            );
+        ref.invalidate(propertyProvider(propertyId));
+        ref.invalidate(propertiesProvider);
+      },
+      onAnother: () {
+        final added = label.text.trim();
+        label.text = nextUnitLabel(added);
+        return l10n.unitAdded(added);
+      },
       fieldsBuilder: (context, errors) => [
         TextFormField(
           controller: label,
@@ -274,9 +283,12 @@ Future<void> addUnit(
       ],
     ),
   );
+}
 
-  if (saved) {
-    ref.invalidate(propertyProvider(propertyId));
-    ref.invalidate(propertiesProvider);
-  }
+/// "Room 1" → "Room 2", "A09" → "A10". Empty when the name doesn't end in a number.
+String nextUnitLabel(String label) {
+  final number = RegExp(r'\d{1,9}$').firstMatch(label)?[0];
+  if (number == null) return '';
+  return label.substring(0, label.length - number.length) +
+      '${int.parse(number) + 1}'.padLeft(number.length, '0');
 }

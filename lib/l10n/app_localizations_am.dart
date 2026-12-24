@@ -2605,4 +2605,31 @@ class AppLocalizationsAm extends AppLocalizations {
   @override
   String get closeListingConfirm =>
       'ይህ ማስታወቂያ ይዘጋ? ሊንኩ ያላቸው ሰዎች ከእንግዲህ ማመልከት አይችሉም። እንደገና ለማስተዋወቅ አዲስ ማስታወቂያ ይፈጥራሉ።';
+
+  @override
+  String get saveAndAddAnother => 'አስቀምጥና ሌላ ጨምር';
+
+  @override
+  String unitAdded(String unit) {
+    return '$unit ተጨምሯል።';
+  }
+
+  @override
+  String get doneAdding => 'ጨርሻለሁ';
+
+  @override
+  String get leasePastEnd => 'ጊዜው አብቅቷል';
+
+  @override
+  String get leasePastEndHelp =>
+      'የውሉ ጊዜ ስላበቃ አዲስ ኪራይ አይጠየቅም። ውሉን ያድሱ፣ ወይም ተከራዩ ከለቀቁ መልቀቃቸውን ይመዝግቡ።';
+
+  @override
+  String get endDatePassed =>
+      'ይህ ቀን አልፏል፤ ከዚያ በኋላ ኪራይ አይጠየቅም። ተከራዩ አሁንም ካሉ የሚመጣ ቀን ይምረጡ።';
+
+  @override
+  String endDateExtended(int years) {
+    return 'የመጀመሪያው $years ዓመት ስላለፈ ይህ አሁን እየሄደ ያለው የውል ጊዜ ማብቂያ ነው። በውልዎ ላይ ሌላ ቀን ካለ ይቀይሩት።';
+  }
 }

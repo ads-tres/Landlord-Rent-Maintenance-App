@@ -140,6 +140,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('2021').last);
     await tester.pumpAndSettle();
+    // The date moves at once, so OK without tapping a day keeps the new year.
+    expect(text(tester, 'ethiopianSelected'), '15 Tahsas 2021');
     await tester.tap(find.byKey(const Key('day-2021-4-14')));
     await ok(tester);
     expect(picked, DateTime(2028, 12, 23));

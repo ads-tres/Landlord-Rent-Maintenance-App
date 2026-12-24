@@ -84,6 +84,17 @@ class _AddLeaseScreenState extends ConsumerState<AddLeaseScreen> {
 
   DateTime _minEnd(int years) => minimumLeaseEnd(_start, years);
 
+  /// The end suggested: the shortest allowed term, or for a tenant who has stayed longer
+  /// than that, the next term that is still running. Rent stops at the end date.
+  DateTime _suggestedEnd(int years) {
+    final today = dateOnly(DateTime.now());
+    var term = years;
+    while (minimumLeaseEnd(_start, term).isBefore(today)) {
+      term += years;
+    }
+    return minimumLeaseEnd(_start, term);
+  }
+
   Future<DateTime?> _pickDate(
     DateTime initial, {
     DateTime? first,
@@ -122,7 +133,7 @@ class _AddLeaseScreenState extends ConsumerState<AddLeaseScreen> {
             unitId: widget.unitId,
             tenantId: _tenantId!,
             startDate: _start,
-            endDate: _end ?? _minEnd(minYears),
+            endDate: _end ?? _suggestedEnd(minYears),
             monthlyRent: parseBirr(_rent.text)!,
             deposit: parseBirr(_deposit.text) ?? 0,
             dueDay: _dueDay,
@@ -155,7 +166,7 @@ class _AddLeaseScreenState extends ConsumerState<AddLeaseScreen> {
     final rules = ref.watch(rentRulesProvider).value;
     final minYears = rules?.minLeaseYears ?? 2;
     final minEnd = _minEnd(minYears);
-    final end = _end ?? minEnd;
+    final end = _end ?? _suggestedEnd(minYears);
     final tenants = ref.watch(tenantsProvider);
     final scheme = Theme.of(context).colorScheme;
 
@@ -263,7 +274,11 @@ class _AddLeaseScreenState extends ConsumerState<AddLeaseScreen> {
               _DateField(
                 label: l10n.endDate,
                 value: dates.date(end),
-                helper: l10n.endDateHelp(minYears),
+                helper: end.isBefore(dateOnly(DateTime.now()))
+                    ? l10n.endDatePassed
+                    : _end == null && end.isAfter(minEnd)
+                    ? l10n.endDateExtended(minYears)
+                    : l10n.endDateHelp(minYears),
                 error:
                     _errors['end_date'] ??
                     (end.isBefore(minEnd)
@@ -467,6 +482,7 @@ class _DateField extends StatelessWidget {
         decoration: InputDecoration(
           labelText: label,
           helperText: helper,
+          helperMaxLines: 4,
           errorText: error,
           suffixIcon: trailing ?? const Icon(Icons.calendar_today_outlined),
         ),

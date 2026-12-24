@@ -236,6 +236,23 @@ void main() {
     expect(find.byKey(const Key('renewLeaseCard')), findsNothing);
   });
 
+  testWidgets('a lease past its end says rent has stopped', (tester) async {
+    final repo = MockLeasesRepository();
+    final lease = Lease.fromJson(leaseJson(daysUntilEnd: -30));
+    when(() => repo.get(7)).thenAnswer((_) async => lease);
+    when(() => repo.charges(leaseId: 7)).thenAnswer((_) async => []);
+    when(repo.ending).thenAnswer((_) async => [lease]);
+
+    await tester.pumpWidget(harness(const LeaseDetailScreen(leaseId: 7), repo));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('no new rent is charged'), findsOneWidget);
+    expect(find.text('Ends today'), findsNothing);
+
+    await tester.pumpWidget(harness(const LeasesEndingScreen(), repo));
+    await tester.pumpAndSettle();
+    expect(find.text('Term is over'), findsOneWidget);
+  });
+
   testWidgets('leases ending list', (tester) async {
     final repo = MockLeasesRepository();
     when(repo.ending).thenAnswer((_) async => [Lease.fromJson(leaseJson())]);

@@ -8,6 +8,7 @@ import '../../../core/widgets/surfaces.dart';
 import '../../../core/widgets/form_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/application/auth_controller.dart';
+import '../../leases/presentation/lease_detail_screen.dart';
 import '../../properties/data/properties_repository.dart';
 import '../../properties/presentation/properties_screen.dart';
 import '../../properties/presentation/property_detail_screen.dart';
@@ -179,7 +180,7 @@ class OnboardingScreen extends ConsumerWidget {
       case 'payment':
         await context.push('/payments/new?leaseId=${o.firstLeaseId}');
       case 'tenant_page':
-        await context.push('/leases/${o.firstLeaseId}');
+        await showTenantPageSheet(context, o.firstLeaseId!);
       case 'telegram':
         await context.push('/settings');
       case 'caretaker':
@@ -235,6 +236,9 @@ class _StepTile extends StatelessWidget {
   final bool optional;
   final VoidCallback onTap;
 
+  /// Most landlords have more than one of these to add.
+  bool get _repeatable => const {'units', 'tenant', 'lease'}.contains(stepKey);
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -268,8 +272,12 @@ class _StepTile extends StatelessWidget {
             : null,
       ),
       subtitle: Text(help),
-      trailing: done ? null : const Icon(Icons.chevron_right),
-      onTap: done ? null : onTap,
+      trailing: !done
+          ? const Icon(Icons.chevron_right)
+          : _repeatable
+          ? const Icon(Icons.add)
+          : null,
+      onTap: done && !_repeatable ? null : onTap,
     );
   }
 }

@@ -13,6 +13,7 @@ import '../../../core/widgets/date_picker.dart';
 import '../../../core/widgets/form_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../leases/data/leases_repository.dart';
+import '../../leases/presentation/renew_lease.dart';
 import '../../payments/data/payments_repository.dart';
 import '../../payments/domain/payment.dart';
 import '../../payments/presentation/payment_labels.dart';
@@ -237,7 +238,7 @@ class _ConditionSection extends ConsumerWidget {
                     context: context,
                     initialDate: m.movedOutOn,
                     firstDate: lease.startDate,
-                    lastDate: lease.endDate,
+                    lastDate: lastMoveOutDate(lease),
                   );
                   if (picked == null || !context.mounted) return;
                   await _change(
