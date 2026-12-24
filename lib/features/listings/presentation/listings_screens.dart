@@ -316,7 +316,8 @@ class ListingDetailScreen extends ConsumerWidget {
         actions: [
           if (!caretaker &&
               listing.hasValue &&
-              listing.requireValue.status != ListingStatus.closed)
+              (listing.requireValue.status != ListingStatus.closed ||
+                  listing.requireValue.canPublish))
             IconButton(
               key: const Key('editListingButton'),
               tooltip: l10n.editListing,
@@ -455,7 +456,7 @@ class ListingDetailScreen extends ConsumerWidget {
                     ),
                   ),
                 const SizedBox(height: 12),
-                if (l.status == ListingStatus.draft && !caretaker)
+                if (l.canPublish && !caretaker)
                   FilledButton.icon(
                     key: const Key('publishButton'),
                     onPressed: () => _run(

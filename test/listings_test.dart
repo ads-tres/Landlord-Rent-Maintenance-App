@@ -177,6 +177,31 @@ void main() {
     verify(() => repo.setStatus(4, 'live')).called(1);
   });
 
+  testWidgets('a closed listing can be published again if the server allows', (
+    tester,
+  ) async {
+    for (final can in [true, false]) {
+      final repo = MockListingsRepository();
+      when(() => repo.get(4)).thenAnswer(
+        (_) async => Listing.fromJson({
+          ...listingJson(status: 'closed'),
+          'can_publish': can,
+        }),
+      );
+      when(() => repo.applications(4)).thenAnswer((_) async => []);
+      await tester.pumpWidget(
+        harness(ListingDetailScreen(key: ValueKey(can), listingId: 4), [
+          listingsRepositoryProvider.overrideWithValue(repo),
+        ]),
+      );
+      await tester.pumpAndSettle();
+      final found = can ? findsOneWidget : findsNothing;
+      expect(find.byKey(const Key('publishButton')), found);
+      expect(find.byKey(const Key('editListingButton')), found);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
   testWidgets('a live listing can be corrected, and closing asks first', (
     tester,
   ) async {
