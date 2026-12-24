@@ -7,6 +7,7 @@ import '../../../core/utils/app_dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/async_views.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../auth/application/auth_controller.dart';
 import '../data/unit_history_repository.dart';
 import '../domain/unit_history.dart';
 
@@ -103,12 +104,13 @@ class _Summary extends ConsumerWidget {
             if (h.year.occupancyPercent != null)
               line(l10n.occupancy, '${h.year.occupancyPercent}%'),
             line(l10n.daysEmpty, '${h.year.vacantDays}'),
-            line(
-              l10n.rentLostToVacancy,
-              h.year.priced || h.year.lost > 0 ? birr(h.year.lost) : '—',
-              key: const Key('unitLost'),
-              alert: h.year.lost > 0,
-            ),
+            if (!ref.watch(isCaretakerProvider))
+              line(
+                l10n.rentLostToVacancy,
+                h.year.priced || h.year.lost > 0 ? birr(h.year.lost) : '—',
+                key: const Key('unitLost'),
+                alert: h.year.lost > 0,
+              ),
             if (h.repairCostThisYear > 0)
               line(l10n.repairCosts, birr(h.repairCostThisYear)),
             const Divider(height: 20),
@@ -127,7 +129,7 @@ class _Summary extends ConsumerWidget {
               l10n.trackedSince(dates.date(h.trackedSince)),
               style: Theme.of(context).textTheme.bodySmall,
             ),
-            if (!h.year.priced)
+            if (!h.year.priced && !ref.watch(isCaretakerProvider))
               Text(
                 l10n.vacancyUnpricedHelp,
                 style: Theme.of(context).textTheme.bodySmall,
@@ -193,7 +195,10 @@ class _EventTile extends ConsumerWidget {
             : l10n.eventEmptyFor(e.days ?? 0),
         [
           if (e.until != null) l10n.eventUntil(dates.date(e.until!)),
-          e.lost == null ? l10n.vacancyUnpriced : l10n.eventLost(birr(e.lost!)),
+          if (!ref.watch(isCaretakerProvider))
+            e.lost == null
+                ? l10n.vacancyUnpriced
+                : l10n.eventLost(birr(e.lost!)),
         ].join(' · '),
       ),
     };

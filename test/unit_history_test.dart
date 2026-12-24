@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:landlord_app/core/storage/secure_store.dart';
+import 'package:landlord_app/features/auth/application/auth_controller.dart';
 import 'package:landlord_app/features/units/data/unit_history_repository.dart';
 import 'package:landlord_app/features/units/domain/unit_history.dart';
 import 'package:landlord_app/features/units/presentation/unit_history_screen.dart';
@@ -115,8 +116,13 @@ final vacancyJson = {
   ],
 };
 
-Widget harness(MockUnitHistoryRepository repo, Widget home) => ProviderScope(
+Widget harness(
+  MockUnitHistoryRepository repo,
+  Widget home, {
+  bool caretaker = false,
+}) => ProviderScope(
   overrides: [
+    isCaretakerProvider.overrideWithValue(caretaker),
     keyValueStoreProvider.overrideWithValue(
       MemoryKeyValueStore({'locale': 'en', 'calendar': 'gregorian'}),
     ),
@@ -145,6 +151,33 @@ void main() {
     expect(h.events[2].until, DateTime(2026, 6, 30));
     expect(h.events[3].early, isTrue);
     expect(h.averageStayMonths, 3.0);
+  });
+
+  testWidgets('caretakers do not see the rent lost while empty', (
+    tester,
+  ) async {
+    final repo = MockUnitHistoryRepository();
+    when(() => repo.history(1)).thenAnswer(
+      (_) async => UnitHistory.fromJson({
+        ...historyJson,
+        // What the server sends a caretaker.
+        'year': {
+          ...historyJson['year']! as Map<String, Object>,
+          'lost': 0,
+          'priced': false,
+        },
+      }),
+    );
+
+    await tester.pumpWidget(
+      harness(repo, const UnitHistoryScreen(unitId: 1), caretaker: true),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('unitLost')), findsNothing);
+    expect(find.textContaining('lost'), findsNothing);
+    expect(find.textContaining('no rent'), findsNothing);
+    expect(find.text('89'), findsOneWidget); // days empty stay
   });
 
   testWidgets('unit history shows the year and the timeline', (tester) async {
