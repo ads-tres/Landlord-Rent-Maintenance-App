@@ -131,6 +131,10 @@ signed APKs: `arm64-v8a` for most phones and `armeabi-v7a` for older or low-end 
 4. Send the APK to pilots (Telegram works well). Install it for them during setup, and check Settings shows
    the version.
 
+**Test APK:** `.github/workflows/test-apk.yml` builds the same app with a throwaway key, on pull requests that
+change Android settings or packages, or from the Actions tab. Use it on your own phone only. Uninstall it before
+installing the release APK, because the keys differ (that also deletes entries not sent yet).
+
 To build locally, put a `key.properties` (see `android/app/build.gradle.kts`) in `android/` and run
 `flutter build apk --release --split-per-abi --dart-define=API_BASE_URL=https://…/api/v1`. Without
 `key.properties`, the release build is signed with debug keys (fine for testing, not for pilots).
