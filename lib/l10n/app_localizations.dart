@@ -191,7 +191,7 @@ abstract class AppLocalizations {
   /// No description provided for @navProperties.
   ///
   /// In en, this message translates to:
-  /// **'Properties'**
+  /// **'Units'**
   String get navProperties;
 
   /// No description provided for @navTenants.
@@ -199,6 +199,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tenants'**
   String get navTenants;
+
+  /// No description provided for @navReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get navReports;
 
   /// No description provided for @navSettings.
   ///
@@ -217,12 +223,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Welcome'**
   String get dashboardWelcomeNoName;
-
-  /// No description provided for @dashboardUnits.
-  ///
-  /// In en, this message translates to:
-  /// **'Units'**
-  String get dashboardUnits;
 
   /// No description provided for @dashboardVacant.
   ///
@@ -319,12 +319,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Vacant'**
   String get statusVacant;
-
-  /// No description provided for @statusOccupied.
-  ///
-  /// In en, this message translates to:
-  /// **'Occupied'**
-  String get statusOccupied;
 
   /// No description provided for @tenantsEmpty.
   ///
@@ -467,7 +461,7 @@ abstract class AppLocalizations {
   /// No description provided for @navRent.
   ///
   /// In en, this message translates to:
-  /// **'Rent'**
+  /// **'Payments'**
   String get navRent;
 
   /// No description provided for @addLease.
@@ -794,29 +788,11 @@ abstract class AppLocalizations {
   /// **'Unpaid'**
   String get filterUnpaid;
 
-  /// No description provided for @monthTotalDue.
-  ///
-  /// In en, this message translates to:
-  /// **'Due this month'**
-  String get monthTotalDue;
-
-  /// No description provided for @monthCollected.
-  ///
-  /// In en, this message translates to:
-  /// **'Collected'**
-  String get monthCollected;
-
   /// No description provided for @monthOutstanding.
   ///
   /// In en, this message translates to:
   /// **'Outstanding'**
   String get monthOutstanding;
-
-  /// No description provided for @unitVacantTapToLease.
-  ///
-  /// In en, this message translates to:
-  /// **'Vacant · tap to create a lease'**
-  String get unitVacantTapToLease;
 
   /// No description provided for @confirm.
   ///
@@ -827,7 +803,7 @@ abstract class AppLocalizations {
   /// No description provided for @logPayment.
   ///
   /// In en, this message translates to:
-  /// **'Log payment'**
+  /// **'Record payment'**
   String get logPayment;
 
   /// No description provided for @amountPaid.
@@ -841,6 +817,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paid on'**
   String get paidOn;
+
+  /// No description provided for @paymentHow.
+  ///
+  /// In en, this message translates to:
+  /// **'How it was paid'**
+  String get paymentHow;
 
   /// No description provided for @paymentMethod.
   ///
@@ -908,12 +890,6 @@ abstract class AppLocalizations {
   /// **'Payment saved'**
   String get paymentSaved;
 
-  /// No description provided for @paymentCovers.
-  ///
-  /// In en, this message translates to:
-  /// **'Covers {months}'**
-  String paymentCovers(String months);
-
   /// No description provided for @receiptNumber.
   ///
   /// In en, this message translates to:
@@ -947,7 +923,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentsEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No payments logged yet.'**
+  /// **'No payments recorded yet.'**
   String get paymentsEmpty;
 
   /// No description provided for @removePayment.
@@ -991,12 +967,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Leases ending in 60 days'**
   String get dashboardLeasesEnding;
-
-  /// No description provided for @dashboardDueThisMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'Due this month: {amount}'**
-  String dashboardDueThisMonth(String amount);
 
   /// No description provided for @smsReminders.
   ///
@@ -1237,24 +1207,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Repair link sent to the tenant.'**
   String get repairLinkSent;
-
-  /// No description provided for @reportTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Quarterly income'**
-  String get reportTitle;
-
-  /// No description provided for @reportOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'Quarterly income report'**
-  String get reportOpen;
-
-  /// No description provided for @reportOpenHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Rent received per quarter, for tax filing'**
-  String get reportOpenHelp;
 
   /// No description provided for @reportPayments.
   ///
@@ -2693,7 +2645,7 @@ abstract class AppLocalizations {
   /// No description provided for @teamHelp.
   ///
   /// In en, this message translates to:
-  /// **'A second owner, and caretakers who log payments and handle repairs'**
+  /// **'A second owner, and caretakers who record payments and handle repairs'**
   String get teamHelp;
 
   /// No description provided for @secondOwner.
@@ -2765,7 +2717,7 @@ abstract class AppLocalizations {
   /// No description provided for @caretakerCan.
   ///
   /// In en, this message translates to:
-  /// **'Caretakers can log payments, handle repairs, enter meter bills and send announcements. They can\'t see reports, expenses or saved ID numbers, change money settings, or create, end or delete leases and properties.'**
+  /// **'Caretakers can record payments, handle repairs, enter meter bills and send announcements. They can\'t see reports, expenses or saved ID numbers, change money settings, or create, end or delete leases and properties.'**
   String get caretakerCan;
 
   /// No description provided for @teamEmpty.
@@ -3533,13 +3485,13 @@ abstract class AppLocalizations {
   /// No description provided for @setupPaymentTitle.
   ///
   /// In en, this message translates to:
-  /// **'Log a payment'**
+  /// **'Record a payment'**
   String get setupPaymentTitle;
 
   /// No description provided for @setupPaymentHelp.
   ///
   /// In en, this message translates to:
-  /// **'From the Rent tab, or paste a Telebirr or bank SMS. The tenant gets a receipt.'**
+  /// **'From the Payments tab, or paste a Telebirr or bank SMS. The tenant gets a receipt.'**
   String get setupPaymentHelp;
 
   /// No description provided for @setupTenantPageTitle.
@@ -4459,6 +4411,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The first {years} years have passed, so this is the end of the term running now. Change it if your contract says something else.'**
   String endDateExtended(int years);
+
+  /// No description provided for @ofAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'of {amount}'**
+  String ofAmount(String amount);
+
+  /// No description provided for @stillOwing.
+  ///
+  /// In en, this message translates to:
+  /// **'Still owing'**
+  String get stillOwing;
+
+  /// No description provided for @yourBuildings.
+  ///
+  /// In en, this message translates to:
+  /// **'Your buildings'**
+  String get yourBuildings;
+
+  /// No description provided for @remind.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind'**
+  String get remind;
+
+  /// No description provided for @remindTenant.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind {name}'**
+  String remindTenant(String name);
+
+  /// No description provided for @keepAnEyeOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep an eye on'**
+  String get keepAnEyeOn;
+
+  /// No description provided for @paidOfUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'{paid} of {total} have paid'**
+  String paidOfUnits(int paid, int total);
+
+  /// No description provided for @unitOwing.
+  ///
+  /// In en, this message translates to:
+  /// **'Owing'**
+  String get unitOwing;
+
+  /// No description provided for @viewLease.
+  ///
+  /// In en, this message translates to:
+  /// **'View lease'**
+  String get viewLease;
+
+  /// No description provided for @whoPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Who paid?'**
+  String get whoPaid;
+
+  /// No description provided for @findTenant.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a tenant'**
+  String get findTenant;
+
+  /// No description provided for @findTenantOrUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a tenant or unit'**
+  String get findTenantOrUnit;
+
+  /// No description provided for @noActiveLeases.
+  ///
+  /// In en, this message translates to:
+  /// **'No active leases yet. Add a lease to a vacant unit first.'**
+  String get noActiveLeases;
+
+  /// No description provided for @noMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody matches that search.'**
+  String get noMatches;
+
+  /// No description provided for @welcomeHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Know who has paid, door by door'**
+  String get welcomeHeadline;
+
+  /// No description provided for @saveAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {amount}'**
+  String saveAmount(String amount);
+
+  /// No description provided for @payer.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by'**
+  String get payer;
+
+  /// No description provided for @daysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Days left'**
+  String get daysLeft;
+
+  /// No description provided for @rentShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent'**
+  String get rentShort;
+
+  /// No description provided for @depositShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit'**
+  String get depositShort;
+
+  /// No description provided for @receivedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Received from {name}'**
+  String receivedFrom(String name);
+
+  /// No description provided for @reportKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept'**
+  String get reportKept;
+
+  /// No description provided for @reportCosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Costs'**
+  String get reportCosts;
+
+  /// No description provided for @receiptFor.
+  ///
+  /// In en, this message translates to:
+  /// **'For'**
+  String get receiptFor;
+
+  /// No description provided for @receiptHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get receiptHome;
+
+  /// No description provided for @receiptNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt number'**
+  String get receiptNo;
+
+  /// No description provided for @callTenant.
+  ///
+  /// In en, this message translates to:
+  /// **'Call tenant'**
+  String get callTenant;
 }
 
 class _AppLocalizationsDelegate

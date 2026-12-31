@@ -65,7 +65,7 @@ class ArrearsDetailScreen extends ConsumerWidget {
         data: (a) => RefreshIndicator(
           onRefresh: () => ref.refresh(arrearsProvider(leaseId).future),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 96),
             children: [
               Text(
                 [?a.tenantName, ?a.unitLabel].join(' · '),

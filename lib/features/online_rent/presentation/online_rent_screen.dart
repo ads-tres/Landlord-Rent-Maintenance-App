@@ -94,7 +94,7 @@ class _OnlineRentScreenState extends ConsumerState<OnlineRentScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.onlineRent)),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(20),
         children: [
           Text(l10n.onlineRentHelp),
           const SizedBox(height: 8),

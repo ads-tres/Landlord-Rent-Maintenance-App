@@ -2,14 +2,30 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/scenes.dart';
 import '../../../core/widgets/surfaces.dart';
 import '../../../core/widgets/form_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/properties_repository.dart';
 import '../domain/property.dart';
 import '../../auth/application/auth_controller.dart';
+import 'property_detail_screen.dart';
 
+/// Which property the Units tab shows; the first one until another is picked.
+class SelectedProperty extends Notifier<int?> {
+  @override
+  int? build() => null;
+
+  void set(int? id) => state = id;
+}
+
+final selectedPropertyProvider = NotifierProvider<SelectedProperty, int?>(
+  SelectedProperty.new,
+);
+
+/// The Units tab: every property as a tab, and its units with who has paid.
 class PropertiesScreen extends ConsumerWidget {
   const PropertiesScreen({super.key});
 
@@ -17,78 +33,90 @@ class PropertiesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final properties = ref.watch(propertiesProvider);
+    final selected = ref.watch(selectedPropertyProvider);
+    final caretaker = ref.watch(isCaretakerProvider);
+
+    final actions = [
+      CircleAction(
+        key: const Key('listingsButton'),
+        tooltip: l10n.listings,
+        icon: Icons.campaign_outlined,
+        onPressed: () => context.push('/listings'),
+      ),
+      if (!caretaker)
+        CircleAction(
+          key: const Key('addPropertyFab'),
+          tooltip: l10n.addProperty,
+          icon: Icons.add,
+          onPressed: () => _add(context, ref),
+        ),
+    ];
+
+    final items = properties.value;
+    if (items != null && items.isNotEmpty) {
+      final shown =
+          items.where((p) => p.id == selected).firstOrNull ?? items.first;
+      return PropertyDetailScreen(
+        // A new page per property, so the chosen unit doesn't carry over.
+        key: ValueKey(shown.id),
+        propertyId: shown.id,
+        actions: actions,
+        tabs: LineTabs<int>(
+          selected: shown.id,
+          onSelected: ref.read(selectedPropertyProvider.notifier).set,
+          tabs: [
+            for (final p in items)
+              LineTab(
+                p.id,
+                p.name,
+                key: Key('property-${p.id}'),
+                icon: Scene.forUnits(p.unitsCount) == Scene.building
+                    ? Icons.apartment
+                    : Icons.holiday_village_outlined,
+              ),
+          ],
+        ),
+      );
+    }
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.navProperties),
-        actions: [
-          TextButton.icon(
-            key: const Key('listingsButton'),
-            onPressed: () => context.push('/listings'),
-            icon: const Icon(Icons.campaign_outlined),
-            label: Text(l10n.listings),
-          ),
-        ],
-      ),
-      floatingActionButton: ref.watch(isCaretakerProvider)
-          ? null
-          : FloatingActionButton.extended(
-              key: const Key('addPropertyFab'),
-              onPressed: () => _addAndOpen(context, ref),
-              icon: const Icon(Icons.add_home_work_outlined),
-              label: Text(l10n.addProperty),
-            ),
+      appBar: TabAppBar(title: l10n.navProperties, actions: actions),
       body: properties.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => ErrorView(
           error: e,
           onRetry: () => ref.invalidate(propertiesProvider),
         ),
-        data: (items) {
-          if (items.isEmpty) {
-            return EmptyView(
-              message: l10n.propertiesEmpty,
-              icon: Icons.home_work_outlined,
-            );
-          }
-          return RefreshIndicator(
-            onRefresh: () => ref.refresh(propertiesProvider.future),
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
-              children: [
-                RowsCard(
-                  children: [
-                    for (final p in items)
-                      ListTile(
-                        leading: const IconBadge(Icons.home_work_outlined),
-                        title: Text(p.name),
-                        subtitle: Text(
-                          [
-                            if (p.location(l10n.woreda).isNotEmpty)
-                              p.location(l10n.woreda),
-                            l10n.unitsCount(p.unitsCount),
-                            if (p.vacantUnitsCount > 0)
-                              l10n.vacantCount(p.vacantUnitsCount),
-                          ].join(' · '),
-                        ),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => context.push('/properties/${p.id}'),
-                      ),
-                  ],
-                ),
-              ],
+        data: (_) => ListView(
+          padding: const EdgeInsets.all(AppTheme.edgeSpace),
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(AppTheme.radius),
+              child: const SizedBox(
+                height: 200,
+                child: ScenePicture(Scene.houses),
+              ),
             ),
-          );
-        },
+            const SizedBox(height: 20),
+            Text(l10n.propertiesEmpty, textAlign: TextAlign.center),
+            if (!caretaker) ...[
+              const SizedBox(height: 20),
+              FilledButton(
+                onPressed: () => _add(context, ref),
+                child: Text(l10n.addProperty),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
 
-  /// Opens the new property, where the rooms are added next.
-  Future<void> _addAndOpen(BuildContext context, WidgetRef ref) async {
+  /// Shows the new property, where the rooms are added next.
+  Future<void> _add(BuildContext context, WidgetRef ref) async {
     final property = await addProperty(context, ref);
     if (property != null && context.mounted) {
-      context.push('/properties/${property.id}');
+      ref.read(selectedPropertyProvider.notifier).set(property.id);
     }
   }
 }

@@ -69,7 +69,7 @@ class ListingsScreen extends ConsumerWidget {
             : RefreshIndicator(
                 onRefresh: () => ref.refresh(listingsProvider.future),
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
                   children: [
                     RowsCard(
                       children: [
@@ -204,7 +204,7 @@ class _CreateListingScreenState extends ConsumerState<CreateListingScreen> {
         autovalidateMode: AutovalidateMode.onUserInteractionIfError,
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(20),
           children: [
             TextFormField(
               key: const Key('askingRentField'),
@@ -353,7 +353,7 @@ class ListingDetailScreen extends ConsumerWidget {
               await ref.read(listingProvider(listingId).future);
             },
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(20),
               children: [
                 Row(
                   children: [

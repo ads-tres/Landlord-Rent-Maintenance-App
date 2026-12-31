@@ -9,8 +9,10 @@ properties, units, tenants, leases, rent and repairs. It talks only to the Larav
 ## What's built so far
 
 - Phone login with an SMS code (`/auth/otp` → `/auth/verify`). The token is kept in secure storage.
-- Home, Properties, Rent, Repairs and Tenants tabs. Settings is behind the gear icon on Home.
-- Properties list with unit and vacancy counts, add property, property detail with units, add unit.
+- Home, Units, Payments, Repairs and Reports tabs (caretakers don't get Reports). Tenants open
+  from the search box on Home, Settings from the gear icon next to it.
+- Units: one tab per property, and every unit as a door that shows whether this month's rent is paid. Add
+  properties and units here. Tap a door for its tenant and lease.
 - Tenants list with search, and an add-tenant form with the required privacy-notice confirmation.
 - Amharic (default) and English, switchable on the login screen and in Settings.
   Noto Sans Ethiopic is bundled for Ge'ez script.
@@ -19,14 +21,14 @@ properties, units, tenants, leases, rent and repairs. It talks only to the Larav
   Unchecked items the directive asks for are flagged.
 - Lease detail: balance, rent schedule, rent-change history, **change rent** (warns above the yearly cap from
   `GET /rules`), and **end lease**.
-- Rent tab: one month at a time, with totals for due, collected and outstanding, filters (unpaid, late,
+- Payments tab: one month at a time, with totals for due, collected and outstanding, filters (unpaid, late,
   partly paid, paid), and days late.
-- Payments: log cash, Telebirr or bank payments from the Rent tab (tap an unpaid month) or a lease.
+- Payments: record cash, Telebirr or bank payments from the Payments tab (tap an unpaid month) or a lease.
   Quick amounts for the balance or 1–6 months, a reference required for Telebirr and bank, and an
   optional SMS receipt. Afterwards you get the receipt number, the months covered and a **share receipt
   link** button. Payment history sits on the lease, where a mistaken entry can be removed.
 - Home dashboard: collected this month, outstanding, late tenants, open repairs, leases ending soon and
-  vacant units, with shortcuts to the filtered Rent tab.
+  vacant units, with shortcuts to the filtered Payments tab.
 - Repairs: tenants report through their repair link (shown on the lease, sent by SMS or shared). You can
   also record repairs yourself with up to 4 photos (camera or gallery, shrunk on the phone to save data).
   Move a repair from new to in progress to done, with an optional note texted to the tenant. Photos are
@@ -167,7 +169,7 @@ Settings → Notifications switches them off. Logging out unregisters the phone.
 
 ## Paste a payment SMS
 
-**Where:** in Log payment, and from the Rent tab (the paste icon).
+**Where:** in Record payment, and from the Payments tab (the paste icon).
 
 **What happens:** the landlord pastes the Telebirr, CBE, CBE Birr or bank confirmation SMS. The clipboard is read automatically when it opens. `lib/features/payments/domain/payment_sms.dart` then reads the message:
 - **Amount:** the amount received, skipping balances, fees and VAT.
@@ -179,8 +181,8 @@ Settings → Notifications switches them off. Logging out unregisters the phone.
 It runs on the phone, so it also works offline. Every field is optional, and the form says "Filled in from the SMS" so the landlord checks it before saving.
 
 **Matching the tenant:**
-- From the Rent tab, the sender is matched against active leases by phone (masked digits allowed), then name, then amount. A clear match opens Log payment already filled in. Otherwise a list opens with the likely tenants first.
-- In Log payment, the form warns when the SMS seems to come from someone other than this lease's tenant.
+- From the Payments tab, the sender is matched against active leases by phone (masked digits allowed), then name, then amount. A clear match opens Record payment already filled in. Otherwise a list opens with the likely tenants first.
+- In Record payment, the form warns when the SMS seems to come from someone other than this lease's tenant.
 
 **Duplicates:** the server refuses a reference already logged for the same channel, ignoring case, and says when and for which tenant it was logged.
 

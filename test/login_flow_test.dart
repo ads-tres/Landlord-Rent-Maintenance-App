@@ -106,8 +106,8 @@ void main() {
     await tester.enterText(find.byKey(const Key('codeField')), '123456');
     await tester.pumpAndSettle();
 
-    expect(find.text('Welcome, Abel'), findsOneWidget);
-    expect(find.text('Properties'), findsWidgets);
+    expect(find.byKey(const Key('homeSearch')), findsOneWidget);
+    expect(find.text('Units'), findsWidgets);
   });
 
   testWidgets('a stored token opens the dashboard directly', (tester) async {
@@ -120,6 +120,6 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Welcome, Abel'), findsOneWidget);
+    expect(find.byKey(const Key('homeSearch')), findsOneWidget);
   });
 }

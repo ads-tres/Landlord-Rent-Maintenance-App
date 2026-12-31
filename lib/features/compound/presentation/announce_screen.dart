@@ -77,7 +77,7 @@ class _AnnounceScreenState extends ConsumerState<AnnounceScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.announce)),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(20),
         children: [
           TextField(
             key: const Key('announcementField'),

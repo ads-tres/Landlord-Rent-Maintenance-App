@@ -1,56 +1,74 @@
 import 'package:flutter/material.dart';
 
-/// Kiray's look: white cards on a calm background, deep green, a little gold,
-/// and red only for money that is late.
+/// Kiray's look: white pages, ink text, one blue for the main action, and orange only
+/// for money that is owed. Green means paid or done.
 class AppTheme {
   const AppTheme._();
 
-  static const forest = Color(0xFF0A3B2C);
-  static const green = Color(0xFF0F6E4F);
-  static const gold = Color(0xFFD9A94A);
-  static const ink = Color(0xFF14211B);
-  static const muted = Color(0xFF5E6B65);
-  static const line = Color(0xFFE2E8E4);
-  static const background = Color(0xFFF4F6F4);
+  static const ink = Color(0xFF17171F);
+  static const slate = Color(0xFF5E5E6B);
+  static const fog = Color(0xFFF5F6F9);
+  static const line = Color(0xFFE6E6EC);
 
-  static const radius = 18.0;
+  /// Outline of something that can be picked but isn't.
+  static const edge = Color(0xFFC9C9D2);
+  static const fieldEdge = Color(0xFF8B8B98);
 
-  /// Latin letters and numbers use Inter; Ge'ez script falls back to Noto Sans Ethiopic.
-  static const _font = 'Inter';
+  static const blue = Color(0xFF1B55F0);
+  static const sky = Color(0xFFD3E4FF);
+  static const skyInk = Color(0xFF123A9E);
+  static const track = Color(0xFFE3EBFD);
+
+  static const orange = Color(0xFFE8733C);
+  static const peach = Color(0xFFFFEDE3);
+
+  /// Orange dark enough to read as text on white.
+  static const owing = Color(0xFFB53D0A);
+
+  static const green = Color(0xFF0A7150);
+  static const mint = Color(0xFFE1F5EC);
+
+  static const radius = 16.0;
+
+  /// Space between the page and the screen edge.
+  static const edgeSpace = 20.0;
+
+  /// Latin letters and numbers use Figtree; Ge'ez script falls back to Noto Sans Ethiopic.
+  static const _font = 'Figtree';
   static const _fontFallback = ['NotoSansEthiopic'];
 
   static const _scheme = ColorScheme(
     brightness: Brightness.light,
-    primary: green,
+    primary: blue,
     onPrimary: Colors.white,
-    primaryContainer: Color(0xFFDFF0E8),
-    onPrimaryContainer: Color(0xFF0A5139),
-    secondary: forest,
+    primaryContainer: sky,
+    onPrimaryContainer: skyInk,
+    secondary: green,
     onSecondary: Colors.white,
-    secondaryContainer: Color(0xFFDFF0E8),
-    onSecondaryContainer: Color(0xFF0A5139),
+    secondaryContainer: mint,
+    onSecondaryContainer: Color(0xFF0B5A41),
     // Notices: something to do, but not an emergency.
-    tertiary: Color(0xFF8A5B0C),
+    tertiary: skyInk,
     onTertiary: Colors.white,
-    tertiaryContainer: Color(0xFFFBF0D9),
-    onTertiaryContainer: Color(0xFF6E4807),
-    error: Color(0xFFBF3128),
+    tertiaryContainer: Color(0xFFEAF1FF),
+    onTertiaryContainer: skyInk,
+    error: owing,
     onError: Colors.white,
-    errorContainer: Color(0xFFFCE9E7),
-    onErrorContainer: Color(0xFF9C231B),
-    surface: background,
+    errorContainer: peach,
+    onErrorContainer: Color(0xFF8F2F06),
+    surface: Colors.white,
     onSurface: ink,
-    onSurfaceVariant: muted,
+    onSurfaceVariant: slate,
     surfaceContainerLowest: Colors.white,
     surfaceContainerLow: Colors.white,
     surfaceContainer: Colors.white,
     surfaceContainerHigh: Colors.white,
-    surfaceContainerHighest: Color(0xFFEAEFEC),
-    outline: Color(0xFF65726C),
+    surfaceContainerHighest: fog,
+    outline: slate,
     outlineVariant: line,
     inverseSurface: ink,
     onInverseSurface: Colors.white,
-    inversePrimary: Color(0xFF9FDCC2),
+    inversePrimary: sky,
     shadow: Colors.black,
     scrim: Colors.black,
     surfaceTint: Colors.transparent,
@@ -65,20 +83,26 @@ class AppTheme {
     );
     final text = _text(base.textTheme);
     final button = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(12),
     );
     final buttonText = text.labelLarge;
 
     return base.copyWith(
-      scaffoldBackgroundColor: background,
+      scaffoldBackgroundColor: Colors.white,
       textTheme: text,
       appBarTheme: AppBarTheme(
-        backgroundColor: background,
+        backgroundColor: Colors.white,
         foregroundColor: ink,
         elevation: 0,
         scrolledUnderElevation: 0,
-        centerTitle: false,
-        titleTextStyle: text.titleLarge,
+        centerTitle: true,
+        toolbarHeight: 64,
+        titleTextStyle: text.titleSmall?.copyWith(fontSize: 18),
+      ),
+      // Back and close sit in a round outline, as on the design's full-screen pages.
+      actionIconTheme: ActionIconThemeData(
+        backButtonIconBuilder: (_) => const RoundIcon(Icons.chevron_left),
+        closeButtonIconBuilder: (_) => const RoundIcon(Icons.close),
       ),
       cardTheme: CardThemeData(
         color: Colors.white,
@@ -91,24 +115,26 @@ class AppTheme {
         ),
       ),
       listTileTheme: ListTileThemeData(
-        iconColor: muted,
+        iconColor: slate,
         leadingAndTrailingTextStyle: text.titleSmall,
         titleTextStyle: text.titleSmall,
-        subtitleTextStyle: text.bodyMedium?.copyWith(color: muted),
+        subtitleTextStyle: text.bodyMedium?.copyWith(color: slate),
       ),
       dividerTheme: const DividerThemeData(color: line, thickness: 1),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: Colors.white,
-        border: _field(const Color(0xFFCBD4CF)),
-        enabledBorder: _field(const Color(0xFFCBD4CF)),
-        focusedBorder: _field(green, 2),
+        border: _field(fieldEdge),
+        enabledBorder: _field(fieldEdge),
+        focusedBorder: _field(ink, 2),
         errorBorder: _field(_scheme.error),
         focusedErrorBorder: _field(_scheme.error, 2),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size.fromHeight(52),
+          disabledBackgroundColor: line,
+          disabledForegroundColor: slate,
           shape: button,
           textStyle: buttonText,
         ),
@@ -117,7 +143,8 @@ class AppTheme {
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(64, 48),
           backgroundColor: Colors.white,
-          side: const BorderSide(color: Color(0xFFCBD4CF)),
+          foregroundColor: ink,
+          side: const BorderSide(color: ink),
           shape: button,
           textStyle: buttonText,
         ),
@@ -126,48 +153,56 @@ class AppTheme {
         style: TextButton.styleFrom(shape: button, textStyle: buttonText),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: green,
+        backgroundColor: blue,
         foregroundColor: Colors.white,
-        elevation: 3,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        elevation: 2,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         extendedTextStyle: buttonText,
       ),
       chipTheme: ChipThemeData(
         backgroundColor: Colors.white,
-        selectedColor: forest,
+        selectedColor: fog,
         showCheckmark: false,
-        side: const BorderSide(color: line),
-        shape: const StadiumBorder(),
-        labelStyle: text.labelLarge?.copyWith(
-          color: WidgetStateColor.resolveWith(
-            (s) => s.contains(WidgetState.selected) ? Colors.white : ink,
-          ),
+        side: WidgetStateBorderSide.resolveWith(
+          (s) => s.contains(WidgetState.selected)
+              ? const BorderSide(color: ink, width: 2)
+              : const BorderSide(color: edge),
         ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        labelStyle: text.labelLarge?.copyWith(fontSize: 15),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
-          side: const WidgetStatePropertyAll(
-            BorderSide(color: Color(0xFFCBD4CF)),
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? ink : Colors.white,
           ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? Colors.white : ink,
+          ),
+          side: const WidgetStatePropertyAll(BorderSide(color: edge)),
+          shape: WidgetStatePropertyAll(button),
           textStyle: WidgetStatePropertyAll(buttonText),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: Colors.white,
         elevation: 0,
-        indicatorColor: _scheme.primaryContainer,
+        height: 72,
+        indicatorColor: Colors.transparent,
         iconTheme: WidgetStateProperty.resolveWith(
           (s) => IconThemeData(
             size: 24,
-            color: s.contains(WidgetState.selected) ? green : muted,
+            color: s.contains(WidgetState.selected) ? blue : slate,
           ),
         ),
         labelTextStyle: WidgetStateProperty.resolveWith(
           (s) => text.labelMedium?.copyWith(
-            color: s.contains(WidgetState.selected) ? green : muted,
+            fontSize: 12,
+            height: 16 / 12,
+            color: s.contains(WidgetState.selected) ? blue : slate,
             fontWeight: s.contains(WidgetState.selected)
-                ? FontWeight.w700
-                : FontWeight.w400,
+                ? FontWeight.w600
+                : FontWeight.w500,
           ),
         ),
       ),
@@ -176,16 +211,16 @@ class AppTheme {
         elevation: const WidgetStatePropertyAll(0),
         side: const WidgetStatePropertyAll(BorderSide(color: line)),
         shape: WidgetStatePropertyAll(
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
         ),
         hintStyle: WidgetStatePropertyAll(
-          text.bodyLarge?.copyWith(color: muted),
+          text.bodyLarge?.copyWith(color: slate),
         ),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: background,
+        backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
       ),
       dialogTheme: DialogThemeData(
@@ -203,8 +238,8 @@ class AppTheme {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(
-        color: green,
-        linearTrackColor: line,
+        color: blue,
+        linearTrackColor: track,
       ),
     );
   }
@@ -216,24 +251,53 @@ class AppTheme {
       );
 
   static TextTheme _text(TextTheme t) {
-    TextStyle? bold(TextStyle? s, [FontWeight w = FontWeight.w700]) =>
-        s?.copyWith(fontWeight: w, letterSpacing: 0);
+    TextStyle style(
+      TextStyle? s,
+      double size,
+      double line, [
+      FontWeight weight = FontWeight.w400,
+      double tight = 0,
+    ]) => (s ?? const TextStyle()).copyWith(
+      fontSize: size,
+      height: line / size,
+      fontWeight: weight,
+      letterSpacing: size * tight,
+    );
+    const semi = FontWeight.w600;
     return t
         .copyWith(
-          headlineLarge: bold(t.headlineLarge),
-          headlineMedium: bold(t.headlineMedium),
-          headlineSmall: bold(t.headlineSmall)?.copyWith(fontSize: 22),
-          titleLarge: bold(t.titleLarge)?.copyWith(fontSize: 20),
-          titleMedium: bold(t.titleMedium),
-          titleSmall: bold(
-            t.titleSmall,
-            FontWeight.w600,
-          )?.copyWith(fontSize: 15.5, height: 1.35),
-          labelLarge: bold(t.labelLarge, FontWeight.w600),
-          bodyLarge: t.bodyLarge?.copyWith(letterSpacing: 0),
-          bodyMedium: t.bodyMedium?.copyWith(letterSpacing: 0),
-          bodySmall: t.bodySmall?.copyWith(letterSpacing: 0),
+          headlineLarge: style(t.headlineLarge, 38, 44, semi, -.03),
+          headlineMedium: style(t.headlineMedium, 28, 34, semi, -.02),
+          headlineSmall: style(t.headlineSmall, 24, 30, semi, -.02),
+          titleLarge: style(t.titleLarge, 22, 28, semi, -.01),
+          titleMedium: style(t.titleMedium, 20, 26, semi, -.01),
+          titleSmall: style(t.titleSmall, 16, 20, semi),
+          labelLarge: style(t.labelLarge, 16, 20, semi),
+          labelMedium: style(t.labelMedium, 14, 18, FontWeight.w500),
+          labelSmall: style(t.labelSmall, 12, 16, FontWeight.w500),
+          bodyLarge: style(t.bodyLarge, 16, 22),
+          bodyMedium: style(t.bodyMedium, 15, 20),
+          bodySmall: style(t.bodySmall, 14, 18),
         )
         .apply(bodyColor: ink, displayColor: ink);
   }
+}
+
+/// An icon in a white circle with a thin outline.
+class RoundIcon extends StatelessWidget {
+  const RoundIcon(this.icon, {super.key});
+
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 40,
+    height: 40,
+    decoration: BoxDecoration(
+      color: Colors.white,
+      shape: BoxShape.circle,
+      border: Border.all(color: AppTheme.line),
+    ),
+    child: Icon(icon, size: 24, color: AppTheme.ink),
+  );
 }

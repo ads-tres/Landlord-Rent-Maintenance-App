@@ -155,6 +155,7 @@ class PendingPayments extends AsyncNotifier<List<PendingPayment>> {
 
       if (sent > 0) {
         ref.invalidate(monthChargesProvider);
+        ref.invalidate(currentMonthChargesProvider);
         ref.invalidate(dashboardProvider);
       }
       return sent;

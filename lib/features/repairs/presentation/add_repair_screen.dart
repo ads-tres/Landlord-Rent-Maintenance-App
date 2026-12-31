@@ -126,7 +126,7 @@ class _AddRepairScreenState extends ConsumerState<AddRepairScreen> {
           autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           key: _formKey,
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(20),
             children: [
               units.when(
                 loading: () => const LinearProgressIndicator(),

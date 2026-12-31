@@ -30,7 +30,7 @@ class AppDates {
     );
   }
 
-  /// A month for the month picker on the Rent tab.
+  /// A month for the month picker on the Payments tab.
   String month(DateTime firstOfMonth) =>
       period(DateFormat('yyyy-MM').format(firstOfMonth));
 

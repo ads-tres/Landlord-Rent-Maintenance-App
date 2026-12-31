@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/offline/outbox.dart';
 import '../../core/offline/response_cache.dart';
 import '../../l10n/app_localizations.dart';
+import '../arrears/data/arrears_repository.dart';
 import '../auth/application/auth_controller.dart';
 import '../onboarding/data/onboarding_repository.dart';
 import '../payments/application/pending_payments.dart';
@@ -14,7 +15,7 @@ import '../payments/data/payments_repository.dart';
 import '../properties/data/properties_repository.dart';
 import '../rent/presentation/rent_screen.dart';
 import '../repairs/data/repairs_repository.dart';
-import '../tenants/data/tenants_repository.dart';
+import '../reports/data/reports_repository.dart';
 import 'presentation/sync_screen.dart';
 
 /// Bottom navigation for the signed-in landlord, with offline and unsent-entry banners.
@@ -75,15 +76,19 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       case 0:
         ref.invalidate(dashboardProvider);
         ref.invalidate(onboardingProvider);
+        ref.invalidate(arrearsListProvider);
+        ref.invalidate(propertiesProvider);
+        ref.invalidate(currentMonthChargesProvider);
       case 1:
         ref.invalidate(propertiesProvider);
         ref.invalidate(propertyProvider);
+        ref.invalidate(currentMonthChargesProvider);
       case 2:
         ref.invalidate(monthChargesProvider);
       case 3:
         ref.invalidate(repairsProvider);
       case 4:
-        ref.invalidate(tenantsProvider);
+        ref.invalidate(quarterlyReportProvider);
     }
   }
 
@@ -91,6 +96,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final shell = widget.shell;
+    final caretaker = ref.watch(isCaretakerProvider);
     final offline = ref.watch(offlineStatusProvider);
     ref.listen(offlineStatusProvider, (was, now) {
       if (was == true && !now) {
@@ -157,39 +163,47 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         decoration: BoxDecoration(
           border: Border(top: BorderSide(color: scheme.outlineVariant)),
         ),
-        child: NavigationBar(
-          selectedIndex: shell.currentIndex,
-          onDestinationSelected: (i) {
-            _refreshTab(i);
-            shell.goBranch(i, initialLocation: i == shell.currentIndex);
-          },
-          destinations: [
-            NavigationDestination(
-              icon: const Icon(Icons.dashboard_outlined),
-              selectedIcon: const Icon(Icons.dashboard),
-              label: l10n.navDashboard,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.home_work_outlined),
-              selectedIcon: const Icon(Icons.home_work),
-              label: l10n.navProperties,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.receipt_long_outlined),
-              selectedIcon: const Icon(Icons.receipt_long),
-              label: l10n.navRent,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.handyman_outlined),
-              selectedIcon: const Icon(Icons.handyman),
-              label: l10n.navRepairs,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.people_outline),
-              selectedIcon: const Icon(Icons.people),
-              label: l10n.navTenants,
-            ),
-          ],
+        // Five names side by side: larger text would break them in the middle.
+        child: MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 1.1,
+          child: NavigationBar(
+            selectedIndex: caretaker && shell.currentIndex > 3
+                ? 0
+                : shell.currentIndex,
+            onDestinationSelected: (i) {
+              _refreshTab(i);
+              shell.goBranch(i, initialLocation: i == shell.currentIndex);
+            },
+            destinations: [
+              NavigationDestination(
+                icon: const Icon(Icons.home_outlined),
+                selectedIcon: const Icon(Icons.home),
+                label: l10n.navDashboard,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.apartment_outlined),
+                selectedIcon: const Icon(Icons.apartment),
+                label: l10n.navProperties,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.payments_outlined),
+                selectedIcon: const Icon(Icons.payments),
+                label: l10n.navRent,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.handyman_outlined),
+                selectedIcon: const Icon(Icons.handyman),
+                label: l10n.navRepairs,
+              ),
+              // Caretakers don't see the landlord's income.
+              if (!caretaker)
+                NavigationDestination(
+                  icon: const Icon(Icons.bar_chart_outlined),
+                  selectedIcon: const Icon(Icons.bar_chart),
+                  label: l10n.navReports,
+                ),
+            ],
+          ),
         ),
       ),
     );

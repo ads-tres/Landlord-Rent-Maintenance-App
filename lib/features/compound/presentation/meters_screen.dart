@@ -57,7 +57,7 @@ class MetersScreen extends ConsumerWidget {
             : RefreshIndicator(
                 onRefresh: () => ref.refresh(metersProvider(propertyId).future),
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 96),
                   children: [
                     RowsCard(
                       children: [
@@ -210,7 +210,7 @@ class _MeterFormScreenState extends ConsumerState<MeterFormScreen> {
         autovalidateMode: AutovalidateMode.onUserInteractionIfError,
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(20),
           children: [
             TextFormField(
               key: const Key('meterNameField'),

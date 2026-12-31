@@ -58,7 +58,7 @@ class AssetsScreen extends ConsumerWidget {
                 icon: Icons.electrical_services,
               )
             : ListView(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 96),
                 children: [
                   RowsCard(
                     children: [

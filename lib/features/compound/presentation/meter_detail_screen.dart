@@ -85,6 +85,7 @@ class MeterDetailScreen extends ConsumerWidget {
       ref.invalidate(billsProvider(meterId));
       ref.invalidate(meterProvider(meterId));
       ref.invalidate(monthChargesProvider);
+      ref.invalidate(currentMonthChargesProvider);
       ref.invalidate(dashboardProvider);
     } on ApiException catch (e) {
       if (context.mounted) {
@@ -151,7 +152,7 @@ class MeterDetailScreen extends ConsumerWidget {
           onRetry: () => ref.invalidate(meterProvider(meterId)),
         ),
         data: (m) => ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 96),
           children: [
             ListTile(
               contentPadding: EdgeInsets.zero,
@@ -302,6 +303,7 @@ class _EnterBillScreenState extends ConsumerState<EnterBillScreen> {
           notifyTenants: _notify,
         );
         ref.invalidate(monthChargesProvider);
+        ref.invalidate(currentMonthChargesProvider);
         ref.invalidate(dashboardProvider);
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
@@ -343,7 +345,7 @@ class _EnterBillScreenState extends ConsumerState<EnterBillScreen> {
         key: _formKey,
         onChanged: () => setState(() => _preview = null),
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(20),
           children: [
             Text(
               widget.meter.name,

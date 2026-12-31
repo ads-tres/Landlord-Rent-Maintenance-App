@@ -37,7 +37,7 @@ void main() {
             branch('/properties', const SizedBox()),
             branch('/rent', const RentScreen()),
             branch('/repairs', const SizedBox()),
-            branch('/tenants', const SizedBox()),
+            branch('/reports', const SizedBox()),
           ],
         ),
       ],
@@ -70,7 +70,7 @@ void main() {
 
     await tester.tap(find.text('Repairs'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Rent').last);
+    await tester.tap(find.text('Payments').last);
     await tester.pumpAndSettle();
     expect(loads, 2);
 

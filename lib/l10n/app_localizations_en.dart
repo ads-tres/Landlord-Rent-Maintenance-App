@@ -58,10 +58,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navDashboard => 'Home';
 
   @override
-  String get navProperties => 'Properties';
+  String get navProperties => 'Units';
 
   @override
   String get navTenants => 'Tenants';
+
+  @override
+  String get navReports => 'Reports';
 
   @override
   String get navSettings => 'Settings';
@@ -73,9 +76,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardWelcomeNoName => 'Welcome';
-
-  @override
-  String get dashboardUnits => 'Units';
 
   @override
   String get dashboardVacant => 'Vacant';
@@ -137,9 +137,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statusVacant => 'Vacant';
-
-  @override
-  String get statusOccupied => 'Occupied';
 
   @override
   String get tenantsEmpty => 'No tenants yet.';
@@ -214,7 +211,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get disclaimer => 'A record-keeping tool, not legal or tax advice.';
 
   @override
-  String get navRent => 'Rent';
+  String get navRent => 'Payments';
 
   @override
   String get addLease => 'Create lease';
@@ -423,28 +420,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterUnpaid => 'Unpaid';
 
   @override
-  String get monthTotalDue => 'Due this month';
-
-  @override
-  String get monthCollected => 'Collected';
-
-  @override
   String get monthOutstanding => 'Outstanding';
-
-  @override
-  String get unitVacantTapToLease => 'Vacant · tap to create a lease';
 
   @override
   String get confirm => 'Confirm';
 
   @override
-  String get logPayment => 'Log payment';
+  String get logPayment => 'Record payment';
 
   @override
   String get amountPaid => 'Amount paid (Br)';
 
   @override
   String get paidOn => 'Paid on';
+
+  @override
+  String get paymentHow => 'How it was paid';
 
   @override
   String get paymentMethod => 'Paid by';
@@ -490,11 +481,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentSaved => 'Payment saved';
 
   @override
-  String paymentCovers(String months) {
-    return 'Covers $months';
-  }
-
-  @override
   String receiptNumber(String number) {
     return 'Receipt $number';
   }
@@ -512,7 +498,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payments => 'Payments';
 
   @override
-  String get paymentsEmpty => 'No payments logged yet.';
+  String get paymentsEmpty => 'No payments recorded yet.';
 
   @override
   String get removePayment => 'Remove payment';
@@ -536,11 +522,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardLeasesEnding => 'Leases ending in 60 days';
-
-  @override
-  String dashboardDueThisMonth(String amount) {
-    return 'Due this month: $amount';
-  }
 
   @override
   String get smsReminders => 'SMS rent reminders';
@@ -668,15 +649,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get repairLinkSent => 'Repair link sent to the tenant.';
-
-  @override
-  String get reportTitle => 'Quarterly income';
-
-  @override
-  String get reportOpen => 'Quarterly income report';
-
-  @override
-  String get reportOpenHelp => 'Rent received per quarter, for tax filing';
 
   @override
   String reportPayments(int count) {
@@ -1516,7 +1488,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get teamHelp =>
-      'A second owner, and caretakers who log payments and handle repairs';
+      'A second owner, and caretakers who record payments and handle repairs';
 
   @override
   String get secondOwner => 'Second owner';
@@ -1559,7 +1531,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get caretakerCan =>
-      'Caretakers can log payments, handle repairs, enter meter bills and send announcements. They can\'t see reports, expenses or saved ID numbers, change money settings, or create, end or delete leases and properties.';
+      'Caretakers can record payments, handle repairs, enter meter bills and send announcements. They can\'t see reports, expenses or saved ID numbers, change money settings, or create, end or delete leases and properties.';
 
   @override
   String get teamEmpty => 'No caretakers yet.';
@@ -2016,11 +1988,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Open a property and tap a vacant unit to add the lease. Rent is then charged every month.';
 
   @override
-  String get setupPaymentTitle => 'Log a payment';
+  String get setupPaymentTitle => 'Record a payment';
 
   @override
   String get setupPaymentHelp =>
-      'From the Rent tab, or paste a Telebirr or bank SMS. The tenant gets a receipt.';
+      'From the Payments tab, or paste a Telebirr or bank SMS. The tenant gets a receipt.';
 
   @override
   String get setupTenantPageTitle => 'Send a tenant their page';
@@ -2662,4 +2634,96 @@ class AppLocalizationsEn extends AppLocalizations {
   String endDateExtended(int years) {
     return 'The first $years years have passed, so this is the end of the term running now. Change it if your contract says something else.';
   }
+
+  @override
+  String ofAmount(String amount) {
+    return 'of $amount';
+  }
+
+  @override
+  String get stillOwing => 'Still owing';
+
+  @override
+  String get yourBuildings => 'Your buildings';
+
+  @override
+  String get remind => 'Remind';
+
+  @override
+  String remindTenant(String name) {
+    return 'Remind $name';
+  }
+
+  @override
+  String get keepAnEyeOn => 'Keep an eye on';
+
+  @override
+  String paidOfUnits(int paid, int total) {
+    return '$paid of $total have paid';
+  }
+
+  @override
+  String get unitOwing => 'Owing';
+
+  @override
+  String get viewLease => 'View lease';
+
+  @override
+  String get whoPaid => 'Who paid?';
+
+  @override
+  String get findTenant => 'Find a tenant';
+
+  @override
+  String get findTenantOrUnit => 'Find a tenant or unit';
+
+  @override
+  String get noActiveLeases =>
+      'No active leases yet. Add a lease to a vacant unit first.';
+
+  @override
+  String get noMatches => 'Nobody matches that search.';
+
+  @override
+  String get welcomeHeadline => 'Know who has paid, door by door';
+
+  @override
+  String saveAmount(String amount) {
+    return 'Save $amount';
+  }
+
+  @override
+  String get payer => 'Paid by';
+
+  @override
+  String get daysLeft => 'Days left';
+
+  @override
+  String get rentShort => 'Rent';
+
+  @override
+  String get depositShort => 'Deposit';
+
+  @override
+  String receivedFrom(String name) {
+    return 'Received from $name';
+  }
+
+  @override
+  String get reportKept => 'Kept';
+
+  @override
+  String get reportCosts => 'Costs';
+
+  @override
+  String get receiptFor => 'For';
+
+  @override
+  String get receiptHome => 'Home';
+
+  @override
+  String get receiptNo => 'Receipt number';
+
+  @override
+  String get callTenant => 'Call tenant';
 }

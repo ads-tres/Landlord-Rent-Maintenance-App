@@ -88,7 +88,7 @@ class _VacancyScreenState extends ConsumerState<VacancyScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
               child: Text(
                 l10n.vacancyHowCounted,
                 style: Theme.of(context).textTheme.bodySmall,
@@ -96,7 +96,7 @@ class _VacancyScreenState extends ConsumerState<VacancyScreen> {
             ),
             if (r.unpricedUnits > 0)
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
                 child: Text(
                   l10n.vacancyUnpricedUnits(r.unpricedUnits),
                   style: Theme.of(context).textTheme.bodySmall,

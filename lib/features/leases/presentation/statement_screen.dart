@@ -193,7 +193,7 @@ class _StatementScreenState extends ConsumerState<StatementScreen> {
                 onRetry: () => ref.invalidate(_statementProvider(_query)),
               ),
               data: (s) => ListView(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
                 children: [
                   Text('${dates.date(s.from)} – ${dates.date(s.to)}'),
                   Card(

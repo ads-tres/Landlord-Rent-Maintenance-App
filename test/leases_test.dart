@@ -158,13 +158,13 @@ void main() {
     await tester.pumpWidget(harness(const RentScreen(), repo));
     await tester.pumpAndSettle();
 
-    expect(find.text('Br 30,000'), findsOneWidget); // due
+    expect(find.text('of Br 30,000'), findsOneWidget); // due
     expect(find.text('Br 14,000'), findsOneWidget); // collected
     expect(find.text('Br 16,000'), findsOneWidget); // outstanding
     expect(find.text('Tenant 1'), findsOneWidget);
     expect(find.text('Room 2 · Bole Compound\n10 days late'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Unpaid'));
+    await tester.tap(find.byKey(const Key('filter-unpaid')));
     await tester.pumpAndSettle();
 
     expect(find.text('Tenant 1'), findsNothing);

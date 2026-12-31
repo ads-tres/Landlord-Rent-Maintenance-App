@@ -198,10 +198,10 @@ void main() {
       ).called(1);
 
       expect(find.text('Payment saved'), findsOneWidget);
-      expect(find.text('Receipt R-000001'), findsOneWidget);
+      expect(find.text('R-000001'), findsOneWidget);
       expect(
         find.text(
-          'Covers Nehase 2018–Meskerem 2019, Meskerem–Tikimt 2019, Tikimt–Hidar 2019',
+          'Nehase 2018–Meskerem 2019, Meskerem–Tikimt 2019, Tikimt–Hidar 2019',
         ),
         findsOneWidget,
       );
@@ -320,7 +320,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Br 45,000'), findsOneWidget);
-    expect(find.text('Due this month: Br 60,000'), findsOneWidget);
+    expect(find.text('of Br 60,000'), findsOneWidget);
     expect(find.text('Br 15,000'), findsOneWidget);
     expect(find.text('Late tenants'), findsOneWidget);
   });

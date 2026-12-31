@@ -190,9 +190,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const AnnualReportScreen(),
       ),
       GoRoute(
-        path: '/reports/quarterly',
+        path: '/tenants',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (_, _) => const QuarterlyReportScreen(),
+        builder: (_, _) => const TenantsScreen(),
+        routes: [
+          GoRoute(
+            path: 'new',
+            parentNavigatorKey: _rootNavigatorKey,
+            builder: (_, _) => const AddTenantScreen(),
+          ),
+        ],
       ),
       GoRoute(
         path: '/move-outs/:id',
@@ -339,14 +346,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/tenants',
-                builder: (_, _) => const TenantsScreen(),
-                routes: [
-                  GoRoute(
-                    path: 'new',
-                    builder: (_, _) => const AddTenantScreen(),
-                  ),
-                ],
+                path: '/reports/quarterly',
+                builder: (_, _) => const QuarterlyReportScreen(),
               ),
             ],
           ),
