@@ -8,7 +8,6 @@ import '../../../core/utils/app_dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/phone_number.dart';
 import '../../../core/widgets/async_views.dart';
-import '../../../core/widgets/surfaces.dart';
 import '../../../core/widgets/form_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../payments/data/payments_repository.dart';
@@ -37,11 +36,11 @@ class RepairDetailScreen extends ConsumerWidget {
           onRetry: () => ref.invalidate(repairProvider(repairId)),
         ),
         data: (r) => ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(20),
           children: [
             Row(
               children: [
-                IconBadge(r.category.icon),
+                RepairPicture(r.category),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -187,114 +186,39 @@ class RepairDetailScreen extends ConsumerWidget {
         FilledButton.icon(
           key: const Key('startRepair'),
           onPressed: () =>
-              _changeStatus(context, ref, r, RepairStatus.inProgress),
+              changeRepairStatus(context, ref, r, RepairStatus.inProgress),
           icon: const Icon(Icons.construction),
           label: Text(l10n.startRepair),
         ),
         const SizedBox(height: 8),
         OutlinedButton(
-          onPressed: () => _changeStatus(context, ref, r, RepairStatus.done),
+          onPressed: () =>
+              changeRepairStatus(context, ref, r, RepairStatus.done),
           child: Text(l10n.finishRepair),
         ),
       ],
       RepairStatus.inProgress => [
         FilledButton.icon(
           key: const Key('finishRepair'),
-          onPressed: () => _changeStatus(context, ref, r, RepairStatus.done),
+          onPressed: () =>
+              changeRepairStatus(context, ref, r, RepairStatus.done),
           icon: const Icon(Icons.check),
           label: Text(l10n.finishRepair),
         ),
       ],
       RepairStatus.done => [
         OutlinedButton(
-          onPressed: () =>
-              _changeStatus(context, ref, r, RepairStatus.open, askNote: false),
+          onPressed: () => changeRepairStatus(
+            context,
+            ref,
+            r,
+            RepairStatus.open,
+            askNote: false,
+          ),
           child: Text(l10n.reopenRepair),
         ),
       ],
     };
-  }
-
-  Future<void> _changeStatus(
-    BuildContext context,
-    WidgetRef ref,
-    Repair r,
-    RepairStatus status, {
-    bool askNote = true,
-  }) async {
-    final l10n = AppLocalizations.of(context);
-    final repo = ref.read(repairsRepositoryProvider);
-    final note = TextEditingController();
-    final cost = TextEditingController(
-      text: r.cost == null ? '' : santimToInput(r.cost!),
-    );
-    final done = status == RepairStatus.done;
-    var notify = r.tenantName != null;
-
-    final saved = !askNote
-        ? await repo
-              .updateStatus(r.id, status, notifyTenant: false)
-              .then((_) => true, onError: (_) => false)
-        : await showFormSheet(
-            context,
-            FormSheet(
-              title: status == RepairStatus.done
-                  ? l10n.finishRepair
-                  : l10n.startRepair,
-              onSave: () => repo.updateStatus(
-                r.id,
-                status,
-                note: note.text.trim(),
-                notifyTenant: notify,
-                cost: done ? parseBirr(cost.text) : null,
-              ),
-              fieldsBuilder: (context, errors) => [
-                TextFormField(
-                  key: const Key('repairNoteField'),
-                  controller: note,
-                  decoration: InputDecoration(
-                    labelText: l10n.repairNote,
-                    hintText: l10n.repairNoteHint,
-                    errorText: errors['note'],
-                  ),
-                ),
-                if (done) ...[
-                  fieldGap,
-                  TextFormField(
-                    key: const Key('repairCostField'),
-                    controller: cost,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-                    ],
-                    decoration: InputDecoration(
-                      labelText: l10n.repairCost,
-                      helperText: l10n.repairCostHelp,
-                      errorText: errors['cost'],
-                    ),
-                  ),
-                ],
-                if (r.tenantName != null)
-                  StatefulBuilder(
-                    builder: (context, setState) => SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(l10n.notifyTenantSms),
-                      value: notify,
-                      onChanged: (v) => setState(() => notify = v),
-                    ),
-                  ),
-              ],
-            ),
-          );
-
-    if (saved) {
-      ref.invalidate(repairProvider(repairId));
-      ref.invalidate(repairsProvider);
-      ref.invalidate(dashboardProvider);
-      ref.invalidate(expensesProvider);
-    }
   }
 
   Future<void> _addPhoto(BuildContext context, WidgetRef ref, Repair r) async {
@@ -309,5 +233,88 @@ class RepairDetailScreen extends ConsumerWidget {
             .showSnackBar(SnackBar(content: Text(friendlyError(context, e))));
       }
     }
+  }
+}
+
+/// Moves a repair on, asking for a note (and what it cost when done). Used here and on the list.
+Future<void> changeRepairStatus(
+  BuildContext context,
+  WidgetRef ref,
+  Repair r,
+  RepairStatus status, {
+  bool askNote = true,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  final repo = ref.read(repairsRepositoryProvider);
+  final note = TextEditingController();
+  final cost = TextEditingController(
+    text: r.cost == null ? '' : santimToInput(r.cost!),
+  );
+  final done = status == RepairStatus.done;
+  var notify = r.tenantName != null;
+
+  final saved = !askNote
+      ? await repo
+            .updateStatus(r.id, status, notifyTenant: false)
+            .then((_) => true, onError: (_) => false)
+      : await showFormSheet(
+          context,
+          FormSheet(
+            title: status == RepairStatus.done
+                ? l10n.finishRepair
+                : l10n.startRepair,
+            onSave: () => repo.updateStatus(
+              r.id,
+              status,
+              note: note.text.trim(),
+              notifyTenant: notify,
+              cost: done ? parseBirr(cost.text) : null,
+            ),
+            fieldsBuilder: (context, errors) => [
+              TextFormField(
+                key: const Key('repairNoteField'),
+                controller: note,
+                decoration: InputDecoration(
+                  labelText: l10n.repairNote,
+                  hintText: l10n.repairNoteHint,
+                  errorText: errors['note'],
+                ),
+              ),
+              if (done) ...[
+                fieldGap,
+                TextFormField(
+                  key: const Key('repairCostField'),
+                  controller: cost,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                  ],
+                  decoration: InputDecoration(
+                    labelText: l10n.repairCost,
+                    helperText: l10n.repairCostHelp,
+                    errorText: errors['cost'],
+                  ),
+                ),
+              ],
+              if (r.tenantName != null)
+                StatefulBuilder(
+                  builder: (context, setState) => SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l10n.notifyTenantSms),
+                    value: notify,
+                    onChanged: (v) => setState(() => notify = v),
+                  ),
+                ),
+            ],
+          ),
+        );
+
+  if (saved) {
+    ref.invalidate(repairProvider(r.id));
+    ref.invalidate(repairsProvider);
+    ref.invalidate(dashboardProvider);
+    ref.invalidate(expensesProvider);
   }
 }

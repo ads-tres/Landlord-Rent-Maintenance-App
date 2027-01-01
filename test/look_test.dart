@@ -23,7 +23,7 @@ class _Leases extends Mock implements LeasesRepository {}
 void main() {
   setUpAll(() async {
     for (final (family, ext) in [
-      ('Inter', 'otf'),
+      ('Figtree', 'ttf'),
       ('NotoSansEthiopic', 'ttf'),
     ]) {
       final loader = FontLoader(family);

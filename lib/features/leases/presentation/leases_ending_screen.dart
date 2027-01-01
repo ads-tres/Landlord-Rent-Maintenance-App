@@ -46,7 +46,7 @@ class LeasesEndingScreen extends ConsumerWidget {
             : RefreshIndicator(
                 onRefresh: () => ref.refresh(provider.future),
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
                   children: [
                     RowsCard(
                       children: [

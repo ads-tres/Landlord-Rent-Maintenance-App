@@ -150,7 +150,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
           autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           key: _formKey,
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(20),
             children: [
               properties.when(
                 loading: () => const LinearProgressIndicator(),

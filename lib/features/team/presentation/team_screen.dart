@@ -184,7 +184,7 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+    padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

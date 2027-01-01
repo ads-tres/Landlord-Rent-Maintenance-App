@@ -57,10 +57,13 @@ class AppLocalizationsAm extends AppLocalizations {
   String get navDashboard => 'መነሻ';
 
   @override
-  String get navProperties => 'ንብረቶች';
+  String get navProperties => 'ቤቶች';
 
   @override
   String get navTenants => 'ተከራዮች';
+
+  @override
+  String get navReports => 'ሪፖርቶች';
 
   @override
   String get navSettings => 'ቅንብሮች';
@@ -72,9 +75,6 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get dashboardWelcomeNoName => 'እንኳን ደህና መጡ';
-
-  @override
-  String get dashboardUnits => 'ቤቶች';
 
   @override
   String get dashboardVacant => 'ባዶ';
@@ -134,9 +134,6 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get statusVacant => 'ባዶ';
-
-  @override
-  String get statusOccupied => 'ተከራይቷል';
 
   @override
   String get tenantsEmpty => 'እስካሁን ተከራይ የለም።';
@@ -209,7 +206,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get disclaimer => 'የመዝገብ መያዣ መሳሪያ ነው እንጂ የሕግ ወይም የግብር ምክር አይደለም።';
 
   @override
-  String get navRent => 'ኪራይ';
+  String get navRent => 'ክፍያዎች';
 
   @override
   String get addLease => 'ውል ፍጠር';
@@ -418,16 +415,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get filterUnpaid => 'ያልተከፈለ';
 
   @override
-  String get monthTotalDue => 'በዚህ ወር የሚከፈል';
-
-  @override
-  String get monthCollected => 'የተሰበሰበ';
-
-  @override
   String get monthOutstanding => 'ቀሪ';
-
-  @override
-  String get unitVacantTapToLease => 'ባዶ · ውል ለመፍጠር ይንኩ';
 
   @override
   String get confirm => 'አረጋግጥ';
@@ -440,6 +428,9 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get paidOn => 'የተከፈለበት ቀን';
+
+  @override
+  String get paymentHow => 'የክፍያ ዘዴ';
 
   @override
   String get paymentMethod => 'የክፍያ ዘዴ';
@@ -486,11 +477,6 @@ class AppLocalizationsAm extends AppLocalizations {
   String get paymentSaved => 'ክፍያው ተመዝግቧል';
 
   @override
-  String paymentCovers(String months) {
-    return 'የሚሸፍነው፦ $months';
-  }
-
-  @override
   String receiptNumber(String number) {
     return 'ደረሰኝ $number';
   }
@@ -532,11 +518,6 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get dashboardLeasesEnding => 'በ60 ቀናት የሚያበቁ ውሎች';
-
-  @override
-  String dashboardDueThisMonth(String amount) {
-    return 'በዚህ ወር የሚከፈል፦ $amount';
-  }
 
   @override
   String get smsReminders => 'የኪራይ ማሳሰቢያ በኤስኤምኤስ';
@@ -661,15 +642,6 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get repairLinkSent => 'የጥገና ሊንኩ ለተከራዩ ተልኳል።';
-
-  @override
-  String get reportTitle => 'የሩብ ዓመት ገቢ';
-
-  @override
-  String get reportOpen => 'የሩብ ዓመት የገቢ ሪፖርት';
-
-  @override
-  String get reportOpenHelp => 'ለግብር ማቅረቢያ በየሩብ ዓመቱ የተቀበሉት ኪራይ';
 
   @override
   String reportPayments(int count) {
@@ -1992,7 +1964,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get setupPaymentHelp =>
-      'ከኪራይ ገጽ፣ ወይም የቴሌብር ወይም የባንክ SMS በመለጠፍ። ተከራዩ ደረሰኝ ያገኛሉ።';
+      'ከክፍያዎች ገጽ፣ ወይም የቴሌብር ወይም የባንክ SMS በመለጠፍ። ተከራዩ ደረሰኝ ያገኛሉ።';
 
   @override
   String get setupTenantPageTitle => 'ለተከራይ ገጻቸውን ይላኩ';
@@ -2632,4 +2604,95 @@ class AppLocalizationsAm extends AppLocalizations {
   String endDateExtended(int years) {
     return 'የመጀመሪያው $years ዓመት ስላለፈ ይህ አሁን እየሄደ ያለው የውል ጊዜ ማብቂያ ነው። በውልዎ ላይ ሌላ ቀን ካለ ይቀይሩት።';
   }
+
+  @override
+  String ofAmount(String amount) {
+    return 'ከ$amount';
+  }
+
+  @override
+  String get stillOwing => 'ገና ያልከፈሉ';
+
+  @override
+  String get yourBuildings => 'ንብረቶችዎ';
+
+  @override
+  String get remind => 'አስታውስ';
+
+  @override
+  String remindTenant(String name) {
+    return '$nameን አስታውስ';
+  }
+
+  @override
+  String get keepAnEyeOn => 'የሚከታተሉት';
+
+  @override
+  String paidOfUnits(int paid, int total) {
+    return 'ከ$total $paid ከፍለዋል';
+  }
+
+  @override
+  String get unitOwing => 'ዕዳ አለ';
+
+  @override
+  String get viewLease => 'ውሉን ይመልከቱ';
+
+  @override
+  String get whoPaid => 'ማን ከፈለ?';
+
+  @override
+  String get findTenant => 'ተከራይ ይፈልጉ';
+
+  @override
+  String get findTenantOrUnit => 'ተከራይ ወይም ቤት ይፈልጉ';
+
+  @override
+  String get noActiveLeases => 'እስካሁን የሚሰራ ውል የለም። መጀመሪያ ባዶ ቤት ላይ ውል ይጨምሩ።';
+
+  @override
+  String get noMatches => 'ከፍለጋው ጋር የሚዛመድ የለም።';
+
+  @override
+  String get welcomeHeadline => 'ማን እንደከፈለ በየቤቱ ይወቁ';
+
+  @override
+  String saveAmount(String amount) {
+    return '$amount መዝግብ';
+  }
+
+  @override
+  String get payer => 'የከፈለው';
+
+  @override
+  String get daysLeft => 'የቀሩት ቀናት';
+
+  @override
+  String get rentShort => 'ኪራይ';
+
+  @override
+  String get depositShort => 'ማስያዣ';
+
+  @override
+  String receivedFrom(String name) {
+    return 'ከ$name የተቀበሉት';
+  }
+
+  @override
+  String get reportKept => 'የቀረ';
+
+  @override
+  String get reportCosts => 'ወጪ';
+
+  @override
+  String get receiptFor => 'የሚሸፍነው';
+
+  @override
+  String get receiptHome => 'ቤት';
+
+  @override
+  String get receiptNo => 'የደረሰኝ ቁጥር';
+
+  @override
+  String get callTenant => 'ለተከራዩ ይደውሉ';
 }

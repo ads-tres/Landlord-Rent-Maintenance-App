@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/locale_controller.dart';
+import '../../../core/theme.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/async_views.dart';
 import '../../../core/widgets/surfaces.dart';
@@ -35,21 +36,14 @@ class ArrearsScreen extends ConsumerWidget {
             : RefreshIndicator(
                 onRefresh: () => ref.refresh(arrearsListProvider.future),
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
                   children: [
                     RowsCard(
                       children: [
                         for (final a in items)
                           ListTile(
                             key: Key('arrears-${a.leaseId}'),
-                            leading: CircleAvatar(
-                              backgroundColor: a.daysOverdue >= 30
-                                  ? Theme.of(context).colorScheme.errorContainer
-                                  : Theme.of(context)
-                                        .colorScheme
-                                        .tertiaryContainer,
-                              child: Text('${a.daysOverdue}'),
-                            ),
+                            leading: InitialsAvatar(a.tenantName ?? ''),
                             title: Text(
                               [?a.tenantName, ?a.unitLabel].join(' · '),
                             ),
@@ -64,7 +58,8 @@ class ArrearsScreen extends ConsumerWidget {
                             ),
                             trailing: Text(
                               formatBirr(a.owed, locale: locale),
-                              style: Theme.of(context).textTheme.titleSmall,
+                              style: Theme.of(context).textTheme.titleSmall
+                                  ?.copyWith(color: AppTheme.owing),
                             ),
                             onTap: () async {
                               await context.push('/arrears/${a.leaseId}');

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../theme.dart';
+import '../utils/money.dart';
 
-/// The Kiray mark: a roof over a woven diamond. The app icon is drawn from the same shape.
+/// The Kiray mark: four windows, one still owing. The app icon is drawn from the same shape.
 class BrandMark extends StatelessWidget {
-  const BrandMark({super.key, this.size = 32});
+  const BrandMark({super.key, this.size = 34});
 
   final double size;
 
@@ -19,126 +21,124 @@ class _MarkPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final s = size.width;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(s * .27)),
-      Paint()..color = AppTheme.forest,
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(s * .24, s * .46)
-        ..lineTo(s * .5, s * .24)
-        ..lineTo(s * .76, s * .46),
-      Paint()
-        ..color = Colors.white
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = s * .085
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
-    canvas.drawPath(
-      diamond(Offset(s * .5, s * .62), s * .155),
-      Paint()..color = AppTheme.gold,
-    );
-    canvas.drawPath(
-      diamond(Offset(s * .5, s * .62), s * .06),
-      Paint()..color = AppTheme.forest,
-    );
+    final s = size.width / 34;
+    void box(double x, double y, double side, double r, Color color) =>
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(x * s, y * s, side * s, side * s),
+            Radius.circular(r * s),
+          ),
+          Paint()..color = color,
+        );
+    box(0, 0, 34, 10, AppTheme.blue);
+    box(7, 7, 8.5, 2.2, Colors.white);
+    box(18.5, 7, 8.5, 2.2, Colors.white);
+    box(7, 18.5, 8.5, 2.2, Colors.white);
+    box(18.5, 18.5, 8.5, 2.2, const Color(0xFFFF8B4E));
   }
 
   @override
   bool shouldRepaint(_MarkPainter oldDelegate) => false;
 }
 
-Path diamond(Offset c, double r) => Path()
-  ..moveTo(c.dx, c.dy - r)
-  ..lineTo(c.dx + r, c.dy)
-  ..lineTo(c.dx, c.dy + r)
-  ..lineTo(c.dx - r, c.dy)
-  ..close();
+/// A big amount with a small currency in front. Shrinks rather than wraps.
+class AmountText extends StatelessWidget {
+  const AmountText(
+    this.santim, {
+    super.key,
+    required this.locale,
+    this.size = 38,
+  });
 
-/// The deep green card for the most important amount on a screen, finished with a
-/// tibeb: the woven border of Ethiopian cotton dress.
-class HeroCard extends StatelessWidget {
-  const HeroCard({super.key, required this.child});
-
-  final Widget child;
+  final int santim;
+  final String locale;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 5),
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF0E5A41), AppTheme.forest],
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-            child: DefaultTextStyle.merge(
-              style: const TextStyle(color: Colors.white),
-              child: child,
+    final text = formatBirr(santim, locale: locale);
+    final gap = text.indexOf(' ') + 1;
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(
+              text: text.substring(0, gap),
+              style: TextStyle(fontSize: size * .53, letterSpacing: 0),
             ),
-          ),
-          const Tibeb(),
-        ],
+            TextSpan(text: text.substring(gap)),
+          ],
+        ),
+        maxLines: 1,
+        style: TextStyle(
+          color: AppTheme.ink,
+          fontSize: size,
+          height: 1.16,
+          fontWeight: FontWeight.w600,
+          letterSpacing: size * -.03,
+        ),
       ),
     );
   }
 }
 
-/// A thin band of woven diamonds.
-class Tibeb extends StatelessWidget {
-  const Tibeb({super.key, this.height = 18});
+/// How much of the month's rent is in: the amount, what was due, and a bar.
+class CollectedHeader extends StatelessWidget {
+  const CollectedHeader({
+    super.key,
+    this.label,
+    required this.collected,
+    required this.due,
+    required this.locale,
+  });
 
-  final double height;
-
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: CustomPaint(
-      size: Size(double.infinity, height),
-      painter: const _TibebPainter(),
-    ),
-  );
-}
-
-class _TibebPainter extends CustomPainter {
-  const _TibebPainter();
+  final String? label;
+  final int collected;
+  final int due;
+  final String locale;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final h = size.height;
-    final thread = Paint()
-      ..color = AppTheme.gold.withValues(alpha: .55)
-      ..strokeWidth = 1;
-    final outline = Paint()
-      ..color = AppTheme.gold.withValues(alpha: .8)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.1;
-    final fill = Paint()..color = AppTheme.gold;
-
-    canvas.drawLine(const Offset(0, .5), Offset(size.width, .5), thread);
-
-    // A whole number of diamonds, so none is cut at the edges.
-    final count = (size.width / h).floor().clamp(1, 1000);
-    final step = size.width / count;
-    for (var i = 0; i < count; i++) {
-      final c = Offset(step * (i + .5), h / 2 + .5);
-      canvas.drawPath(diamond(c, h * .3), outline);
-      canvas.drawPath(diamond(c, h * .11), fill);
-      if (i > 0) {
-        canvas.drawPath(diamond(Offset(step * i, c.dy), h * .08), fill);
-      }
-    }
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final muted = Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(color: AppTheme.slate);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (label != null) ...[
+          Text(label!, style: muted),
+          const SizedBox(height: 4),
+        ],
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.end,
+          spacing: 12,
+          children: [
+            AmountText(collected, locale: locale),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Text(
+                l10n.ofAmount(formatBirr(due, locale: locale)),
+                style: muted,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: ExcludeSemantics(
+            child: LinearProgressIndicator(
+              value: due > 0 ? (collected / due).clamp(0, 1).toDouble() : 0,
+              minHeight: 8,
+              color: AppTheme.blue,
+              backgroundColor: AppTheme.track,
+            ),
+          ),
+        ),
+      ],
+    );
   }
-
-  @override
-  bool shouldRepaint(_TibebPainter oldDelegate) => false;
 }

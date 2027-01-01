@@ -137,7 +137,7 @@ void main() {
     expect(find.text('Kitchen sink leaking'), findsOneWidget);
     expect(find.textContaining('From tenant'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Done'));
+    await tester.tap(find.byKey(const Key('repairs-done')));
     await tester.pumpAndSettle();
 
     expect(find.text('No repairs here.'), findsOneWidget);

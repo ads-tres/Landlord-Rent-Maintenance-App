@@ -178,7 +178,7 @@ extension on String {
   String? ifEmpty() => isEmpty ? null : this;
 }
 
-/// From the Rent tab: paste an SMS, find the lease it is for, and open Log payment filled in.
+/// From the Payments tab: paste an SMS, find the lease it is for, and open Record payment filled in.
 Future<void> logPaymentFromSms(BuildContext context, WidgetRef ref) async {
   final sms = await showPasteSmsSheet(context);
   if (sms == null || !context.mounted) return;

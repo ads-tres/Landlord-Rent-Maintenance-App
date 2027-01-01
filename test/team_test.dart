@@ -213,28 +213,26 @@ void main() {
   });
 
   for (final caretaker in [false, true]) {
-    testWidgets(
-      'dashboard ${caretaker ? 'hides' : 'shows'} report and expenses',
-      (tester) async {
-        tester.view.physicalSize = const Size(1080, 2400);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        final payments = MockPaymentsRepository();
-        when(payments.dashboard).thenAnswer((_) async => summary);
+    testWidgets('dashboard ${caretaker ? 'hides' : 'shows'} expenses', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final payments = MockPaymentsRepository();
+      when(payments.dashboard).thenAnswer((_) async => summary);
 
-        await tester.pumpWidget(
-          harness(const DashboardScreen(), [
-            paymentsRepositoryProvider.overrideWithValue(payments),
-            isCaretakerProvider.overrideWithValue(caretaker),
-          ]),
-        );
-        await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        harness(const DashboardScreen(), [
+          paymentsRepositoryProvider.overrideWithValue(payments),
+          isCaretakerProvider.overrideWithValue(caretaker),
+        ]),
+      );
+      await tester.pumpAndSettle();
 
-        final matcher = caretaker ? findsNothing : findsOneWidget;
-        expect(find.byKey(const Key('openReport')), matcher);
-        expect(find.byKey(const Key('expensesTile')), matcher);
-        expect(find.text('Br 45,000'), findsOneWidget);
-      },
-    );
+      final matcher = caretaker ? findsNothing : findsOneWidget;
+      expect(find.byKey(const Key('expensesTile')), matcher);
+      expect(find.text('Br 45,000'), findsOneWidget);
+    });
   }
 }

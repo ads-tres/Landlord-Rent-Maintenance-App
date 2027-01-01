@@ -5,13 +5,17 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/locale_controller.dart';
+import '../../../core/theme.dart';
 import '../../../core/utils/app_dates.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/async_views.dart';
 import '../../../core/widgets/date_picker.dart';
+import '../../../core/widgets/brand.dart';
 import '../../../core/widgets/form_sheet.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../arrears/data/arrears_repository.dart';
 import '../../leases/data/leases_repository.dart';
 import '../../leases/domain/lease.dart';
 import '../../rent/presentation/rent_screen.dart';
@@ -159,15 +163,26 @@ class _PaymentFormState extends ConsumerState<_PaymentForm> {
       ref.invalidate(leaseChargesProvider(leaseId));
       ref.invalidate(leasePaymentsProvider(leaseId));
       ref.invalidate(monthChargesProvider);
+      ref.invalidate(currentMonthChargesProvider);
       ref.invalidate(dashboardProvider);
+      ref.invalidate(arrearsListProvider);
       if (!mounted) return;
       setState(() => _saving = false);
       await showModalBottomSheet<void>(
         context: context,
         isDismissible: false,
+        isScrollControlled: true,
+        useSafeArea: true,
         showDragHandle: true,
-        builder: (_) =>
-            PaymentSavedSheet(payment: payment, stillOwed: stillOwed),
+        builder: (_) => PaymentSavedSheet(
+          payment: payment,
+          stillOwed: stillOwed,
+          tenantName: widget.lease.tenantName,
+          place: [
+            widget.lease.unitLabel,
+            widget.lease.propertyName,
+          ].whereType<String>().join(', '),
+        ),
       );
       if (mounted) Navigator.of(context).pop(payment);
     } on ApiException catch (e) {
@@ -237,176 +252,246 @@ class _PaymentFormState extends ConsumerState<_PaymentForm> {
     }
     final scheme = Theme.of(context).colorScheme;
 
+    final text = Theme.of(context).textTheme;
+    final typed = parseBirr(_amount.text);
+
     return SafeArea(
       child: Form(
         autovalidateMode: AutovalidateMode.onUserInteractionIfError,
         key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
+        child: Column(
           children: [
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const CircleAvatar(child: Icon(Icons.person_outline)),
-              title: Text(lease.tenantName ?? ''),
-              subtitle: Text(
-                [
-                  lease.unitLabel,
-                  lease.propertyName,
-                ].whereType<String>().join(' · '),
-              ),
-            ),
-            OutlinedButton.icon(
-              key: const Key('pasteSms'),
-              onPressed: _paste,
-              icon: const Icon(Icons.content_paste_go),
-              label: Text(l10n.pasteSms),
-            ),
-            if (_sms != null) ...[
-              const SizedBox(height: 8),
-              Card(
-                key: const Key('smsFilled'),
-                color: _otherPayer
-                    ? scheme.errorContainer
-                    : scheme.secondaryContainer,
-                child: ListTile(
-                  leading: Icon(
-                    _otherPayer ? Icons.warning_amber : Icons.sms_outlined,
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: AppTheme.fieldEdge),
+                    ),
+                    child: Row(
+                      children: [
+                        InitialsAvatar(lease.tenantName ?? '', size: 42),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.payer,
+                                style: text.bodySmall?.copyWith(
+                                  color: AppTheme.slate,
+                                ),
+                              ),
+                              Text(
+                                lease.tenantName ?? '',
+                                style: text.titleSmall,
+                              ),
+                              Text(
+                                [
+                                  lease.unitLabel,
+                                  lease.propertyName,
+                                ].whereType<String>().join(', '),
+                                style: text.bodySmall?.copyWith(
+                                  color: AppTheme.slate,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          key: const Key('pasteSms'),
+                          tooltip: l10n.pasteSms,
+                          onPressed: _paste,
+                          icon: const Icon(Icons.content_paste_go),
+                        ),
+                      ],
+                    ),
                   ),
-                  title: Text(
-                    _otherPayer
-                        ? l10n.smsOtherPayer(
-                            [?_sms!.payerName, ?_sms!.payerPhone].join(' · '),
-                            lease.tenantName ?? '',
-                          )
-                        : l10n.smsFilled,
-                  ),
-                ),
-              ),
-            ],
-            const SizedBox(height: 8),
-            TextFormField(
-              key: const Key('amountField'),
-              controller: _amount,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-              ],
-              style: Theme.of(context).textTheme.headlineSmall,
-              decoration: InputDecoration(
-                labelText: l10n.amountPaid,
-                errorText: _errors['amount'],
-              ),
-              validator: (v) =>
-                  (parseBirr(v ?? '') ?? 0) < 100 ? l10n.amountInvalid : null,
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                if (_outstanding > 0)
-                  ActionChip(
-                    label: Text(
-                      l10n.quickBalance(
-                        formatBirr(_outstanding, locale: locale),
+                  if (_sms != null) ...[
+                    const SizedBox(height: 8),
+                    Card(
+                      key: const Key('smsFilled'),
+                      color: _otherPayer
+                          ? scheme.errorContainer
+                          : scheme.secondaryContainer,
+                      child: ListTile(
+                        leading: Icon(
+                          _otherPayer
+                              ? Icons.warning_amber
+                              : Icons.sms_outlined,
+                        ),
+                        title: Text(
+                          _otherPayer
+                              ? l10n.smsOtherPayer(
+                                  [
+                                    ?_sms!.payerName,
+                                    ?_sms!.payerPhone,
+                                  ].join(' · '),
+                                  lease.tenantName ?? '',
+                                )
+                              : l10n.smsFilled,
+                        ),
                       ),
                     ),
-                    onPressed: () => _setAmount(_outstanding),
+                  ],
+                  const SizedBox(height: 8),
+                  TextFormField(
+                    key: const Key('amountField'),
+                    controller: _amount,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                    ],
+                    textAlign: TextAlign.center,
+                    onChanged: (_) => setState(() {}),
+                    style: text.headlineLarge?.copyWith(
+                      fontSize: 48,
+                      height: 1.2,
+                    ),
+                    decoration: InputDecoration(
+                      labelText: l10n.amountPaid,
+                      floatingLabelAlignment: FloatingLabelAlignment.center,
+                      errorText: _errors['amount'],
+                      filled: false,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      errorBorder: InputBorder.none,
+                      focusedErrorBorder: InputBorder.none,
+                    ),
+                    validator: (v) => (parseBirr(v ?? '') ?? 0) < 100
+                        ? l10n.amountInvalid
+                        : null,
                   ),
-                for (final n in [1, 2, 3, 6])
-                  ActionChip(
-                    label: Text(l10n.quickMonths(n)),
-                    onPressed: () => _setAmount(lease.monthlyRent * n),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      if (_outstanding > 0)
+                        ActionChip(
+                          label: Text(
+                            l10n.quickBalance(
+                              formatBirr(_outstanding, locale: locale),
+                            ),
+                          ),
+                          onPressed: () => _setAmount(_outstanding),
+                        ),
+                      for (final n in [1, 2, 3, 6])
+                        ActionChip(
+                          label: Text(l10n.quickMonths(n)),
+                          onPressed: () => _setAmount(lease.monthlyRent * n),
+                        ),
+                    ],
                   ),
-              ],
-            ),
-            fieldGap,
-            Text(
-              l10n.paymentMethod,
-              style: Theme.of(context).textTheme.labelLarge,
-            ),
-            const SizedBox(height: 6),
-            SegmentedButton<PaymentMethod>(
-              segments: [
-                for (final m in PaymentMethod.manual)
-                  if (cashAllowed || m != PaymentMethod.cash)
-                    ButtonSegment(value: m, label: Text(m.label(l10n))),
-              ],
-              selected: {_method},
-              onSelectionChanged: (s) => setState(() => _method = s.first),
-            ),
-            if (!cashAllowed || _errors['method'] != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text(
-                  _errors['method'] ?? l10n.cashNotAllowed,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
+                  const SizedBox(height: 20),
+                  Text(
+                    l10n.paymentHow,
+                    style: Theme.of(context).textTheme.labelLarge,
+                  ),
+                  const SizedBox(height: 6),
+                  ChoiceTiles<PaymentMethod>(
+                    choices: {
+                      for (final m in PaymentMethod.manual)
+                        if (cashAllowed || m != PaymentMethod.cash)
+                          m: m.label(l10n),
+                    },
+                    selected: _method,
+                    onSelected: (m) => setState(() => _method = m),
+                  ),
+                  if (!cashAllowed || _errors['method'] != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(
+                        _errors['method'] ?? l10n.cashNotAllowed,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
+                  if (_method.needsReference) ...[
+                    fieldGap,
+                    TextFormField(
+                      key: const Key('referenceField'),
+                      controller: _reference,
+                      textCapitalization: TextCapitalization.characters,
+                      decoration: InputDecoration(
+                        labelText: l10n.reference,
+                        helperText: l10n.referenceHelp,
+                        errorText: _errors['reference'],
+                      ),
+                      validator: (v) => (v == null || v.trim().isEmpty)
+                          ? l10n.required
+                          : null,
+                    ),
+                  ],
+                  fieldGap,
+                  InkWell(
+                    onTap: () async {
+                      final picked = await pickDate(
+                        context: context,
+                        initialDate: _paidAt,
+                        firstDate: lease.startDate.subtract(
+                          const Duration(days: 60),
+                        ),
+                        lastDate: dateOnly(DateTime.now()),
+                      );
+                      if (picked != null) setState(() => _paidAt = picked);
+                    },
+                    child: InputDecorator(
+                      decoration: InputDecoration(
+                        labelText: l10n.paidOn,
+                        errorText: _errors['paid_at'],
+                        suffixIcon: const Icon(Icons.calendar_today_outlined),
+                      ),
+                      child: Text(dates.date(_paidAt)),
+                    ),
+                  ),
+                  fieldGap,
+                  TextFormField(
+                    controller: _notes,
+                    decoration: InputDecoration(
+                      labelText: l10n.notes,
+                      errorText: _errors['notes'],
+                    ),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: _sendSms,
+                    onChanged: (v) => setState(() => _sendSms = v),
+                    title: Text(l10n.sendReceipt),
+                    subtitle: Text(l10n.sendReceiptHelp),
+                  ),
+                  if (_error != null)
+                    Text(_error!, style: TextStyle(color: scheme.error)),
+                ],
               ),
-            if (_method.needsReference) ...[
-              fieldGap,
-              TextFormField(
-                key: const Key('referenceField'),
-                controller: _reference,
-                textCapitalization: TextCapitalization.characters,
-                decoration: InputDecoration(
-                  labelText: l10n.reference,
-                  helperText: l10n.referenceHelp,
-                  errorText: _errors['reference'],
-                ),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? l10n.required : null,
-              ),
-            ],
-            fieldGap,
-            InkWell(
-              onTap: () async {
-                final picked = await pickDate(
-                  context: context,
-                  initialDate: _paidAt,
-                  firstDate: lease.startDate.subtract(const Duration(days: 60)),
-                  lastDate: dateOnly(DateTime.now()),
-                );
-                if (picked != null) setState(() => _paidAt = picked);
-              },
-              child: InputDecorator(
-                decoration: InputDecoration(
-                  labelText: l10n.paidOn,
-                  errorText: _errors['paid_at'],
-                  suffixIcon: const Icon(Icons.calendar_today_outlined),
-                ),
-                child: Text(dates.date(_paidAt)),
-              ),
             ),
-            fieldGap,
-            TextFormField(
-              controller: _notes,
-              decoration: InputDecoration(
-                labelText: l10n.notes,
-                errorText: _errors['notes'],
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+              child: FilledButton(
+                key: const Key('savePaymentButton'),
+                onPressed: _saving ? null : _save,
+                child: _saving
+                    ? const SizedBox.square(
+                        dimension: 22,
+                        child: CircularProgressIndicator(),
+                      )
+                    : Text(
+                        typed == null || typed == 0
+                            ? l10n.save
+                            : l10n.saveAmount(
+                                formatBirr(typed, locale: locale),
+                              ),
+                      ),
               ),
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              value: _sendSms,
-              onChanged: (v) => setState(() => _sendSms = v),
-              title: Text(l10n.sendReceipt),
-              subtitle: Text(l10n.sendReceiptHelp),
-            ),
-            if (_error != null)
-              Text(_error!, style: TextStyle(color: scheme.error)),
-            const SizedBox(height: 12),
-            FilledButton(
-              key: const Key('savePaymentButton'),
-              onPressed: _saving ? null : _save,
-              child: _saving
-                  ? const SizedBox.square(
-                      dimension: 22,
-                      child: CircularProgressIndicator(),
-                    )
-                  : Text(l10n.logPayment),
             ),
           ],
         ),
@@ -421,9 +506,15 @@ class PaymentSavedSheet extends ConsumerWidget {
     super.key,
     required this.payment,
     this.stillOwed = 0,
+    this.tenantName,
+    this.place = '',
   });
 
   final Payment payment;
+  final String? tenantName;
+
+  /// "Room 3, Bole Compound".
+  final String place;
 
   /// What the tenant owes after this payment, in santim. Nothing is shown at zero or below.
   final int stillOwed;
@@ -437,73 +528,118 @@ class PaymentSavedSheet extends ConsumerWidget {
         .map((a) => dates.period(a.period))
         .toList();
 
+    final text = Theme.of(context).textTheme;
+    Widget row(String label, String value) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 13),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: const TextStyle(color: AppTheme.slate)),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    );
+
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Icon(
-              Icons.check_circle,
-              size: 56,
-              color: Theme.of(context).colorScheme.primary,
+            const Center(
+              child: CircleAvatar(
+                radius: 32,
+                backgroundColor: AppTheme.mint,
+                child: Icon(Icons.check, size: 32, color: AppTheme.green),
+              ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 16),
             Text(
               l10n.paymentSaved,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleLarge,
+              style: text.headlineMedium,
             ),
-            Text(
-              formatBirr(payment.amount, locale: locale),
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-            Text(
-              l10n.receiptNumber(payment.receiptNumber),
-              textAlign: TextAlign.center,
-            ),
-            if (periods.isNotEmpty)
+            if (payment.smsStatus != null)
               Padding(
-                padding: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.only(top: 4),
                 child: Text(
-                  l10n.paymentCovers(periods.join(', ')),
+                  l10n.smsQueued,
                   textAlign: TextAlign.center,
+                  style: const TextStyle(color: AppTheme.slate),
                 ),
               ),
+            const SizedBox(height: 20),
+            Container(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 6),
+              decoration: BoxDecoration(
+                color: AppTheme.fog,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (tenantName != null)
+                    Text(
+                      l10n.receivedFrom(tenantName!),
+                      style: text.bodySmall?.copyWith(color: AppTheme.slate),
+                    ),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: AmountText(payment.amount, locale: locale, size: 36),
+                  ),
+                  const SizedBox(height: 12),
+                  const _DashedLine(),
+                  RowsCard(
+                    children: [
+                      if (periods.isNotEmpty)
+                        row(l10n.receiptFor, periods.join(', ')),
+                      if (place.isNotEmpty) row(l10n.receiptHome, place),
+                      row(l10n.paymentMethod, payment.method.label(l10n)),
+                      row(l10n.paidOn, dates.date(payment.paidAt)),
+                      row(l10n.receiptNo, payment.receiptNumber),
+                    ],
+                  ),
+                ],
+              ),
+            ),
             if (stillOwed > 0)
               Padding(
-                padding: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.only(top: 14),
                 child: Text(
                   '${l10n.stillOwed}: ${formatBirr(stillOwed, locale: locale)}',
                   key: const Key('stillOwed'),
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.error,
+                  style: const TextStyle(
+                    color: AppTheme.owing,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
-            if (payment.smsStatus != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(l10n.smsQueued, textAlign: TextAlign.center),
-              ),
-            const SizedBox(height: 16),
-            if (payment.receiptUrl != null)
-              OutlinedButton.icon(
+            const SizedBox(height: 20),
+            if (payment.receiptUrl != null) ...[
+              FilledButton(
                 onPressed: () => SharePlus.instance.share(
                   ShareParams(
                     text:
                         '${l10n.receiptNumber(payment.receiptNumber)}: ${payment.receiptUrl}',
                   ),
                 ),
-                icon: const Icon(Icons.share),
-                label: Text(l10n.shareReceipt),
+                child: Text(l10n.shareReceipt),
               ),
-            const SizedBox(height: 8),
-            FilledButton(
+              const SizedBox(height: 10),
+            ],
+            OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+              ),
               onPressed: () => Navigator.of(context).pop(),
               child: Text(l10n.done),
             ),
@@ -512,4 +648,24 @@ class PaymentSavedSheet extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Where a paper receipt would tear off.
+class _DashedLine extends StatelessWidget {
+  const _DashedLine();
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) => Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        for (var i = 0; i < (box.maxWidth / 9).floor(); i++)
+          const SizedBox(
+            width: 5,
+            height: 2,
+            child: ColoredBox(color: AppTheme.edge),
+          ),
+      ],
+    ),
+  );
 }

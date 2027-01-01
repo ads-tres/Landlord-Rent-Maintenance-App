@@ -121,7 +121,7 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
                   onRefresh: () =>
                       ref.refresh(expensesProvider(_propertyId).future),
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 96),
                     children: [
                       ListTile(
                         contentPadding: EdgeInsets.zero,
@@ -198,7 +198,7 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
       builder: (context) => SafeArea(
         child: Container(
           width: double.infinity, // else the panel is only as wide as its text
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,

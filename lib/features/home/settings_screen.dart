@@ -51,7 +51,7 @@ class SettingsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.navSettings)),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
         children: [
           RowsCard(
             children: [
@@ -102,36 +102,48 @@ class SettingsScreen extends ConsumerWidget {
               ListTile(
                 leading: const Icon(Icons.language),
                 title: Text(l10n.language),
-                trailing: SegmentedButton<String>(
-                  segments: const [
-                    ButtonSegment(value: 'am', label: Text('አማርኛ')),
-                    ButtonSegment(value: 'en', label: Text('English')),
-                  ],
-                  selected: {locale.languageCode},
-                  onSelectionChanged: (s) {
-                    ref
-                        .read(localeControllerProvider.notifier)
-                        .set(Locale(s.first));
-                    sync(locale: s.first);
-                  },
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: SegmentedButton<String>(
+                      segments: const [
+                        ButtonSegment(value: 'am', label: Text('አማርኛ')),
+                        ButtonSegment(value: 'en', label: Text('English')),
+                      ],
+                      selected: {locale.languageCode},
+                      onSelectionChanged: (s) {
+                        ref
+                            .read(localeControllerProvider.notifier)
+                            .set(Locale(s.first));
+                        sync(locale: s.first);
+                      },
+                    ),
+                  ),
                 ),
               ),
               ListTile(
                 leading: const Icon(Icons.calendar_month_outlined),
                 title: Text(l10n.calendar),
-                trailing: SegmentedButton<String>(
-                  segments: [
-                    ButtonSegment(
-                      value: 'ethiopian',
-                      label: Text(l10n.calendarEthiopian),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: SegmentedButton<String>(
+                      segments: [
+                        ButtonSegment(
+                          value: 'ethiopian',
+                          label: Text(l10n.calendarEthiopian),
+                        ),
+                        ButtonSegment(
+                          value: 'gregorian',
+                          label: Text(l10n.calendarGregorian),
+                        ),
+                      ],
+                      selected: {user?.calendarPref ?? 'ethiopian'},
+                      onSelectionChanged: (s) => sync(calendarPref: s.first),
                     ),
-                    ButtonSegment(
-                      value: 'gregorian',
-                      label: Text(l10n.calendarGregorian),
-                    ),
-                  ],
-                  selected: {user?.calendarPref ?? 'ethiopian'},
-                  onSelectionChanged: (s) => sync(calendarPref: s.first),
+                  ),
                 ),
               ),
               if (!(user?.isCaretaker ?? false))
@@ -469,7 +481,7 @@ class _VersionLine extends StatelessWidget {
         final info = snapshot.data;
         if (info == null) return const SizedBox.shrink();
         return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
           child: Text(
             AppLocalizations.of(context)
                 .appVersion('${info.version} (${info.buildNumber})'),

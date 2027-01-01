@@ -6,6 +6,7 @@ import '../../../core/locale_controller.dart';
 import '../../../core/utils/app_dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/reminders_repository.dart';
 import '../domain/bulk_reminder.dart';
@@ -158,6 +159,7 @@ class _BulkReminderSheetState extends ConsumerState<BulkReminderSheet> {
                                     ? selected.add(i.leaseId)
                                     : selected.remove(i.leaseId),
                               ),
+                        secondary: InitialsAvatar(i.tenant ?? i.unit),
                         title: Text([?i.tenant, i.unit].join(' · ')),
                         subtitle: Text(
                           [
@@ -178,7 +180,7 @@ class _BulkReminderSheetState extends ConsumerState<BulkReminderSheet> {
               SafeArea(
                 top: false,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
                   child: SizedBox(
                     width: double.infinity,
                     child: FilledButton.icon(

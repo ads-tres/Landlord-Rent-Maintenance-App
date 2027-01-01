@@ -3,15 +3,19 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/locale_controller.dart';
+import '../../../core/theme.dart';
 import '../../../core/utils/app_dates.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/phone_number.dart';
 import '../../../core/widgets/async_views.dart';
 import '../../../core/widgets/confirm_dialog.dart';
+import '../../../core/widgets/scene_header.dart';
+import '../../../core/widgets/scenes.dart';
 import '../../../core/widgets/surfaces.dart';
 import '../../../core/widgets/date_picker.dart';
 import '../../../core/widgets/form_sheet.dart';
@@ -46,6 +50,7 @@ class LeaseDetailScreen extends ConsumerWidget {
     ref.invalidate(leaseChargesProvider(leaseId));
     ref.invalidate(leasePaymentsProvider(leaseId));
     ref.invalidate(monthChargesProvider);
+    ref.invalidate(currentMonthChargesProvider);
     ref.invalidate(dashboardProvider);
     ref.invalidate(propertiesProvider);
     if (lease.propertyId != null) {
@@ -94,26 +99,46 @@ class LeaseDetailScreen extends ConsumerWidget {
     final caretaker = ref.watch(isCaretakerProvider);
     final lease = ref.watch(leaseProvider(leaseId));
 
+    final l = lease.value;
+    final owed = l?.balance?.outstanding ?? 0;
+
     return Scaffold(
-      floatingActionButton: (lease.value?.isActive ?? false)
-          ? FloatingActionButton.extended(
-              key: const Key('logPaymentFab'),
-              onPressed: () => context.push('/payments/new?leaseId=$leaseId'),
-              icon: const Icon(Icons.payments_outlined),
-              label: Text(l10n.logPayment),
+      extendBodyBehindAppBar: true,
+      bottomNavigationBar: l != null && l.isActive
+          ? ActionBar(
+              title: formatBirr(
+                owed > 0 ? owed : l.monthlyRent,
+                locale: locale,
+              ),
+              subtitle: owed > 0 ? l10n.stillOwing : l10n.rentShort,
+              owing: owed > 0,
+              action: FilledButton(
+                key: const Key('logPaymentFab'),
+                style: FilledButton.styleFrom(minimumSize: const Size(64, 52)),
+                onPressed: () => context.push('/payments/new?leaseId=$leaseId'),
+                child: Text(l10n.logPayment),
+              ),
             )
           : null,
-      appBar: AppBar(
-        title: Text(l10n.leaseTitle),
+      appBar: sceneAppBar(
         actions: [
-          IconButton(
+          if (l?.tenantPhone != null)
+            CircleAction(
+              key: const Key('callTenant'),
+              tooltip: l10n.callTenant,
+              icon: Icons.call_outlined,
+              onPressed: () =>
+                  launchUrl(Uri(scheme: 'tel', path: l!.tenantPhone)),
+            ),
+          CircleAction(
             key: const Key('openStatement'),
             tooltip: l10n.statement,
-            icon: const Icon(Icons.receipt_long_outlined),
+            icon: Icons.receipt_long_outlined,
             onPressed: () => context.push('/leases/$leaseId/statement'),
           ),
           if (lease.value?.isActive ?? false)
             PopupMenuButton<String>(
+              style: CircleAction.circleStyle(),
               onSelected: (action) async {
                 final l = lease.requireValue;
                 if (action == 'moveout') {
@@ -145,136 +170,164 @@ class LeaseDetailScreen extends ConsumerWidget {
         data: (l) => RefreshIndicator(
           onRefresh: () async => _refreshAll(ref, l),
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.zero,
             children: [
-              if (l.status == LeaseStatus.draft) ...[
-                Card(
-                  color: Theme.of(context).colorScheme.tertiaryContainer,
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(l10n.leaseDraftBanner),
-                        const SizedBox(height: 8),
-                        if (!caretaker) ...[
-                          FilledButton(
-                            key: const Key('activateLeaseButton'),
-                            onPressed: () async {
-                              if (await _activate(context, ref, l)) {
-                                _refreshAll(ref, l);
-                              }
-                            },
-                            child: Text(l10n.activateLease),
+              SceneHeader(
+                scene: Scene.building,
+                badge: InitialsAvatar(l.tenantName ?? '', size: 68),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppTheme.edgeSpace,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SizedBox(height: 12),
+                    _Header(lease: l, locale: locale),
+                    const SizedBox(height: 12),
+                    if (l.status == LeaseStatus.draft) ...[
+                      Card(
+                        color: Theme.of(context).colorScheme.tertiaryContainer,
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(l10n.leaseDraftBanner),
+                              const SizedBox(height: 8),
+                              if (!caretaker) ...[
+                                FilledButton(
+                                  key: const Key('activateLeaseButton'),
+                                  onPressed: () async {
+                                    if (await _activate(context, ref, l)) {
+                                      _refreshAll(ref, l);
+                                    }
+                                  },
+                                  child: Text(l10n.activateLease),
+                                ),
+                                TextButton(
+                                  key: const Key('removeDraftButton'),
+                                  onPressed: () =>
+                                      _removeDraft(context, ref, l),
+                                  child: Text(l10n.removeDraft),
+                                ),
+                              ],
+                            ],
                           ),
-                          TextButton(
-                            key: const Key('removeDraftButton'),
-                            onPressed: () => _removeDraft(context, ref, l),
-                            child: Text(l10n.removeDraft),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                    ],
+                    if (l.moveOutId != null) ...[
+                      Card(
+                        color: l.moveOutSettled
+                            ? null
+                            : Theme.of(context).colorScheme.tertiaryContainer,
+                        child: ListTile(
+                          key: const Key('moveOutCard'),
+                          leading: Icon(
+                            l.moveOutSettled
+                                ? Icons.receipt_long_outlined
+                                : Icons.moving_outlined,
                           ),
-                        ],
-                      ],
+                          title: Text(
+                            l.moveOutSettled
+                                ? l10n.depositStatement
+                                : l10n.moveOutInProgress,
+                          ),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () async {
+                            await context.push('/move-outs/${l.moveOutId}');
+                            _refreshAll(ref, l);
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                    ],
+                    if (l.isActive &&
+                        !caretaker &&
+                        l.moveOutId == null &&
+                        l.daysUntilEnd != null &&
+                        l.daysUntilEnd! <= 180) ...[
+                      RenewLeaseCard(
+                        lease: l,
+                        onRenewed: () => _refreshAll(ref, l),
+                      ),
+                      const SizedBox(height: 2),
+                    ],
+                    if (!caretaker &&
+                        l.status != LeaseStatus.ended &&
+                        l.missingFields.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      _DirectiveWarning(missing: l.missingFields),
+                    ],
+                    // Money first: it is what landlords open this page for.
+                    if (l.balance != null) ...[
+                      const SizedBox(height: 2),
+                      _BalanceRow(balance: l.balance!, locale: locale),
+                    ],
+                    const SizedBox(height: 16),
+                    Text(
+                      l10n.charges,
+                      style: Theme.of(context).textTheme.titleMedium,
                     ),
-                  ),
-                ),
-                const SizedBox(height: 2),
-              ],
-              if (l.moveOutId != null) ...[
-                Card(
-                  color: l.moveOutSettled
-                      ? null
-                      : Theme.of(context).colorScheme.tertiaryContainer,
-                  child: ListTile(
-                    key: const Key('moveOutCard'),
-                    leading: Icon(
-                      l.moveOutSettled
-                          ? Icons.receipt_long_outlined
-                          : Icons.moving_outlined,
+                    const SizedBox(height: 4),
+                    _LeaseCharges(leaseId: leaseId, locale: locale),
+                    const SizedBox(height: 16),
+                    Text(
+                      l10n.payments,
+                      style: Theme.of(context).textTheme.titleMedium,
                     ),
-                    title: Text(
-                      l.moveOutSettled
-                          ? l10n.depositStatement
-                          : l10n.moveOutInProgress,
+                    _LeasePayments(
+                      leaseId: leaseId,
+                      locale: locale,
+                      onChanged: () => _refreshAll(ref, l),
                     ),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () async {
-                      await context.push('/move-outs/${l.moveOutId}');
-                      _refreshAll(ref, l);
-                    },
-                  ),
+                    const SizedBox(height: 20),
+                    _Terms(lease: l),
+                    if (l.rentChanges.isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      Text(
+                        l10n.rentHistory,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      for (final c in l.rentChanges)
+                        RentChangeTile(
+                          lease: l,
+                          change: c,
+                          onChanged: () => _refreshAll(ref, l),
+                        ),
+                    ],
+                    const SizedBox(height: 16),
+                    if (!caretaker) ...[
+                      LeaseAgreementCard(
+                        lease: l,
+                        onChanged: () => _refreshAll(ref, l),
+                      ),
+                    ],
+                    if (l.portalUrl != null) ...[
+                      const SizedBox(height: 2),
+                      _PortalLinkCard(
+                        lease: l,
+                        onReset: () => _refreshAll(ref, l),
+                      ),
+                    ],
+                    if (l.payUrl != null) ...[
+                      const SizedBox(height: 2),
+                      _PayLinkCard(lease: l),
+                    ],
+                    if (l.repairUrl != null) ...[
+                      const SizedBox(height: 2),
+                      _RepairLinkCard(
+                        lease: l,
+                        onReset: () => _refreshAll(ref, l),
+                      ),
+                    ],
+                    const SizedBox(height: 24),
+                  ],
                 ),
-                const SizedBox(height: 2),
-              ],
-              if (l.isActive &&
-                  !caretaker &&
-                  l.moveOutId == null &&
-                  l.daysUntilEnd != null &&
-                  l.daysUntilEnd! <= 180) ...[
-                RenewLeaseCard(lease: l, onRenewed: () => _refreshAll(ref, l)),
-                const SizedBox(height: 2),
-              ],
-              _Header(lease: l, locale: locale),
-              if (!caretaker &&
-                  l.status != LeaseStatus.ended &&
-                  l.missingFields.isNotEmpty) ...[
-                const SizedBox(height: 2),
-                _DirectiveWarning(missing: l.missingFields),
-              ],
-              // Money first: it is what landlords open this page for.
-              if (l.balance != null) ...[
-                const SizedBox(height: 2),
-                _BalanceRow(balance: l.balance!, locale: locale),
-              ],
-              const SizedBox(height: 16),
-              Text(
-                l10n.charges,
-                style: Theme.of(context).textTheme.titleMedium,
               ),
-              const SizedBox(height: 4),
-              _LeaseCharges(leaseId: leaseId, locale: locale),
-              const SizedBox(height: 16),
-              Text(
-                l10n.payments,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              _LeasePayments(
-                leaseId: leaseId,
-                locale: locale,
-                onChanged: () => _refreshAll(ref, l),
-              ),
-              if (l.rentChanges.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                Text(
-                  l10n.rentHistory,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                for (final c in l.rentChanges)
-                  RentChangeTile(
-                    lease: l,
-                    change: c,
-                    onChanged: () => _refreshAll(ref, l),
-                  ),
-              ],
-              const SizedBox(height: 16),
-              if (!caretaker) ...[
-                LeaseAgreementCard(
-                  lease: l,
-                  onChanged: () => _refreshAll(ref, l),
-                ),
-              ],
-              if (l.portalUrl != null) ...[
-                const SizedBox(height: 2),
-                _PortalLinkCard(lease: l, onReset: () => _refreshAll(ref, l)),
-              ],
-              if (l.payUrl != null) ...[
-                const SizedBox(height: 2),
-                _PayLinkCard(lease: l),
-              ],
-              if (l.repairUrl != null) ...[
-                const SizedBox(height: 2),
-                _RepairLinkCard(lease: l, onReset: () => _refreshAll(ref, l)),
-              ],
-              const SizedBox(height: 80),
             ],
           ),
         ),
@@ -597,64 +650,165 @@ class _Header extends ConsumerWidget {
       LeaseStatus.draft => l10n.leaseDraft,
     };
 
+    final days = lease.daysUntilEnd;
+
+    Widget stat(String value, String label) => Expanded(
+      child: Column(
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontSize: 18,
+                height: 1.3,
+              ),
+            ),
+          ),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(color: AppTheme.slate),
+          ),
+        ],
+      ),
+    );
+    const divider = SizedBox(
+      height: 40,
+      child: VerticalDivider(width: 17, color: AppTheme.line),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(lease.tenantName ?? '', style: theme.textTheme.headlineMedium),
+        Text(
+          [lease.unitLabel, lease.propertyName].whereType<String>().join(', '),
+          style: theme.textTheme.bodyMedium?.copyWith(color: AppTheme.slate),
+        ),
+        if (lease.tenantPhone != null)
+          Text(
+            formatEthiopianPhone(lease.tenantPhone!),
+            style: theme.textTheme.bodyMedium?.copyWith(color: AppTheme.slate),
+          ),
+        const SizedBox(height: 10),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: StatusPill(
+            statusText,
+            tone: switch (lease.status) {
+              LeaseStatus.active when (days ?? 999) <= 60 => Tone.notice,
+              LeaseStatus.active => Tone.good,
+              LeaseStatus.ended => Tone.neutral,
+              LeaseStatus.draft => Tone.notice,
+            },
+          ),
+        ),
+        const SizedBox(height: 18),
+        Row(
+          children: [
+            stat(formatBirr(lease.monthlyRent, locale: locale), l10n.rentShort),
+            divider,
+            stat(formatBirr(lease.deposit, locale: locale), l10n.depositShort),
+            if (lease.isActive && days != null && days >= 0) ...[
+              divider,
+              stat('$days', l10n.daysLeft),
+            ],
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// How far the lease has run, and its dates and terms.
+class _Terms extends ConsumerWidget {
+  const _Terms({required this.lease});
+
+  final Lease lease;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dates = ref.watch(appDatesProvider);
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final muted = text.bodySmall?.copyWith(color: AppTheme.slate);
+
     Widget row(String label, String value) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 140,
+          Expanded(
+            flex: 2,
+            child: Text(label, style: const TextStyle(color: AppTheme.slate)),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 3,
             child: Text(
-              label,
-              style: TextStyle(color: theme.colorScheme.outline),
+              value,
+              textAlign: TextAlign.end,
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
-          Expanded(child: Text(value)),
         ],
       ),
     );
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    final length = lease.endDate.difference(lease.startDate).inDays;
+    final gone = DateTime.now().difference(lease.startDate).inDays;
+    const parts = 12;
+    final done = length <= 0
+        ? 0
+        : (parts * gone / length).round().clamp(0, parts);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(l10n.leaseTitle, style: text.titleMedium),
+        const SizedBox(height: 12),
+        if (lease.isActive) ...[
+          ExcludeSemantics(
+            child: Row(
+              children: [
+                for (var i = 0; i < parts; i++) ...[
+                  if (i > 0) const SizedBox(width: 4),
+                  Expanded(
+                    child: Container(
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: i < done ? AppTheme.ink : AppTheme.line,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: 12,
           children: [
-            Text(lease.tenantName ?? '', style: theme.textTheme.titleLarge),
-            if (lease.tenantPhone != null)
-              Text(formatEthiopianPhone(lease.tenantPhone!)),
-            const SizedBox(height: 4),
             Text(
-              [
-                lease.unitLabel,
-                lease.propertyName,
-              ].whereType<String>().join(' · '),
-              style: TextStyle(color: theme.colorScheme.outline),
-            ),
-            const SizedBox(height: 8),
-            StatusPill(
-              statusText,
-              tone: switch (lease.status) {
-                LeaseStatus.active when (lease.daysUntilEnd ?? 999) <= 60 =>
-                  Tone.notice,
-                LeaseStatus.active => Tone.good,
-                LeaseStatus.ended => Tone.neutral,
-                LeaseStatus.draft => Tone.notice,
-              },
-            ),
-            const SizedBox(height: 16),
-            Text(
-              l10n.monthlyRent,
-              style: TextStyle(color: theme.colorScheme.outline),
+              dates.date(lease.startDate),
+              semanticsLabel:
+                  '${l10n.startDate} ${dates.date(lease.startDate)}',
+              style: muted,
             ),
             Text(
-              formatBirr(lease.monthlyRent, locale: locale),
-              style: theme.textTheme.headlineSmall?.copyWith(
-                color: theme.colorScheme.primary,
-              ),
+              dates.date(lease.endDate),
+              semanticsLabel: '${l10n.endDate} ${dates.date(lease.endDate)}',
+              style: muted,
             ),
-            const Divider(height: 24),
-            row(l10n.deposit, formatBirr(lease.deposit, locale: locale)),
+          ],
+        ),
+        const SizedBox(height: 4),
+        RowsCard(
+          children: [
             row(
               l10n.dueDay,
               // The day is of the Gregorian month, so say which Ethiopian date that is.
@@ -665,8 +819,6 @@ class _Header extends ConsumerWidget {
                     )
                   : '${lease.dueDay}',
             ),
-            row(l10n.startDate, dates.date(lease.startDate)),
-            row(l10n.endDate, dates.date(lease.endDate)),
             row(
               l10n.registeredOn,
               lease.registeredAt == null
@@ -677,7 +829,7 @@ class _Header extends ConsumerWidget {
               row(l10n.conditionNotes, lease.conditionNotes!),
           ],
         ),
-      ),
+      ],
     );
   }
 }
@@ -742,8 +894,9 @@ class _BalanceRow extends StatelessWidget {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
         child: Row(
+          spacing: 14,
           children: [
             tile(l10n.balanceCharged, balance.charged),
             tile(l10n.balancePaid, balance.paid),
@@ -772,6 +925,8 @@ class _LeaseCharges extends ConsumerWidget {
     final dates = ref.watch(appDatesProvider);
     final l10n = AppLocalizations.of(context);
     final charges = ref.watch(leaseChargesProvider(leaseId));
+    // With large text the status moves under the date, to leave room for the month.
+    final large = MediaQuery.textScalerOf(context).scale(10) > 12;
 
     return charges.when(
       loading: () => const Padding(
@@ -791,16 +946,24 @@ class _LeaseCharges extends ConsumerWidget {
                     ? '${utilityLabel(l10n, c.utilityKind)} · ${dates.period(c.period)}'
                     : dates.period(c.period),
               ),
-              subtitle: Text(l10n.dueOn(dates.date(c.dueDate))),
+              subtitle: large
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(l10n.dueOn(dates.date(c.dueDate))),
+                        ChargeStatusChip(status: c.status),
+                      ],
+                    )
+                  : Text(l10n.dueOn(dates.date(c.dueDate))),
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
+                spacing: 8,
                 children: [
                   Text(
                     formatBirr(c.amountDue, locale: locale),
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
-                  const SizedBox(width: 8),
-                  ChargeStatusChip(status: c.status),
+                  if (!large) ChargeStatusChip(status: c.status),
                 ],
               ),
             ),
@@ -953,7 +1116,7 @@ Future<void> showTenantPageSheet(BuildContext context, int leaseId) =>
       showDragHandle: true,
       builder: (sheet) => SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
           child: Consumer(
             builder: (_, ref, _) => ref
                 .watch(leaseProvider(leaseId))

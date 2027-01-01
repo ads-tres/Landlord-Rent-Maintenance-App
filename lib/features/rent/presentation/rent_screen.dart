@@ -17,6 +17,7 @@ import '../../leases/presentation/status_chips.dart';
 import '../../leases/presentation/charge_labels.dart';
 import '../../home/presentation/sync_screen.dart';
 import '../../payments/application/pending_payments.dart';
+import '../../payments/presentation/choose_lease_sheet.dart';
 import '../../payments/presentation/paste_sms_sheet.dart';
 import '../../payments/presentation/pending_payment_tile.dart';
 import '../../auth/application/auth_controller.dart';
@@ -54,6 +55,13 @@ final monthChargesProvider = FutureProvider.autoDispose<List<Charge>>((ref) {
   return ref.watch(leasesRepositoryProvider).charges(period: periodOf(month));
 });
 
+/// This month's charges, whatever month the Payments tab shows: who has paid, unit by unit.
+final currentMonthChargesProvider = FutureProvider.autoDispose<List<Charge>>(
+  (ref) => ref
+      .watch(leasesRepositoryProvider)
+      .charges(period: periodOf(DateTime.now())),
+);
+
 bool matchesFilter(Charge c, String? filter) => switch (filter) {
   null => true,
   'unpaid' => c.status != ChargeStatus.paid,
@@ -82,115 +90,160 @@ class RentScreen extends ConsumerWidget {
     };
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.navRent),
+      appBar: TabAppBar(
+        title: l10n.navRent,
         actions: [
           if (!ref.watch(isCaretakerProvider))
-            IconButton(
+            CircleAction(
               key: const Key('bulkRemindAction'),
               tooltip: l10n.remindAllWhoOwe,
-              icon: const Icon(Icons.campaign_outlined),
+              icon: Icons.campaign_outlined,
               onPressed: () => showBulkReminderSheet(context, month),
             ),
-          IconButton(
+          CircleAction(
             key: const Key('pasteSmsAction'),
             tooltip: l10n.pasteSms,
-            icon: const Icon(Icons.content_paste_go),
+            icon: Icons.content_paste_go,
             onPressed: () => logPaymentFromSms(context, ref),
           ),
-        ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(48),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              IconButton(
-                key: const Key('previousMonth'),
-                onPressed: ref.read(rentMonthProvider.notifier).previous,
-                icon: const Icon(Icons.chevron_left),
-              ),
-              SizedBox(
-                width: 180,
-                child: Text(
-                  dates.month(month),
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
-              IconButton(
-                key: const Key('nextMonth'),
-                onPressed: ref.read(rentMonthProvider.notifier).next,
-                icon: const Icon(Icons.chevron_right),
-              ),
-            ],
+          CircleAction(
+            key: const Key('recordPaymentAction'),
+            tooltip: l10n.logPayment,
+            icon: Icons.add,
+            filled: true,
+            onPressed: () => recordPayment(context),
           ),
-        ),
+        ],
       ),
-      body: charges.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => ErrorView(
-          error: e,
-          onRetry: () => ref.invalidate(monthChargesProvider),
-        ),
-        data: (items) {
-          final due = items.fold<int>(0, (s, c) => s + c.amountDue);
-          final paid = items.fold<int>(0, (s, c) => s + c.amountPaid);
-          final shown = items.where((c) => matchesFilter(c, filter)).toList();
-
-          return RefreshIndicator(
-            onRefresh: () async {
-              await syncAll(ref);
-              return ref.refresh(monthChargesProvider.future);
-            },
-            child: ListView(
-              padding: const EdgeInsets.only(bottom: 24),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(
               children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: _MonthCard(due: due, paid: paid, locale: locale),
+                IconButton(
+                  key: const Key('previousMonth'),
+                  onPressed: ref.read(rentMonthProvider.notifier).previous,
+                  icon: const Icon(Icons.chevron_left, color: AppTheme.ink),
                 ),
-                for (final p in pending) PendingPaymentTile(payment: p),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
+                Expanded(
+                  child: Text(
+                    dates.month(month),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleSmall,
                   ),
-                  child: Row(
+                ),
+                IconButton(
+                  key: const Key('nextMonth'),
+                  onPressed: ref.read(rentMonthProvider.notifier).next,
+                  icon: const Icon(Icons.chevron_right, color: AppTheme.ink),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: charges.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, _) => ErrorView(
+                error: e,
+                onRetry: () => ref.invalidate(monthChargesProvider),
+              ),
+              data: (items) {
+                final due = items.fold<int>(0, (s, c) => s + c.amountDue);
+                final paid = items.fold<int>(0, (s, c) => s + c.amountPaid);
+                final shown = items
+                    .where((c) => matchesFilter(c, filter))
+                    .toList();
+                final text = Theme.of(context).textTheme;
+
+                return RefreshIndicator(
+                  onRefresh: () async {
+                    await syncAll(ref);
+                    return ref.refresh(monthChargesProvider.future);
+                  },
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppTheme.edgeSpace,
+                      4,
+                      AppTheme.edgeSpace,
+                      24,
+                    ),
                     children: [
-                      for (final entry in filters.entries)
+                      CollectedHeader(
+                        collected: paid,
+                        due: due,
+                        locale: locale,
+                      ),
+                      if (due > paid)
                         Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: ChoiceChip(
-                            label: Text(entry.value),
-                            selected: filter == entry.key,
-                            onSelected: (_) => ref
-                                .read(rentFilterProvider.notifier)
-                                .set(entry.key),
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            spacing: 12,
+                            children: [
+                              Text(
+                                l10n.stillOwing,
+                                style: text.bodyMedium?.copyWith(
+                                  color: AppTheme.slate,
+                                ),
+                              ),
+                              Text(
+                                formatBirr(due - paid, locale: locale),
+                                style: text.titleSmall?.copyWith(
+                                  fontSize: 15,
+                                  color: AppTheme.owing,
+                                ),
+                              ),
+                            ],
                           ),
+                        ),
+                      if (pending.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: RowsCard(
+                            children: [
+                              for (final p in pending)
+                                PendingPaymentTile(payment: p),
+                            ],
+                          ),
+                        ),
+                      const SizedBox(height: 12),
+                      LineTabs<String?>(
+                        selected: filter,
+                        onSelected: ref.read(rentFilterProvider.notifier).set,
+                        tabs: [
+                          for (final e in filters.entries)
+                            LineTab(
+                              e.key,
+                              e.value,
+                              key: Key('filter-${e.key ?? 'all'}'),
+                              count: items
+                                  .where((c) => matchesFilter(c, e.key))
+                                  .length,
+                            ),
+                        ],
+                      ),
+                      if (shown.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 48),
+                          child: EmptyView(
+                            message: l10n.chargesEmpty,
+                            icon: Icons.receipt_long_outlined,
+                          ),
+                        )
+                      else
+                        RowsCard(
+                          children: [
+                            for (final c in shown) _ChargeRow(charge: c),
+                          ],
                         ),
                     ],
                   ),
-                ),
-                if (shown.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 48),
-                    child: EmptyView(
-                      message: l10n.chargesEmpty,
-                      icon: Icons.receipt_long_outlined,
-                    ),
-                  )
-                else
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: RowsCard(
-                      children: [for (final c in shown) _ChargeRow(charge: c)],
-                    ),
-                  ),
-              ],
+                );
+              },
             ),
-          );
-        },
+          ),
+        ],
       ),
     );
   }
@@ -218,9 +271,11 @@ class _ChargeRow extends ConsumerWidget {
       ),
       onLongPress: () => context.push('/leases/${c.leaseId}'),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.symmetric(vertical: 14),
         child: Row(
           children: [
+            InitialsAvatar(c.tenantName ?? c.unitLabel ?? ''),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -242,8 +297,8 @@ class _ChargeRow extends ConsumerWidget {
                           ? l10n.daysLate(c.daysLate)
                           : l10n.dueOn(dates.date(c.dueDate)),
                     ].join('\n'),
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: AppTheme.slate,
                     ),
                   ),
                 ],
@@ -258,106 +313,11 @@ class _ChargeRow extends ConsumerWidget {
                     c.balance > 0 ? c.balance : c.amountDue,
                     locale: locale,
                   ),
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: theme.textTheme.titleSmall,
                 ),
                 const SizedBox(height: 6),
                 ChargeStatusChip(status: c.status),
               ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// How much of the month's rent is in, with the three amounts below.
-class _MonthCard extends StatelessWidget {
-  const _MonthCard({
-    required this.due,
-    required this.paid,
-    required this.locale,
-  });
-
-  final int due;
-  final int paid;
-  final String locale;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return HeroCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              _Total(label: l10n.monthTotalDue, amount: due, locale: locale),
-              _Total(label: l10n.monthCollected, amount: paid, locale: locale),
-              _Total(
-                label: l10n.monthOutstanding,
-                amount: due - paid,
-                locale: locale,
-                highlight: due - paid > 0,
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: ExcludeSemantics(
-              child: LinearProgressIndicator(
-                value: due > 0 ? (paid / due).clamp(0, 1).toDouble() : 0,
-                minHeight: 7,
-                color: AppTheme.gold,
-                backgroundColor: Colors.white.withValues(alpha: .18),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Total extends StatelessWidget {
-  const _Total({
-    required this.label,
-    required this.amount,
-    required this.locale,
-    this.highlight = false,
-  });
-
-  final String label;
-  final int amount;
-  final String locale;
-  final bool highlight;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Padding(
-        padding: const EdgeInsets.only(right: 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              label,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12.5, color: Color(0xFFC4DDD2)),
-            ),
-            const SizedBox(height: 4),
-            FittedBox(
-              child: Text(
-                formatBirr(amount, locale: locale),
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                  color: highlight ? const Color(0xFFF3CF85) : Colors.white,
-                ),
-              ),
             ),
           ],
         ),

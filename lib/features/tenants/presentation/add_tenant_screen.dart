@@ -7,6 +7,7 @@ import '../../../core/locale_controller.dart';
 import '../../../core/utils/phone_number.dart';
 import '../../../core/widgets/async_views.dart';
 import '../../../core/widgets/form_sheet.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/tenants_repository.dart';
 
@@ -83,50 +84,59 @@ class _AddTenantScreenState extends ConsumerState<AddTenantScreen> {
           autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           key: _formKey,
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(20),
             children: [
-              TextFormField(
-                controller: _name,
-                textCapitalization: TextCapitalization.words,
-                decoration: InputDecoration(
-                  labelText: l10n.fullName,
-                  errorText: _errors['full_name'],
-                ),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? l10n.required : null,
-              ),
-              fieldGap,
-              TextFormField(
-                controller: _phone,
-                keyboardType: TextInputType.phone,
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'[0-9+ \-]')),
+              JoinedFields(
+                children: [
+                  TextFormField(
+                    controller: _name,
+                    textCapitalization: TextCapitalization.words,
+                    decoration: InputDecoration(
+                      labelText: l10n.fullName,
+                      errorText: _errors['full_name'],
+                    ),
+                    validator: (v) =>
+                        (v == null || v.trim().isEmpty) ? l10n.required : null,
+                  ),
+                  TextFormField(
+                    controller: _phone,
+                    keyboardType: TextInputType.phone,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'[0-9+ \-]')),
+                    ],
+                    decoration: InputDecoration(
+                      labelText: l10n.phoneLabel,
+                      hintText: l10n.phoneHint,
+                      errorText: _errors['phone'],
+                    ),
+                    validator: (v) => normalizeEthiopianPhone(v ?? '') == null
+                        ? l10n.phoneInvalid
+                        : null,
+                  ),
                 ],
-                decoration: InputDecoration(
-                  labelText: l10n.phoneLabel,
-                  hintText: l10n.phoneHint,
-                  errorText: _errors['phone'],
-                ),
-                validator: (v) => normalizeEthiopianPhone(v ?? '') == null
-                    ? l10n.phoneInvalid
-                    : null,
               ),
               fieldGap,
-              TextFormField(
-                controller: _idNumber,
-                decoration: InputDecoration(
-                  labelText: l10n.idNumber,
-                  helperText: l10n.idNumberHelp,
-                  errorText: _errors['id_number'],
-                ),
-              ),
-              fieldGap,
-              TextFormField(
-                controller: _address,
-                decoration: InputDecoration(
-                  labelText: l10n.address,
-                  errorText: _errors['address'],
-                ),
+              JoinedFields(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: TextFormField(
+                      controller: _idNumber,
+                      decoration: InputDecoration(
+                        labelText: l10n.idNumber,
+                        helperText: l10n.idNumberHelp,
+                        errorText: _errors['id_number'],
+                      ),
+                    ),
+                  ),
+                  TextFormField(
+                    controller: _address,
+                    decoration: InputDecoration(
+                      labelText: l10n.address,
+                      errorText: _errors['address'],
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 20),
               Card(

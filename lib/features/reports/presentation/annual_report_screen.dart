@@ -10,6 +10,7 @@ import '../../../core/widgets/surfaces.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/reports_repository.dart';
 import '../domain/annual_report.dart';
+import 'month_bars.dart';
 
 /// The year at a glance, month by month, with PDF and Excel to share.
 class AnnualReportScreen extends ConsumerStatefulWidget {
@@ -80,7 +81,7 @@ class _AnnualReportScreenState extends ConsumerState<AnnualReportScreen> {
           onRetry: () => ref.invalidate(annualReportProvider(_year)),
         ),
         data: (r) => ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(20),
           children: [
             Row(
               children: [
@@ -110,6 +111,18 @@ class _AnnualReportScreenState extends ConsumerState<AnnualReportScreen> {
                 ),
               ],
             ),
+            const SizedBox(height: 16),
+            MonthBars(
+              months: [
+                for (final m in r.months)
+                  (
+                    label: m.label,
+                    income: m.income - m.refunded,
+                    costs: m.expenses,
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),

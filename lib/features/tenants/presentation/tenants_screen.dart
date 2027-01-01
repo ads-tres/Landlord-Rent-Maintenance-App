@@ -30,7 +30,7 @@ class TenantsScreen extends ConsumerWidget {
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(64),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
             child: SearchBar(
               hintText: l10n.searchTenants,
               leading: const Icon(Icons.search),
@@ -65,7 +65,7 @@ class TenantsScreen extends ConsumerWidget {
           return RefreshIndicator(
             onRefresh: () => ref.refresh(tenantsProvider.future),
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 96),
               children: [
                 RowsCard(
                   children: [
@@ -73,9 +73,7 @@ class TenantsScreen extends ConsumerWidget {
                       ListTile(
                         key: Key('tenant-${t.id}'),
                         onTap: () => context.push('/tenants/${t.id}/record'),
-                        leading: CircleAvatar(
-                          child: Text(t.fullName.characters.first),
-                        ),
+                        leading: InitialsAvatar(t.fullName),
                         title: Text(t.fullName),
                         subtitle: Row(
                           children: [

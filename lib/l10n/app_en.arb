@@ -22,8 +22,9 @@
   "resendCode": "Send a new code",
   "changeNumber": "Change number",
   "navDashboard": "Home",
-  "navProperties": "Properties",
+  "navProperties": "Units",
   "navTenants": "Tenants",
+  "navReports": "Reports",
   "navSettings": "Settings",
   "dashboardWelcome": "Welcome, {name}",
   "@dashboardWelcome": {
@@ -34,7 +35,6 @@
     }
   },
   "dashboardWelcomeNoName": "Welcome",
-  "dashboardUnits": "Units",
   "dashboardVacant": "Vacant",
   "propertiesEmpty": "No properties yet. Add your compound or building to start.",
   "addProperty": "Add property",
@@ -65,7 +65,6 @@
   "unitLabelHint": "e.g. Room 3 or Apt 2B",
   "bedrooms": "Bedrooms",
   "statusVacant": "Vacant",
-  "statusOccupied": "Occupied",
   "tenantsEmpty": "No tenants yet.",
   "addTenant": "Add tenant",
   "searchTenants": "Search by name or phone",
@@ -89,7 +88,7 @@
   "calendarGregorian": "Gregorian",
   "logout": "Log out",
   "disclaimer": "A record-keeping tool, not legal or tax advice.",
-  "navRent": "Rent",
+  "navRent": "Payments",
   "addLease": "Create lease",
   "leaseTitle": "Lease",
   "leaseFor": "Lease for {unit}",
@@ -246,14 +245,12 @@
   },
   "filterAll": "All",
   "filterUnpaid": "Unpaid",
-  "monthTotalDue": "Due this month",
-  "monthCollected": "Collected",
   "monthOutstanding": "Outstanding",
-  "unitVacantTapToLease": "Vacant · tap to create a lease",
   "confirm": "Confirm",
-  "logPayment": "Log payment",
+  "logPayment": "Record payment",
   "amountPaid": "Amount paid (Br)",
   "paidOn": "Paid on",
+  "paymentHow": "How it was paid",
   "paymentMethod": "Paid by",
   "methodCash": "Cash",
   "methodTelebirr": "Telebirr",
@@ -279,14 +276,6 @@
     }
   },
   "paymentSaved": "Payment saved",
-  "paymentCovers": "Covers {months}",
-  "@paymentCovers": {
-    "placeholders": {
-      "months": {
-        "type": "String"
-      }
-    }
-  },
   "receiptNumber": "Receipt {number}",
   "@receiptNumber": {
     "placeholders": {
@@ -299,7 +288,7 @@
   "shareReceipt": "Share receipt link",
   "done": "Done",
   "payments": "Payments",
-  "paymentsEmpty": "No payments logged yet.",
+  "paymentsEmpty": "No payments recorded yet.",
   "removePayment": "Remove payment",
   "removePaymentConfirm": "Remove this payment of {amount}? The months it covered become unpaid again.",
   "@removePaymentConfirm": {
@@ -314,14 +303,6 @@
   "dashboardLateTenants": "Late tenants",
   "dashboardOpenRepairs": "Open repairs",
   "dashboardLeasesEnding": "Leases ending in 60 days",
-  "dashboardDueThisMonth": "Due this month: {amount}",
-  "@dashboardDueThisMonth": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "smsReminders": "SMS rent reminders",
   "smsRemindersHelp": "Text tenants 3 days before and on the due date.",
   "navRepairs": "Repairs",
@@ -376,9 +357,6 @@
   "resetRepairLink": "New link",
   "resetRepairLinkConfirm": "Make a new link? The old link will stop working.",
   "repairLinkSent": "Repair link sent to the tenant.",
-  "reportTitle": "Quarterly income",
-  "reportOpen": "Quarterly income report",
-  "reportOpenHelp": "Rent received per quarter, for tax filing",
   "reportPayments": "{count, plural, =0{No payments} =1{1 payment} other{{count} payments}}",
   "@reportPayments": {
     "placeholders": {
@@ -787,7 +765,7 @@
   "resetLink": "New link",
   "resetTenantPageConfirm": "Make a new link? The old one will stop working.",
   "team": "Team",
-  "teamHelp": "A second owner, and caretakers who log payments and handle repairs",
+  "teamHelp": "A second owner, and caretakers who record payments and handle repairs",
   "secondOwner": "Second owner",
   "caretakers": "Caretakers",
   "addSecondOwner": "Add second owner",
@@ -800,7 +778,7 @@
   "sendInvite": "Send invite",
   "caretakerName": "Name",
   "inviteHelp": "They get an SMS telling them to install the app and log in with this number.",
-  "caretakerCan": "Caretakers can log payments, handle repairs, enter meter bills and send announcements. They can't see reports, expenses or saved ID numbers, change money settings, or create, end or delete leases and properties.",
+  "caretakerCan": "Caretakers can record payments, handle repairs, enter meter bills and send announcements. They can't see reports, expenses or saved ID numbers, change money settings, or create, end or delete leases and properties.",
   "teamEmpty": "No caretakers yet.",
   "caretakerJoined": "Active",
   "caretakerInvited": "Invited, not logged in yet",
@@ -952,8 +930,8 @@
   "setupTenantHelp": "Name and phone number; they get receipts by SMS or Telegram.",
   "setupLeaseTitle": "Add a lease",
   "setupLeaseHelp": "Open a property and tap a vacant unit to add the lease. Rent is then charged every month.",
-  "setupPaymentTitle": "Log a payment",
-  "setupPaymentHelp": "From the Rent tab, or paste a Telebirr or bank SMS. The tenant gets a receipt.",
+  "setupPaymentTitle": "Record a payment",
+  "setupPaymentHelp": "From the Payments tab, or paste a Telebirr or bank SMS. The tenant gets a receipt.",
   "setupTenantPageTitle": "Send a tenant their page",
   "setupTenantPageHelp": "Open a lease and send the tenant page: balance, receipts and repairs, no app needed.",
   "setupTelegramTitle": "Connect Telegram",
@@ -1160,5 +1138,37 @@
   "leasePastEndHelp": "The term is over, so no new rent is charged. Renew it, or record the move-out if the tenant has left.",
   "endDatePassed": "This date has passed, so no rent will be charged after it. Choose a later date if the tenant is still there.",
   "endDateExtended": "The first {years} years have passed, so this is the end of the term running now. Change it if your contract says something else.",
-  "@endDateExtended": {"placeholders": {"years": {"type": "int"}}}
+  "@endDateExtended": {"placeholders": {"years": {"type": "int"}}},
+  "ofAmount": "of {amount}",
+  "@ofAmount": {"placeholders": {"amount": {"type": "String"}}},
+  "stillOwing": "Still owing",
+  "yourBuildings": "Your buildings",
+  "remind": "Remind",
+  "remindTenant": "Remind {name}",
+  "@remindTenant": {"placeholders": {"name": {"type": "String"}}},
+  "keepAnEyeOn": "Keep an eye on",
+  "paidOfUnits": "{paid} of {total} have paid",
+  "@paidOfUnits": {"placeholders": {"paid": {"type": "int"}, "total": {"type": "int"}}},
+  "unitOwing": "Owing",
+  "viewLease": "View lease",
+  "whoPaid": "Who paid?",
+  "findTenant": "Find a tenant",
+  "findTenantOrUnit": "Find a tenant or unit",
+  "noActiveLeases": "No active leases yet. Add a lease to a vacant unit first.",
+  "noMatches": "Nobody matches that search.",
+  "welcomeHeadline": "Know who has paid, door by door",
+  "saveAmount": "Save {amount}",
+  "@saveAmount": {"placeholders": {"amount": {"type": "String"}}},
+  "payer": "Paid by",
+  "daysLeft": "Days left",
+  "rentShort": "Rent",
+  "depositShort": "Deposit",
+  "receivedFrom": "Received from {name}",
+  "@receivedFrom": {"placeholders": {"name": {"type": "String"}}},
+  "reportKept": "Kept",
+  "reportCosts": "Costs",
+  "receiptFor": "For",
+  "receiptHome": "Home",
+  "receiptNo": "Receipt number",
+  "callTenant": "Call tenant"
 }

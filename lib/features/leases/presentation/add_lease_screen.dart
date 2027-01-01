@@ -177,7 +177,7 @@ class _AddLeaseScreenState extends ConsumerState<AddLeaseScreen> {
           autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           key: _formKey,
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(20),
             children: [
               tenants.when(
                 loading: () => const LinearProgressIndicator(),

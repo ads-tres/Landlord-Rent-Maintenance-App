@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/storage/secure_store.dart';
+import '../../../core/theme.dart';
 import '../../../core/widgets/surfaces.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/repair.dart';
@@ -27,6 +28,42 @@ extension RepairCategoryLabel on RepairCategory {
     RepairCategory.appliance => Icons.kitchen_outlined,
     RepairCategory.other => Icons.build_outlined,
   };
+}
+
+/// The kind of repair as an icon on its own colour.
+class RepairPicture extends StatelessWidget {
+  const RepairPicture(this.category, {super.key});
+
+  final RepairCategory category;
+
+  @override
+  Widget build(BuildContext context) {
+    final (background, foreground) = switch (category) {
+      RepairCategory.water ||
+      RepairCategory.plumbing => (AppTheme.sky, AppTheme.skyInk),
+      RepairCategory.electric => (
+        const Color(0xFFFFE9B8),
+        const Color(0xFF6B4700),
+      ),
+      RepairCategory.roof || RepairCategory.appliance => (
+        const Color(0xFFFFDCC8),
+        const Color(0xFF7A2A06),
+      ),
+      RepairCategory.doorLock || RepairCategory.other => (
+        const Color(0xFFCDEBDB),
+        const Color(0xFF0B5A41),
+      ),
+    };
+    return Container(
+      width: 72,
+      height: 72,
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Icon(category.icon, size: 28, color: foreground),
+    );
+  }
 }
 
 class RepairStatusChip extends StatelessWidget {

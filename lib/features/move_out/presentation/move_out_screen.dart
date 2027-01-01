@@ -46,7 +46,7 @@ class MoveOutScreen extends ConsumerWidget {
         data: (m) => RefreshIndicator(
           onRefresh: () => ref.refresh(moveOutProvider(moveOutId).future),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
             children: [
               if (m.tenantName != null || m.unitLabel != null)
                 Text(

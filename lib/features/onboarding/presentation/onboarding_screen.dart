@@ -104,7 +104,7 @@ class OnboardingScreen extends ConsumerWidget {
         data: (o) => RefreshIndicator(
           onRefresh: () => ref.refresh(onboardingProvider.future),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
             children: [
               Text(
                 o.completed

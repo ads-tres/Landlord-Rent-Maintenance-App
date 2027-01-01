@@ -72,13 +72,15 @@ flutter:
 
   fonts:
     # Latin letters and numbers only; Ge'ez script falls back to Noto Sans Ethiopic below.
-    - family: Inter
+    - family: Figtree
       fonts:
-        - asset: assets/fonts/Inter-400.otf
+        - asset: assets/fonts/Figtree-400.ttf
           weight: 400
-        - asset: assets/fonts/Inter-600.otf
+        - asset: assets/fonts/Figtree-500.ttf
+          weight: 500
+        - asset: assets/fonts/Figtree-600.ttf
           weight: 600
-        - asset: assets/fonts/Inter-700.otf
+        - asset: assets/fonts/Figtree-700.ttf
           weight: 700
     # Ethiopic glyphs only (Ge'ez script).
     - family: NotoSansEthiopic

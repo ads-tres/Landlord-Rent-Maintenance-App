@@ -5,15 +5,18 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/locale_controller.dart';
+import '../../../core/theme.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/async_views.dart';
 import '../../../core/widgets/brand.dart';
+import '../../../core/widgets/surfaces.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../expenses/domain/expense.dart';
 import '../../payments/domain/payment.dart';
 import '../../payments/presentation/payment_labels.dart';
 import '../data/reports_repository.dart';
 import '../domain/quarterly_report.dart';
+import 'month_bars.dart';
 
 /// Rent received per quarter (Ethiopian fiscal or Gregorian quarters, per Settings),
 /// with a PDF to share with an accountant or the tax office.
@@ -63,12 +66,13 @@ class _QuarterlyReportScreenState extends ConsumerState<QuarterlyReportScreen> {
     String birr(int s) => formatBirr(s, locale: locale);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.reportTitle),
+      appBar: TabAppBar(
+        title: l10n.navReports,
         actions: [
           TextButton.icon(
             key: const Key('openAnnual'),
             onPressed: () => context.push('/reports/annual'),
+            style: TextButton.styleFrom(foregroundColor: AppTheme.ink),
             icon: const Icon(Icons.calendar_view_month),
             label: Text(l10n.wholeYear),
           ),
@@ -81,7 +85,7 @@ class _QuarterlyReportScreenState extends ConsumerState<QuarterlyReportScreen> {
           onRetry: () => ref.invalidate(quarterlyReportProvider(_key)),
         ),
         data: (r) => ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(20),
           children: [
             Row(
               children: [
@@ -117,22 +121,30 @@ class _QuarterlyReportScreenState extends ConsumerState<QuarterlyReportScreen> {
               ],
             ),
             const SizedBox(height: 12),
-            HeroCard(
-              child: Column(
-                children: [
-                  FittedBox(
-                    child: Text(
-                      birr(r.total),
-                      style: const TextStyle(
-                        fontSize: 34,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  Text(l10n.reportPayments(r.paymentsCount)),
+            Text(
+              l10n.reportTotalReceived,
+              style: const TextStyle(color: AppTheme.slate),
+            ),
+            const SizedBox(height: 4),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: AmountText(r.total, locale: locale),
+            ),
+            Text(
+              l10n.reportPayments(r.paymentsCount),
+              style: const TextStyle(color: AppTheme.slate),
+            ),
+            if (r.byMonth.length > 1 && r.total > 0) ...[
+              const SizedBox(height: 20),
+              // Costs aren't split by month here; the whole-year page has that.
+              MonthBars(
+                showCosts: false,
+                months: [
+                  for (final m in r.byMonth)
+                    (label: m.label, income: m.total, costs: 0),
                 ],
               ),
-            ),
+            ],
             if (r.paymentsCount == 0)
               Padding(
                 padding: const EdgeInsets.all(16),
@@ -285,22 +297,29 @@ class _Section extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 16),
+        const SizedBox(height: 24),
         Text(title, style: Theme.of(context).textTheme.titleMedium),
-        for (final (label, amount, indented) in rows)
+        for (final (i, (label, amount, indented)) in rows.indexed) ...[
+          if (i > 0 && !indented) const Divider(height: 1),
           Padding(
             padding: EdgeInsets.only(
               left: indented ? 16 : 0,
-              top: 6,
-              bottom: 6,
+              top: indented ? 0 : 12,
+              bottom: 12,
             ),
             child: Row(
               children: [
                 Expanded(child: Text(label, style: indented ? muted : null)),
-                Text(amount, style: indented ? muted : null),
+                Text(
+                  amount,
+                  style: indented
+                      ? muted
+                      : const TextStyle(fontWeight: FontWeight.w600),
+                ),
               ],
             ),
           ),
+        ],
       ],
     );
   }

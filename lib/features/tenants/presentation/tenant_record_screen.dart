@@ -67,7 +67,7 @@ class TenantRecordScreen extends ConsumerWidget {
         data: (r) => RefreshIndicator(
           onRefresh: () => ref.refresh(tenantRecordProvider(tenantId).future),
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(20),
             children: [
               if (tenant.value != null)
                 Text(formatEthiopianPhone(tenant.value!.phone)),
@@ -128,7 +128,7 @@ class TenantRecordScreen extends ConsumerWidget {
                                   radius: 9,
                                   backgroundColor: switch (m.status) {
                                     'on_time' => AppTheme.green,
-                                    'late' => AppTheme.gold,
+                                    'late' => AppTheme.orange,
                                     _ => scheme.error,
                                   },
                                 ),
